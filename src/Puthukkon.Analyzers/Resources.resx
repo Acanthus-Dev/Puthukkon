@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PTK001_Title" xml:space="preserve"><value>Manual JSON read and deserialize → GetFromJsonAsync / ReadFromJsonAsync</value></data>
+  <data name="PTK001_Message" xml:space="preserve"><value>Use '{0}' instead of reading a string and deserializing it{1}</value></data>
+  <data name="PTK001_Description" xml:space="preserve"><value>Downloading the body into a string only to parse it again costs four or five lines per call and an extra copy of the whole payload in memory. System.Net.Http.Json streams the body straight into the model.</value></data>
+  <data name="PTK002_Title" xml:space="preserve"><value>Manual JSON serialize + StringContent → PostAsJsonAsync / PutAsJsonAsync</value></data>
+  <data name="PTK002_Message" xml:space="preserve"><value>Use '{0}' instead of building StringContent from serialized JSON{1}</value></data>
+  <data name="PTK002_Description" xml:space="preserve"><value>Serializing to a string, wrapping it in StringContent and repeating the media type is boilerplate, and it is easy to get the encoding or content type wrong.</value></data>
+  <data name="PTK003_Title" xml:space="preserve"><value>new HttpClient() per call → IHttpClientFactory or a shared client</value></data>
+  <data name="PTK003_Message" xml:space="preserve"><value>Creating an HttpClient per call can exhaust sockets; {0}</value></data>
+  <data name="PTK003_Description" xml:space="preserve"><value>Every HttpClient created with its own handler opens its own connection pool. Disposing it leaves sockets in TIME_WAIT, and under load the machine runs out of ports.</value></data>
+  <data name="PTK004_Title" xml:space="preserve"><value>WebClient / HttpWebRequest → HttpClient</value></data>
+  <data name="PTK004_Message" xml:space="preserve"><value>'{0}' is obsolete on modern .NET; use HttpClient</value></data>
+  <data name="PTK004_Description" xml:space="preserve"><value>WebClient and HttpWebRequest are obsolete since .NET 6 and get no new features. Replacing them before a framework upgrade removes one source of build warnings.</value></data>
+  <data name="PTK005_Title" xml:space="preserve"><value>Hand-written HTTP retry loop → resilience handler</value></data>
+  <data name="PTK005_Message" xml:space="preserve"><value>Replace this hand-written HTTP retry loop with AddStandardResilienceHandler(){0}</value></data>
+  <data name="PTK005_Description" xml:space="preserve"><value>Hand-written retry loops rarely handle back-off, jitter, circuit breaking and Retry-After correctly, and they are copied from class to class.</value></data>
+  <data name="PTK010_Title" xml:space="preserve"><value>Sync-over-async .Result / .Wait() / GetAwaiter().GetResult() → await</value></data>
+  <data name="PTK010_Message" xml:space="preserve"><value>'{0}' blocks the thread until the task completes; use await{1}</value></data>
+  <data name="PTK010_Description" xml:space="preserve"><value>Blocking on a task ties up a thread pool thread and deadlocks when the awaited code needs the captured UI or ASP.NET context.</value></data>
+  <data name="PTK011_Title" xml:space="preserve"><value>async void method → async Task</value></data>
+  <data name="PTK011_Message" xml:space="preserve"><value>'{0}' is async void, so its exceptions crash the process and callers cannot await it; return Task</value></data>
+  <data name="PTK011_Description" xml:space="preserve"><value>Exceptions in an async void method cannot be caught by the caller and take the process down. Callers cannot wait for completion either.</value></data>
+  <data name="PTK012_Title" xml:space="preserve"><value>Thread.Sleep in async method → await Task.Delay</value></data>
+  <data name="PTK012_Message" xml:space="preserve"><value>Thread.Sleep blocks the thread inside an async method; use await Task.Delay</value></data>
+  <data name="PTK012_Description" xml:space="preserve"><value>Thread.Sleep holds a thread pool thread for the whole wait, which defeats the purpose of the async method.</value></data>
+  <data name="PTK013_Title" xml:space="preserve"><value>Task.Factory.StartNew → Task.Run</value></data>
+  <data name="PTK013_Message" xml:space="preserve"><value>Use Task.Run instead of Task.Factory.StartNew{0}</value></data>
+  <data name="PTK013_Description" xml:space="preserve"><value>StartNew runs on whatever TaskScheduler.Current happens to be, and with an async delegate it returns Task&lt;Task&gt;, so awaiting it does not wait for the work.</value></data>
+  <data name="PTK020_Title" xml:space="preserve"><value>Manual null guard → ArgumentNullException.ThrowIfNull</value></data>
+  <data name="PTK020_Message" xml:space="preserve"><value>Use ArgumentNullException.ThrowIfNull for '{0}'{1}</value></data>
+  <data name="PTK020_Description" xml:space="preserve"><value>One line instead of four, no parameter name to keep in sync, and the throw helper keeps the method small enough to inline.</value></data>
+  <data name="PTK021_Title" xml:space="preserve"><value>Manual empty-string guard → ThrowIfNullOrEmpty / ThrowIfNullOrWhiteSpace</value></data>
+  <data name="PTK021_Message" xml:space="preserve"><value>Use ArgumentException.{0} for '{1}'{2}</value></data>
+  <data name="PTK021_Description" xml:space="preserve"><value>The helper carries the parameter name and a consistent message, and it removes a block of boilerplate per parameter.</value></data>
+  <data name="PTK022_Title" xml:space="preserve"><value>Manual range guard → ArgumentOutOfRangeException helpers</value></data>
+  <data name="PTK022_Message" xml:space="preserve"><value>Use ArgumentOutOfRangeException.{0} for '{1}'{2}</value></data>
+  <data name="PTK022_Description" xml:space="preserve"><value>The helpers state the rule in their name and put the actual value into the exception.</value></data>
+  <data name="PTK030_Title" xml:space="preserve"><value>ConfigurationManager.AppSettings → Options pattern</value></data>
+  <data name="PTK030_Message" xml:space="preserve"><value>Setting '{0}' is read through ConfigurationManager; bind it to an options class instead</value></data>
+  <data name="PTK030_Description" xml:space="preserve"><value>Settings read by string key all over the code are untyped, unvalidated and hard to fake in tests. ConfigurationManager also does not read appsettings.json.</value></data>
+  <data name="PTK031_Title" xml:space="preserve"><value>ConfigurationManager.ConnectionStrings → GetConnectionString</value></data>
+  <data name="PTK031_Message" xml:space="preserve"><value>Connection string '{0}' is read through ConfigurationManager; use IConfiguration.GetConnectionString instead</value></data>
+  <data name="PTK031_Description" xml:space="preserve"><value>ConfigurationManager only sees app.config/web.config. IConfiguration also reads JSON, environment variables and secret stores.</value></data>
+  <data name="PTK040_Title" xml:space="preserve"><value>INotifyPropertyChanged boilerplate → [ObservableProperty]</value></data>
+  <data name="PTK040_Message" xml:space="preserve"><value>Property '{0}' can be generated with [ObservableProperty]{1}</value></data>
+  <data name="PTK040_Description" xml:space="preserve"><value>Ten lines per property that only compare, assign and raise an event hide the few properties that do something special.</value></data>
+  <data name="PTK041_Title" xml:space="preserve"><value>Hand-written command property → [RelayCommand]</value></data>
+  <data name="PTK041_Message" xml:space="preserve"><value>Command '{0}' can be generated with [RelayCommand] on '{1}'{2}</value></data>
+  <data name="PTK041_Description" xml:space="preserve"><value>A field, a property and a constructor call per command add up quickly and say nothing the method does not already say.</value></data>
+  <data name="PTK042_Title" xml:space="preserve"><value>Custom ViewModelBase → ObservableObject</value></data>
+  <data name="PTK042_Message" xml:space="preserve"><value>'{0}' re-implements ObservableObject; derive from CommunityToolkit.Mvvm's ObservableObject instead{1}</value></data>
+  <data name="PTK042_Description" xml:space="preserve"><value>The hand-written base class duplicates what the toolkit ships and blocks its source generators.</value></data>
+  <data name="PTK050_Title" xml:space="preserve"><value>Newtonsoft.Json JsonConvert → System.Text.Json</value></data>
+  <data name="PTK050_Message" xml:space="preserve"><value>Use System.Text.Json's '{0}' instead of JsonConvert{1}</value></data>
+  <data name="PTK050_Description" xml:space="preserve"><value>System.Text.Json is part of the framework, faster, and supports source generation and trimming.</value></data>
+  <data name="PTK060_Title" xml:space="preserve"><value>ADO.NET reader mapping loop → Dapper / EF Core</value></data>
+  <data name="PTK060_Message" xml:space="preserve"><value>This loop maps '{0}' by hand; Dapper or EF Core can do the mapping</value></data>
+  <data name="PTK060_Description" xml:space="preserve"><value>Column-by-column mapping breaks silently when a column is renamed and makes up a large part of classic data-access code. The number of findings is a good size estimate for a migration.</value></data>
+  <data name="PTK061_Title" xml:space="preserve"><value>Concatenated SQL → parameterized query</value></data>
+  <data name="PTK061_Message" xml:space="preserve"><value>SQL text is built from '{0}'; use a parameter to prevent SQL injection</value></data>
+  <data name="PTK061_Description" xml:space="preserve"><value>Values pasted into SQL text allow SQL injection, break on quotes, and fill the plan cache.</value></data>
+  <data name="PTK070_Title" xml:space="preserve"><value>Console / Debug / Trace output → ILogger</value></data>
+  <data name="PTK070_Message" xml:space="preserve"><value>'{0}' bypasses the logging pipeline; use ILogger</value></data>
+  <data name="PTK070_Description" xml:space="preserve"><value>Console and debug output has no level, no category and no structure, and it does not reach the log store in production.</value></data>
+  <data name="PTK071_Title" xml:space="preserve"><value>Interpolated log message → structured message template</value></data>
+  <data name="PTK071_Message" xml:space="preserve"><value>Use a message template instead of a formatted string in '{0}'{1}</value></data>
+  <data name="PTK071_Description" xml:space="preserve"><value>A formatted string is built even when the level is disabled, and the log store sees every message as a unique text without searchable values.</value></data>
+  <data name="PTK080_Title" xml:space="preserve"><value>lock + Dictionary cache → ConcurrentDictionary / IMemoryCache</value></data>
+  <data name="PTK080_Message" xml:space="preserve"><value>'{0}' is a hand-rolled cache; use ConcurrentDictionary.GetOrAdd or IMemoryCache</value></data>
+  <data name="PTK080_Description" xml:space="preserve"><value>The lock serialises all readers, and the cache never expires or shrinks.</value></data>
+  <data name="PTK090_Title" xml:space="preserve"><value>Immutable DTO class → record</value></data>
+  <data name="PTK090_Message" xml:space="preserve"><value>'{0}' only carries immutable data; it can be a record{1}</value></data>
+  <data name="PTK090_Description" xml:space="preserve"><value>A positional record replaces the constructor, the properties and the equality members with one line.</value></data>
+  <data name="PTK091_Title" xml:space="preserve"><value>DateTime.Now in services → TimeProvider</value></data>
+  <data name="PTK091_Message" xml:space="preserve"><value>'{0}' makes this service hard to test; inject TimeProvider</value></data>
+  <data name="PTK091_Description" xml:space="preserve"><value>Code that reads the system clock directly cannot be tested for expiry, scheduling or time zones without waiting.</value></data>
+</root>

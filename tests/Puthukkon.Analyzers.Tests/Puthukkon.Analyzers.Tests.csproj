@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);xUnit1051;CS1701;CS1702</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" VersionOverride="$(RoslynHostVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../src/Puthukkon.Analyzers/Puthukkon.Analyzers.csproj" />
+    <ProjectReference Include="../../src/Puthukkon.CodeFixes/Puthukkon.CodeFixes.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Loaded by reflection in MvvmGenerators, so tests can run the real source generators. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" ExcludeAssets="all" GeneratePathProperty="true" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>MvvmGenerators</_Parameter1>
+      <_Parameter2>$(PkgCommunityToolkit_Mvvm)/analyzers/dotnet/roslyn4.12/cs/CommunityToolkit.Mvvm.SourceGenerators.dll</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PTK001_Fix" xml:space="preserve"><value>Read the JSON with System.Net.Http.Json</value></data>
+  <data name="PTK002_Fix" xml:space="preserve"><value>Send the model with System.Net.Http.Json</value></data>
+  <data name="PTK010_Fix" xml:space="preserve"><value>Use await</value></data>
+  <data name="PTK011_Fix" xml:space="preserve"><value>Return Task instead of void</value></data>
+  <data name="PTK012_Fix" xml:space="preserve"><value>Use await Task.Delay</value></data>
+  <data name="PTK013_Fix" xml:space="preserve"><value>Use Task.Run</value></data>
+  <data name="PTK020_Fix" xml:space="preserve"><value>Use ArgumentNullException.ThrowIfNull</value></data>
+  <data name="PTK021_Fix" xml:space="preserve"><value>Use the ArgumentException throw helper</value></data>
+  <data name="PTK022_Fix" xml:space="preserve"><value>Use the ArgumentOutOfRangeException throw helper</value></data>
+  <data name="PTK040_Fix" xml:space="preserve"><value>Use [ObservableProperty]</value></data>
+  <data name="PTK041_Fix" xml:space="preserve"><value>Use [RelayCommand]</value></data>
+  <data name="PTK050_Fix" xml:space="preserve"><value>Use System.Text.Json</value></data>
+  <data name="PTK071_Fix" xml:space="preserve"><value>Use a structured message template</value></data>
+  <data name="PTK090_Fix" xml:space="preserve"><value>Convert to a record</value></data>
+</root>

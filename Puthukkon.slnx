@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Puthukkon.Analyzers/Puthukkon.Analyzers.csproj" />
+    <Project Path="src/Puthukkon.Cli/Puthukkon.Cli.csproj" />
+    <Project Path="src/Puthukkon.CodeFixes/Puthukkon.CodeFixes.csproj" />
+    <Project Path="src/Puthukkon.Core/Puthukkon.Core.csproj" />
+    <Project Path="src/Puthukkon.Package/Puthukkon.Package.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Puthukkon.Analyzers.Tests/Puthukkon.Analyzers.Tests.csproj" />
+    <Project Path="tests/Puthukkon.Benchmarks/Puthukkon.Benchmarks.csproj" />
+    <Project Path="tests/Puthukkon.Cli.Tests/Puthukkon.Cli.Tests.csproj" />
+  </Folder>
+</Solution>
