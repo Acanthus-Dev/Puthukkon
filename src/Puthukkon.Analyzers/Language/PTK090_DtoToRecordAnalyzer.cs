@@ -38,7 +38,7 @@ public sealed class PTK090_DtoToRecordAnalyzer() : PuthukkonAnalyzer(Descriptors
             SyntaxKind.ClassDeclaration);
     }
 
-    // Name-based and conservative, like SyntaxQueries.IsUsedAsMethodGroup.
+    // Name-based and conservative, like SyntaxQueries.NamesUsedWithoutCall.
     private static bool IsSubclassedOrUsesNamedArguments(Compilation compilation, string name, CancellationToken ct)
     {
         foreach (var tree in compilation.SyntaxTrees)

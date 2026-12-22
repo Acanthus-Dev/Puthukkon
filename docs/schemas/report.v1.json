@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/schemas/report.v1.json",
+  "title": "Puthukkon report",
+  "description": "Written by 'puthukkon scan --report json'. New optional properties can appear without a new schema version.",
+  "type": "object",
+  "required": ["schemaVersion", "toolVersion", "timestamp", "solution", "mode", "score", "projects", "suppressed"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "toolVersion": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "solution": { "type": "string", "description": "File or folder name that was scanned." },
+    "mode": { "type": "string", "description": "conservative, standard or aggressive; 'from project' when .editorconfig decides." },
+    "score": { "$ref": "#/$defs/score" },
+    "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
+    "suppressed": { "type": "integer", "minimum": 0, "description": "Findings hidden by the baseline." },
+    "comparison": { "$ref": "#/$defs/comparison" }
+  },
+  "$defs": {
+    "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+    "score": {
+      "type": "object",
+      "required": ["value", "weightedFindings", "lines", "categories"],
+      "properties": {
+        "value": { "$ref": "#/$defs/percentage" },
+        "weightedFindings": { "type": "number", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0, "description": "Lines of hand-written code that are not blank." },
+        "categories": { "type": "object", "additionalProperties": { "$ref": "#/$defs/percentage" } }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "path", "frameworks", "score", "findings"],
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": "string" },
+        "frameworks": { "type": "array", "items": { "type": "string" }, "description": "Only filled for multi-targeted projects." },
+        "score": { "$ref": "#/$defs/score" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["ruleId", "severity", "file", "line", "column", "endLine", "endColumn", "message", "fixable", "fingerprint"],
+      "properties": {
+        "ruleId": { "type": "string", "pattern": "^PTK[0-9]{3}$" },
+        "severity": { "enum": ["info", "suggestion", "warning", "error"] },
+        "file": { "type": "string", "description": "Relative to the scanned folder, with forward slashes." },
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 },
+        "endLine": { "type": "integer", "minimum": 1 },
+        "endColumn": { "type": "integer", "minimum": 1 },
+        "message": { "type": "string" },
+        "fixable": { "type": "boolean", "description": "True when 'puthukkon fix' can fix this occurrence in the same mode." },
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Stable when lines move." },
+        "key": { "type": "string", "description": "Configuration key read by the code (PTK030, PTK031)." }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "required": ["new", "fixed", "remaining", "previousScore", "scoreChange", "previousTimestamp", "newFindings"],
+      "properties": {
+        "new": { "type": "integer", "minimum": 0 },
+        "fixed": { "type": "integer", "minimum": 0 },
+        "remaining": { "type": "integer", "minimum": 0 },
+        "previousScore": { "$ref": "#/$defs/percentage" },
+        "scoreChange": { "type": "number" },
+        "previousTimestamp": { "type": "string", "format": "date-time" },
+        "newFindings": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

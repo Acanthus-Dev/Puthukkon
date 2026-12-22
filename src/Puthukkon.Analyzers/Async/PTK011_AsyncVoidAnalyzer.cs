@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -15,6 +17,10 @@ public sealed class PTK011_AsyncVoidAnalyzer() : PuthukkonAnalyzer(Descriptors.P
     protected override void Start(CompilationStartAnalysisContext context, CompilationCapabilities capabilities)
     {
         var eventArgs = capabilities.GetType("System.EventArgs");
+        var compilation = context.Compilation;
+        var cancellationToken = context.CancellationToken;
+        var usedWithoutCall = new Lazy<HashSet<string>>(
+            () => SyntaxQueries.NamesUsedWithoutCall(compilation, cancellationToken), LazyThreadSafetyMode.PublicationOnly);
         context.RegisterSyntaxNodeAction(
             c =>
             {
@@ -33,8 +39,12 @@ public sealed class PTK011_AsyncVoidAnalyzer() : PuthukkonAnalyzer(Descriptors.P
                     return;
                 }
 
-                // As a delegate the method must keep returning void. Method groups are found by name across the project.
-                var isDelegate = SyntaxQueries.IsUsedAsMethodGroup(c.Compilation, method.Name, c.CancellationToken);
+                // As a delegate the method must keep returning void. Private methods can only be referenced by their own type.
+                var isPrivate = method.MethodKind == MethodKind.LocalFunction || method.DeclaredAccessibility == Accessibility.Private;
+                var names = isPrivate
+                    ? SyntaxQueries.NamesUsedWithoutCall(method.ContainingType.DeclaringSyntaxReferences.Select(r => r.GetSyntax(c.CancellationToken)), c.CancellationToken)
+                    : usedWithoutCall.Value;
+                var isDelegate = names.Contains(method.Name);
                 c.ReportDiagnostic(Finding(identifier.GetLocation(), isDelegate ? null : "Task", [method.Name]));
             },
             SyntaxKind.MethodDeclaration, SyntaxKind.LocalFunctionStatement);

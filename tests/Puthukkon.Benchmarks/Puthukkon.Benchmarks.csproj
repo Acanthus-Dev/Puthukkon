@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" VersionOverride="$(RoslynHostVersion)" />
+    <ProjectReference Include="../../src/Puthukkon.Analyzers/Puthukkon.Analyzers.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The benchmark input: ordinary code (this repository) plus the samples, which are full of findings. -->
+    <EmbeddedResource Include="../../src/*/**/*.cs" Exclude="../../src/*/obj/**;../../src/*/bin/**;../../src/Puthukkon.Cli/**" LogicalName="own/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="../samples/Modern10/Modern10.WebApi/*.cs;../samples/Clean10/Clean10/*.cs" Exclude="../samples/**/Program.cs" LogicalName="samples/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+</Project>

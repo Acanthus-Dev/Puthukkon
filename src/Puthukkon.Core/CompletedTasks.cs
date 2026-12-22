@@ -87,7 +87,7 @@ public static class CompletedTasks
     private static bool IsContinuationParameter(ISymbol parameter, SemanticModel model, CancellationToken ct) =>
         !parameter.DeclaringSyntaxReferences.IsEmpty
         && parameter.DeclaringSyntaxReferences[0].GetSyntax(ct).FirstAncestorOrSelf<AnonymousFunctionExpressionSyntax>() is
-            { Parent: ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ContinueWith" or "ContinueWhenAll" or "ContinueWhenAny" } } } };
+        { Parent: ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ContinueWith" or "ContinueWhenAll" or "ContinueWhenAny" } } } };
 
     private static bool IsWhenAnyResult(ILocalSymbol local, SemanticModel model, CancellationToken ct) =>
         !local.DeclaringSyntaxReferences.IsEmpty

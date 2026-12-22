@@ -1,0 +1,25 @@
+﻿PTK001 Manual JSON read and deserialize → GetFromJsonAsync / ReadFromJsonAsync (2)
+  Web/My File.cs
+    10:5 warning Message for <PTK001> [fix]
+    20:5 warning Message for <PTK001> [fix]
+
+PTK013 Task.Factory.StartNew → Task.Run (1)
+  Lib/A.cs
+    1:5 suggestion Message for <PTK013>
+
+PTK020 Manual null guard → ArgumentNullException.ThrowIfNull (1)
+  Lib/A.cs
+    2:5 error Message for <PTK020> [fix]
+
+4 findings in 2 files, 3 with an automatic fix.
+0 new, 1 fixed, 4 remaining since the previous report.
+                                              
+  Project   Score   Lines   Weakest category  
+──────────────────────────────────────────────
+  Lib        84.0     500   Guards (88.0)     
+  Web        91.3    1500   Http (92.0)       
+  Total      89.5    2000   Http (94.0)       
+                                              
+Score 86.5 → 89.5 (+3.0) since 2026-01-02
+Wrote {folder}/out/puthukkon-report.html
+Wrote {folder}/out/puthukkon.sarif

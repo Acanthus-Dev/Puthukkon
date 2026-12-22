@@ -1,0 +1,9 @@
+<UserControl x:Class="Legacy472.Wpf.PortView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBox Text="{Binding Name}" />
+        <Button Content="Save" Command="{Binding SaveCommand}" />
+        <Button Content="Refresh" Click="OnRefresh" />
+    </StackPanel>
+</UserControl>

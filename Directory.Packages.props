@@ -23,11 +23,12 @@
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="JsonSchema.Net" Version="9.7.3" />
+    <!-- JsonSchema.Net 9+ and Verify 33+ need a paid licence or a declared exemption. These are the last MIT versions. -->
+    <PackageVersion Include="JsonSchema.Net" Version="8.0.5" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-    <PackageVersion Include="Verify.XunitV3" Version="33.9.4" />
+    <PackageVersion Include="Verify.XunitV3" Version="32.0.1" />
     <!-- Lifts a vulnerable transitive dependency of the Roslyn testing packages. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />

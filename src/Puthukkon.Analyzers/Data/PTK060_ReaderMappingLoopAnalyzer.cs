@@ -24,8 +24,7 @@ public sealed class PTK060_ReaderMappingLoopAnalyzer() : PuthukkonAnalyzer(Descr
         context.RegisterOperationAction(
             c =>
             {
-                var loop = (IWhileLoopOperation)c.Operation;
-                if (loop.Syntax is not WhileStatementSyntax syntax || !IsRead(loop.Condition, dataReader))
+                if (c.Operation is not IWhileLoopOperation loop || loop.Syntax is not WhileStatementSyntax syntax || !IsRead(loop.Condition, dataReader))
                     return;
 
                 // The mapped type: the first object created in the loop that is not an exception or a DB helper.

@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop.slnx · Puthukkon report</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --surface: #ffffff;
+  --page: #f6f6f6;
+  --line: #e2e2e2;
+  --text: #191919;
+  --muted: #666666;
+  --series: #257de0;
+  --track: #cce3fd;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #191919;
+    --page: #101010;
+    --line: #383838;
+    --text: #efefef;
+    --muted: #9c9c9c;
+    --series: #338ced;
+    --track: #0e3d7e;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+h1 { margin: 0; font-size: 26px; overflow-wrap: anywhere; }
+h2 { margin: 0 0 12px; font-size: 17px; }
+section { margin-top: 28px; }
+a { color: var(--series); }
+code, pre { font: 13px/1.5 ui-monospace, Consolas, Menlo, monospace; }
+pre { overflow-x: auto; padding: 12px; background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
+.muted { color: var(--muted); font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.tile, .card, .scroll > table { background: var(--surface); }
+.tile, .card { border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.tile { display: flex; flex-direction: column; gap: 4px; }
+.tile .label { font-size: 13px; color: var(--muted); }
+.tile .value { font-size: 30px; font-weight: 600; line-height: 1.2; }
+.tile.hero .value { font-size: 40px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; align-items: start; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { font-size: 13px; font-weight: 500; color: var(--muted); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.wide { width: 45%; vertical-align: middle; }
+.bars th, .bars td { border: 0; padding: 5px 6px; }
+.bars th { font-weight: 400; overflow-wrap: anywhere; }
+.bars tr:hover { background: var(--page); }
+.bar { display: block; height: 12px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--series); }
+.meter { display: block; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--series); }
+.rule { margin-top: 8px; }
+.rule summary { cursor: pointer; }
+.count { float: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.badge { white-space: nowrap; }
+.badge i { font-style: normal; color: var(--muted); }
+.badge.warning i { color: var(--warning); }
+.badge.error i { color: var(--critical); }
+.badge.suggestion i { color: var(--series); }
+.filter { display: block; margin-bottom: 12px; }
+.filter input { font: inherit; width: min(100%, 320px); padding: 6px 10px; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+@media print { .filter { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Shop.slnx</h1>
+<p class="muted">Puthukkon 1.2.3 · 2026-01-02 03:04 UTC · mode: standard</p>
+</header>
+<section class="tiles" aria-label="Summary">
+<div class="tile hero"><span class="label">Modernization score</span><span class="value">89.5</span><span class="meter" role="img" aria-label="Score 89.5 of 100"><span style="width:89.5%"></span></span><span class="muted">out of 100</span></div>
+<div class="tile"><span class="label">Findings</span><span class="value">4</span><span class="muted">in 2 files</span></div>
+<div class="tile"><span class="label">With automatic fix</span><span class="value">3</span><span class="muted">puthukkon fix --rules …</span></div>
+<div class="tile"><span class="label">Warnings</span><span class="value">3</span><span class="muted">fix these first</span></div>
+</section>
+<section><h2>Projects</h2><div class="scroll"><table><thead><tr><th>Project</th><th class="num">Score</th><th class="wide"></th><th class="num">Findings</th><th class="num">Lines</th></tr></thead><tbody>
+<tr><td>Lib</td><td class="num">84.0</td><td class="wide"><span class="meter" role="img" aria-label="Score 84.0 of 100"><span style="width:84.0%"></span></span></td><td class="num">2</td><td class="num">500</td></tr>
+<tr><td>Web</td><td class="num">91.3</td><td class="wide"><span class="meter" role="img" aria-label="Score 91.3 of 100"><span style="width:91.3%"></span></span></td><td class="num">2</td><td class="num">1500</td></tr>
+</tbody></table></div></section>
+<section class="columns">
+<div class="card"><h2>Findings by category</h2><table class="bars"><tbody>
+<tr title="PTK001: 2"><th scope="row">Http</th><td class="wide"><span class="bar" style="width:100%"></span></td><td class="num">2</td></tr>
+<tr title="PTK013: 1"><th scope="row">Async</th><td class="wide"><span class="bar" style="width:50%"></span></td><td class="num">1</td></tr>
+<tr title="PTK020: 1"><th scope="row">Guards</th><td class="wide"><span class="bar" style="width:50%"></span></td><td class="num">1</td></tr>
+</tbody></table></div>
+<div class="card"><h2>Files with the most findings</h2><table class="bars"><tbody>
+<tr title="PTK013: 1, PTK020: 1"><th scope="row">Lib/A.cs</th><td class="wide"><span class="bar" style="width:100%"></span></td><td class="num">2</td></tr>
+<tr title="PTK001: 2"><th scope="row">Web/My File.cs</th><td class="wide"><span class="bar" style="width:100%"></span></td><td class="num">2</td></tr>
+</tbody></table></div>
+</section>
+<section><h2>Findings</h2><label class="filter">Filter <input id="filter" type="search" placeholder="rule, file or message"></label>
+<details class="card rule">
+<summary><strong>PTK020</strong> Manual null guard → ArgumentNullException.ThrowIfNull <span class="count">1</span></summary>
+<pre><code>// Before
+if (port == null)
+{
+    throw new ArgumentNullException(nameof(port));
+}
+
+_port = port ?? throw new ArgumentNullException(nameof(port));
+
+// After
+ArgumentNullException.ThrowIfNull(port);
+
+ArgumentNullException.ThrowIfNull(port);
+_port = port;</code></pre>
+<p><a href="https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/rules/PTK020.md">Documentation</a></p><div class="scroll"><table><thead><tr><th>Severity</th><th>Location</th><th>Message</th><th>Fix</th></tr></thead><tbody>
+<tr class="finding"><td><span class="badge error"><i aria-hidden="true">✕</i> error</span></td><td><code>Lib/A.cs:2</code></td><td>Message for &lt;PTK020&gt;</td><td>automatic</td></tr>
+</tbody></table></div></details>
+<details class="card rule">
+<summary><strong>PTK001</strong> Manual JSON read and deserialize → GetFromJsonAsync / ReadFromJsonAsync <span class="count">2</span></summary>
+<pre><code>// Before
+var response = await client.GetAsync($&quot;ports/{id}&quot;);
+response.EnsureSuccessStatusCode();
+var json = await response.Content.ReadAsStringAsync();
+var port = JsonConvert.DeserializeObject&lt;Port&gt;(json);
+
+// After
+var port = await client.GetFromJsonAsync&lt;Port&gt;($&quot;ports/{id}&quot;);</code></pre>
+<p><a href="https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/rules/PTK001.md">Documentation</a></p><div class="scroll"><table><thead><tr><th>Severity</th><th>Location</th><th>Message</th><th>Fix</th></tr></thead><tbody>
+<tr class="finding"><td><span class="badge warning"><i aria-hidden="true">▲</i> warning</span></td><td><code>Web/My File.cs:10</code></td><td>Message for &lt;PTK001&gt;</td><td>automatic</td></tr>
+<tr class="finding"><td><span class="badge warning"><i aria-hidden="true">▲</i> warning</span></td><td><code>Web/My File.cs:20</code></td><td>Message for &lt;PTK001&gt;</td><td>automatic</td></tr>
+</tbody></table></div></details>
+<details class="card rule">
+<summary><strong>PTK013</strong> Task.Factory.StartNew → Task.Run <span class="count">1</span></summary>
+<pre><code>// Before
+var task = Task.Factory.StartNew(() =&gt; Compute());
+
+// After
+var task = Task.Run(() =&gt; Compute());</code></pre>
+<p><a href="https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/rules/PTK013.md">Documentation</a></p><div class="scroll"><table><thead><tr><th>Severity</th><th>Location</th><th>Message</th><th>Fix</th></tr></thead><tbody>
+<tr class="finding"><td><span class="badge suggestion"><i aria-hidden="true">●</i> suggestion</span></td><td><code>Lib/A.cs:1</code></td><td>Message for &lt;PTK013&gt;</td><td>manual</td></tr>
+</tbody></table></div></details>
+</section>
+</main>
+<script>
+const filter = document.getElementById('filter');
+filter?.addEventListener('input', () => {
+  const text = filter.value.trim().toLowerCase();
+  for (const rule of document.querySelectorAll('.rule')) {
+    const name = rule.querySelector('summary').textContent.toLowerCase();
+    let visible = 0;
+    for (const row of rule.querySelectorAll('.finding')) {
+      const match = name.includes(text) || row.textContent.toLowerCase().includes(text);
+      row.hidden = !match;
+      if (match) visible++;
+    }
+    rule.hidden = visible === 0;
+    rule.open = text !== '' && visible > 0;
+  }
+});
+</script>
+</body>
+</html>

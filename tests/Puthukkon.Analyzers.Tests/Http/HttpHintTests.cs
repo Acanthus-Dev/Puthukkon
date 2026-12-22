@@ -36,6 +36,8 @@ public class PTK003Tests : HintTests<PTK003_HttpClientPerCallAnalyzer>
             HttpClient Create2() => new HttpClient();
             HttpClient Get() => _late ??= new HttpClient();
             async Task M(HttpMessageHandler h) { using var c = new HttpClient(h, disposeHandler: false); await c.GetAsync("x"); _ = new HttpClientLike(); }
+            Task Injected(HttpMessageHandler h) => Send(new HttpClient(h) { MaxResponseContentBufferSize = 1 });
+            Task Send(HttpClient client) => client.GetAsync("x");
         }
         """);
 

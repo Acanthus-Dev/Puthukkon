@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Clean10.Tests/Clean10.Tests.csproj" />
+  <Project Path="Clean10/Clean10.csproj" />
+</Solution>

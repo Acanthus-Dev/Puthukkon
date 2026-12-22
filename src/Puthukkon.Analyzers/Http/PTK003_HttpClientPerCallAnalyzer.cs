@@ -44,6 +44,10 @@ public sealed class PTK003_HttpClientPerCallAnalyzer() : PuthukkonAnalyzer(Descr
         if (creation.Arguments.Any(a => a.Parameter?.Name == "disposeHandler" && a.Value.ConstantValue is { HasValue: true, Value: false }))
             return false;
 
+        // A handler that comes in from outside decides how connections are pooled (typical for tests).
+        if (creation.Arguments.Any(a => a.Parameter?.Name == "handler" && Unwrap(a.Value) is IParameterReferenceOperation or IFieldReferenceOperation))
+            return false;
+
         for (var parent = creation.Parent; parent is not null; parent = parent.Parent)
         {
             switch (parent)
@@ -63,6 +67,8 @@ public sealed class PTK003_HttpClientPerCallAnalyzer() : PuthukkonAnalyzer(Descr
 
         return true;
     }
+
+    private static IOperation Unwrap(IOperation value) => value is IConversionOperation conversion ? conversion.Operand : value;
 
     // var client = new HttpClient(); ... return client;  or  _client = client;
     private static bool Escapes(ILocalSymbol local, IOperation creation)

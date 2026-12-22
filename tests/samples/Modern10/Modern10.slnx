@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Modern10.Tests/Modern10.Tests.csproj" />
+  <Project Path="Modern10.WebApi/Modern10.WebApi.csproj" />
+  <Project Path="Modern10.Wpf/Modern10.Wpf.csproj" />
+</Solution>

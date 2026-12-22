@@ -45,6 +45,8 @@ public abstract class PuthukkonAnalyzer(DiagnosticDescriptor rule) : DiagnosticA
         var builder = ImmutableDictionary.CreateBuilder<string, string?>();
         if (fix is not null)
             builder.Add(DiagnosticProperties.Fix, fix);
+        if (severity == DiagnosticSeverity.Info)
+            builder.Add(DiagnosticProperties.Informational, null);
         foreach (var (key, value) in properties)
             builder.Add(key, value);
 

@@ -1,0 +1,26 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet build tests/Puthukkon.Benchmarks -c Release
+      # Fails when a rule takes more than 2% of the analysis time.
+      - run: dotnet run --project tests/Puthukkon.Benchmarks -c Release --no-build -- --budget
+      - run: dotnet run --project tests/Puthukkon.Benchmarks -c Release --no-build -- --filter '*' --exporters json
+      - uses: actions/upload-artifact@v5
+        with:
+          name: benchmarks
+          path: BenchmarkDotNet.Artifacts/

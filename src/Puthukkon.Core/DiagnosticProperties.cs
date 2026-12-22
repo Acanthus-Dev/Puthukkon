@@ -14,4 +14,7 @@ public static class DiagnosticProperties
 
     /// <summary>Second, rule-specific value the fix needs.</summary>
     public const string Extra = "Extra";
+
+    /// <summary>Present when this occurrence is only informational, e.g. because a package has to be added first.</summary>
+    public const string Informational = "Informational";
 }

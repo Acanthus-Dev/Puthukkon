@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -98,18 +99,23 @@ public static class SyntaxQueries
     };
 
     /// <summary>
-    /// Conservative, name-based scan of the whole compilation: true when a method called <paramref name="methodName"/>
-    /// is used other than by calling it (method group, delegate, event subscription). A coincidental name match also
-    /// returns true, which only costs an unavailable fix, never a wrong one.
+    /// Names that are used other than by calling them (method group, delegate, event subscription) anywhere in the
+    /// compilation. Conservative: a coincidental name match only costs an unavailable fix, never a wrong one. The scan
+    /// covers the whole project, so run it at most once per compilation and only when there is a finding.
     /// </summary>
-    public static bool IsUsedAsMethodGroup(Compilation compilation, string methodName, CancellationToken ct)
+    public static HashSet<string> NamesUsedWithoutCall(Compilation compilation, CancellationToken ct) =>
+        NamesUsedWithoutCall(compilation.SyntaxTrees.Select(t => t.GetRoot(ct)), ct);
+
+    /// <summary>Same, for a symbol that is only visible inside <paramref name="scopes"/>.</summary>
+    public static HashSet<string> NamesUsedWithoutCall(IEnumerable<SyntaxNode> scopes, CancellationToken ct)
     {
-        foreach (var tree in compilation.SyntaxTrees)
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var scope in scopes)
         {
             ct.ThrowIfCancellationRequested();
-            foreach (var token in tree.GetRoot(ct).DescendantTokens())
+            foreach (var node in scope.DescendantNodes())
             {
-                if (!token.IsKind(SyntaxKind.IdentifierToken) || token.ValueText != methodName || token.Parent is not SimpleNameSyntax name)
+                if (node is not SimpleNameSyntax name || names.Contains(name.Identifier.ValueText))
                     continue;
 
                 ExpressionSyntax expression = name;
@@ -123,11 +129,11 @@ public static class SyntaxQueries
                 if (name.FirstAncestorOrSelf<InvocationExpressionSyntax>(i => i.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }) is not null)
                     continue;
 
-                return true;
+                names.Add(name.Identifier.ValueText);
             }
         }
 
-        return false;
+        return names;
     }
 
     /// <summary>True when the function body contains a yield statement of its own.</summary>
