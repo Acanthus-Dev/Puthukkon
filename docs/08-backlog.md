@@ -65,6 +65,15 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [ ] **T-406** Pilot on real solutions; triage feedback into fixes
 - [ ] **T-407** Docs polish, CONTRIBUTING, SECURITY, signing; release `v1.0.0`.
 
+## Post-1.0 — rule batches 4–7
+
+One task per rule, created when the batch starts. Rule lists: [RULES.md](../RULES.md).
+
+- [ ] **T-500** Batch 4 (v1.1) — 35 rules: write specs in the catalog, run overlap checks, then implement in RULES.md order
+- [ ] **T-600** Batch 5 (v1.2) — 20 rules
+- [ ] **T-700** Batch 6 (v1.3) — 27 rules
+- [ ] **T-800** Batch 7 (v1.4+) — 43 rules
+
 ## Open decisions (owner: project lead)
 
 See `docs/open-questions.md`.

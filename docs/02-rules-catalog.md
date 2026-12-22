@@ -42,6 +42,8 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 
 Numbering leaves gaps per category so related rules stay together.
 
+> This table is the v1.0 scope (Batches 1–3). The full list of 150 rules, including the post-1.0 candidates in Batches 4–7 and their ID ranges, is in [RULES.md](../RULES.md). A candidate gets a detailed spec here before implementation starts.
+
 ---
 
 ## Detailed specs

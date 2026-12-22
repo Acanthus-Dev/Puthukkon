@@ -56,6 +56,17 @@ PTK004, PTK005, PTK012, PTK013, PTK022, PTK031, PTK042, PTK070, PTK071, PTK080.
 
 **Acceptance:** pilot fix-acceptance ≥ 90%; 0 known false positives at warning severity; v1.0.0 published.
 
+## Post-1.0 rule batches
+
+The 125 candidate rules in [RULES.md](../RULES.md) are delivered in four batches after v1.0. Each rule goes through the same gates as Batches 1–3: spec in the catalog, built-in overlap check, full test matrix.
+
+| Batch | Release | Theme | Rules |
+|---|---|---|---|
+| 4 | v1.1 | Web API & services: ASP.NET, DI, caching & Redis, Azure identity, exceptions, threading | 35 |
+| 5 | v1.2 | WPF, Entity Framework, data access, logging libraries | 20 |
+| 6 | v1.3 | .NET 10 upgrade readiness | 27 |
+| 7 | v1.4+ | Modern BCL APIs, performance, testing, security, I/O | 43 |
+
 ## Post-1.0 ideas (v2+)
 
 - **Custom rule packs**: teams write rules in separate NuGets on top of `Puthukkon.Core` (public SDK); or simple declarative rules (`puthukkon.rules.json`: "replace call to `X.Old(a)` with `Y.New(a)`").
