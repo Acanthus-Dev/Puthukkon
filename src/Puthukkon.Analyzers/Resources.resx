@@ -22,6 +22,12 @@
   <data name="PTK006_Title" xml:space="preserve"><value>ServicePointManager settings → SocketsHttpHandler / OS defaults</value></data>
   <data name="PTK006_Message" xml:space="preserve"><value>'{0}' has no effect on HttpClient in modern .NET; move the setting to the handler or leave it to the operating system</value></data>
   <data name="PTK006_Description" xml:space="preserve"><value>ServicePointManager is process-wide and only affects the old HTTP stack. A fixed SecurityProtocol also keeps newer TLS versions out.</value></data>
+  <data name="PTK007_Title" xml:space="preserve"><value>Query strings built by concatenation → escaped query strings</value></data>
+  <data name="PTK007_Message" xml:space="preserve"><value>The value after '{0}' is not escaped; use Uri.EscapeDataString or QueryHelpers.AddQueryString</value></data>
+  <data name="PTK007_Description" xml:space="preserve"><value>A &amp;, #, + or space in the value changes the request without any error, and user input can add parameters.</value></data>
+  <data name="PTK008_Title" xml:space="preserve"><value>Authorization header as a string → AuthenticationHeaderValue</value></data>
+  <data name="PTK008_Message" xml:space="preserve"><value>Use 'Authorization = new AuthenticationHeaderValue("{0}", ...)' instead of adding the header as text</value></data>
+  <data name="PTK008_Description" xml:space="preserve"><value>The typed property replaces the header instead of adding a second one, and the scheme cannot be forgotten.</value></data>
   <data name="PTK009_Title" xml:space="preserve"><value>Changing HttpClient.DefaultRequestHeaders per request → headers on HttpRequestMessage</value></data>
   <data name="PTK009_Message" xml:space="preserve"><value>'{0}' changes headers of a shared HttpClient for every request; put them on an HttpRequestMessage</value></data>
   <data name="PTK009_Description" xml:space="preserve"><value>DefaultRequestHeaders is not thread-safe. When one method sets a header and then sends, two parallel requests can swap headers (for example bearer tokens) or fail with an exception.</value></data>
@@ -43,12 +49,18 @@
   <data name="PTK015_Title" xml:space="preserve"><value>ContinueWith chains → await</value></data>
   <data name="PTK015_Message" xml:space="preserve"><value>Use await instead of ContinueWith</value></data>
   <data name="PTK015_Description" xml:space="preserve"><value>ContinueWith hides exceptions unless every continuation checks the task, runs on whatever scheduler is current, and needs Unwrap for async work. await handles all of that.</value></data>
+  <data name="PTK016_Title" xml:space="preserve"><value>BeginX / EndX → built-in async methods</value></data>
+  <data name="PTK016_Message" xml:space="preserve"><value>Use '{0}' instead of '{1}'</value></data>
+  <data name="PTK016_Description" xml:space="preserve"><value>Begin/End pairs need callbacks and manual error handling. The async method does the same work and can be awaited.</value></data>
   <data name="PTK017_Title" xml:space="preserve"><value>Synchronous I/O in async methods → async overload</value></data>
   <data name="PTK017_Message" xml:space="preserve"><value>'{0}' blocks an async method; use '{1}'{2}</value></data>
   <data name="PTK017_Description" xml:space="preserve"><value>File and stream calls block the thread for as long as the disk or network needs. That defeats the purpose of an async method and starves the thread pool under load.</value></data>
   <data name="PTK018_Title" xml:space="preserve"><value>Polling loop with Task.Delay → PeriodicTimer</value></data>
   <data name="PTK018_Message" xml:space="preserve"><value>Use PeriodicTimer for this polling loop</value></data>
   <data name="PTK018_Description" xml:space="preserve"><value>With Task.Delay the interval grows by the time the work takes. PeriodicTimer keeps the rhythm, never overlaps runs and has a clean way to stop.</value></data>
+  <data name="PTK019_Title" xml:space="preserve"><value>Paged results collected in a list → IAsyncEnumerable&lt;T&gt;</value></data>
+  <data name="PTK019_Message" xml:space="preserve"><value>Return IAsyncEnumerable&lt;T&gt; and yield each page instead of collecting all pages in '{0}'</value></data>
+  <data name="PTK019_Description" xml:space="preserve"><value>The caller gets the first items at once, can stop early, and the whole result never has to fit into memory.</value></data>
   <data name="PTK020_Title" xml:space="preserve"><value>Manual null guard → ArgumentNullException.ThrowIfNull</value></data>
   <data name="PTK020_Message" xml:space="preserve"><value>Use ArgumentNullException.ThrowIfNull for '{0}'{1}</value></data>
   <data name="PTK020_Description" xml:space="preserve"><value>One line instead of four, no parameter name to keep in sync, and the throw helper keeps the method small enough to inline.</value></data>
@@ -70,6 +82,9 @@
   <data name="PTK031_Title" xml:space="preserve"><value>ConfigurationManager.ConnectionStrings → GetConnectionString</value></data>
   <data name="PTK031_Message" xml:space="preserve"><value>Connection string '{0}' is read through ConfigurationManager; use IConfiguration.GetConnectionString instead</value></data>
   <data name="PTK031_Description" xml:space="preserve"><value>ConfigurationManager only sees app.config/web.config. IConfiguration also reads JSON, environment variables and secret stores.</value></data>
+  <data name="PTK032_Title" xml:space="preserve"><value>Environment.GetEnvironmentVariable → IConfiguration</value></data>
+  <data name="PTK032_Message" xml:space="preserve"><value>Read this setting through IConfiguration or options</value></data>
+  <data name="PTK032_Description" xml:space="preserve"><value>IConfiguration already contains the environment variables and lets files, Key Vault or tests provide the same value.</value></data>
   <data name="PTK033_Title" xml:space="preserve"><value>Hard-coded connection strings and secrets → configuration / Key Vault</value></data>
   <data name="PTK033_Message" xml:space="preserve"><value>This string looks like {0}; load it from configuration or a secret store</value></data>
   <data name="PTK033_Description" xml:space="preserve"><value>Anyone who can read the repository or the assembly can read the secret, and it stays in the history after it was removed. Different environments also need different values.</value></data>
@@ -106,9 +121,18 @@
   <data name="PTK050_Title" xml:space="preserve"><value>Newtonsoft.Json JsonConvert → System.Text.Json</value></data>
   <data name="PTK050_Message" xml:space="preserve"><value>Use System.Text.Json's '{0}' instead of JsonConvert{1}</value></data>
   <data name="PTK050_Description" xml:space="preserve"><value>System.Text.Json is part of the framework, faster, and supports source generation and trimming.</value></data>
+  <data name="PTK051_Title" xml:space="preserve"><value>JObject.Parse with fixed property names → typed model</value></data>
+  <data name="PTK051_Message" xml:space="preserve"><value>Deserialize into a class or record instead of reading {0} properties by name</value></data>
+  <data name="PTK051_Description" xml:space="preserve"><value>A small type documents the shape, is checked by the compiler and works with any JSON library.</value></data>
   <data name="PTK052_Title" xml:space="preserve"><value>JavaScriptSerializer / DataContractJsonSerializer → System.Text.Json</value></data>
   <data name="PTK052_Message" xml:space="preserve"><value>Use System.Text.Json instead of '{0}'{1}</value></data>
   <data name="PTK052_Description" xml:space="preserve"><value>JavaScriptSerializer does not exist in modern .NET, is slow and limits the size of the text. DataContractJsonSerializer is only kept for compatibility.</value></data>
+  <data name="PTK053_Title" xml:space="preserve"><value>Reflection-based System.Text.Json in loops → source-generated context</value></data>
+  <data name="PTK053_Message" xml:space="preserve"><value>'{0}' in a loop; a JsonSerializerContext avoids the reflection</value></data>
+  <data name="PTK053_Description" xml:space="preserve"><value>Source generation moves the inspection of the type to the build. Calls start faster, allocate less and work with Native AOT.</value></data>
+  <data name="PTK054_Title" xml:space="preserve"><value>new XmlSerializer(type, extraTypes) per call → cached instance</value></data>
+  <data name="PTK054_Message" xml:space="preserve"><value>Keep this XmlSerializer in a static field; every instance loads a new assembly</value></data>
+  <data name="PTK054_Description" xml:space="preserve"><value>Only the constructors with a type, or a type and a namespace, reuse the generated code. All others generate an assembly every time, and it is never unloaded.</value></data>
   <data name="PTK060_Title" xml:space="preserve"><value>ADO.NET reader mapping loop → Dapper / EF Core</value></data>
   <data name="PTK060_Message" xml:space="preserve"><value>This loop maps '{0}' by hand; Dapper or EF Core can do the mapping</value></data>
   <data name="PTK060_Description" xml:space="preserve"><value>Column-by-column mapping breaks silently when a column is renamed and makes up a large part of classic data-access code. The number of findings is a good size estimate for a migration.</value></data>
@@ -121,6 +145,15 @@
   <data name="PTK063_Title" xml:space="preserve"><value>Synchronous ADO.NET calls in async methods → async overloads</value></data>
   <data name="PTK063_Message" xml:space="preserve"><value>'{0}' blocks an async method; use '{1}'{2}</value></data>
   <data name="PTK063_Description" xml:space="preserve"><value>A database round trip holds the thread for milliseconds to seconds. Under load the thread pool runs dry and unrelated requests wait too.</value></data>
+  <data name="PTK064_Title" xml:space="preserve"><value>DataSet / DataTable as return type → typed models</value></data>
+  <data name="PTK064_Message" xml:space="preserve"><value>'{0}' returns a {1}; return a list of a typed model</value></data>
+  <data name="PTK064_Description" xml:space="preserve"><value>Callers have to know column names and types by heart, and mistakes only show at run time.</value></data>
+  <data name="PTK065_Title" xml:space="preserve"><value>Parameters.AddWithValue → typed parameters</value></data>
+  <data name="PTK065_Message" xml:space="preserve"><value>Give the parameter a type: Parameters.Add(name, SqlDbType)</value></data>
+  <data name="PTK065_Description" xml:space="preserve"><value>AddWithValue guesses the type. Strings become nvarchar with the length of the value, so SQL Server may skip an index on a varchar column and caches one plan per length.</value></data>
+  <data name="PTK066_Title" xml:space="preserve"><value>Manual rollback in catch → using for transactions</value></data>
+  <data name="PTK066_Message" xml:space="preserve"><value>Put '{0}' in a using declaration; disposing rolls back what was not committed</value></data>
+  <data name="PTK066_Description" xml:space="preserve"><value>The catch block is easy to get wrong: a failing Rollback hides the original error, and early returns leave the transaction open.</value></data>
   <data name="PTK070_Title" xml:space="preserve"><value>Console / Debug / Trace output → ILogger</value></data>
   <data name="PTK070_Message" xml:space="preserve"><value>'{0}' bypasses the logging pipeline; use ILogger</value></data>
   <data name="PTK070_Description" xml:space="preserve"><value>Console and debug output has no level, no category and no structure, and it does not reach the log store in production.</value></data>
@@ -133,6 +166,12 @@
   <data name="PTK073_Title" xml:space="preserve"><value>NLog loggers → ILogger&lt;T&gt;</value></data>
   <data name="PTK073_Message" xml:space="preserve"><value>Inject ILogger&lt;T&gt; instead of a static NLog logger</value></data>
   <data name="PTK073_Description" xml:space="preserve"><value>With ILogger&lt;T&gt; the library choice moves to the start of the program and tests need no log configuration. NLog can stay as the output behind it (NLog.Extensions.Logging).</value></data>
+  <data name="PTK074_Title" xml:space="preserve"><value>Static Serilog Log in libraries → ILogger&lt;T&gt;</value></data>
+  <data name="PTK074_Message" xml:space="preserve"><value>Inject ILogger&lt;T&gt; instead of using the static Serilog logger in a library</value></data>
+  <data name="PTK074_Description" xml:space="preserve"><value>A library should not decide which logger an application uses. Serilog can still be the output (Serilog.Extensions.Logging).</value></data>
+  <data name="PTK075_Title" xml:space="preserve"><value>Logging in loops → [LoggerMessage] methods</value></data>
+  <data name="PTK075_Message" xml:space="preserve"><value>'{0}' runs in a loop; a [LoggerMessage] method avoids the work when the level is off</value></data>
+  <data name="PTK075_Description" xml:space="preserve"><value>The extension methods parse the template, box numbers and allocate an array on every call, even when nothing is logged.</value></data>
   <data name="PTK080_Title" xml:space="preserve"><value>lock + Dictionary cache → ConcurrentDictionary / IMemoryCache</value></data>
   <data name="PTK080_Message" xml:space="preserve"><value>'{0}' is a hand-rolled cache; use ConcurrentDictionary.GetOrAdd or IMemoryCache</value></data>
   <data name="PTK080_Description" xml:space="preserve"><value>The lock serialises all readers, and the cache never expires or shrinks.</value></data>
@@ -145,15 +184,45 @@
   <data name="PTK083_Title" xml:space="preserve"><value>Timer in a service → BackgroundService + PeriodicTimer</value></data>
   <data name="PTK083_Message" xml:space="preserve"><value>Use BackgroundService with PeriodicTimer instead of a timer</value></data>
   <data name="PTK083_Description" xml:space="preserve"><value>Timer callbacks overlap when the work takes longer than the interval, cannot be awaited, and an exception in them ends the process. BackgroundService starts and stops with the host.</value></data>
+  <data name="PTK085_Title" xml:space="preserve"><value>ManualResetEvent / AutoResetEvent in async code → SemaphoreSlim / TaskCompletionSource</value></data>
+  <data name="PTK085_Message" xml:space="preserve"><value>'{0}' blocks the thread of an async method; use SemaphoreSlim or TaskCompletionSource</value></data>
+  <data name="PTK085_Description" xml:space="preserve"><value>Wait handles know nothing about await. The thread is lost until somebody sets the event, and that code may need exactly this thread.</value></data>
   <data name="PTK086_Title" xml:space="preserve"><value>Lock around async work → SemaphoreSlim.WaitAsync</value></data>
   <data name="PTK086_Message" xml:space="preserve"><value>This lock blocks a thread while it waits for async work; use SemaphoreSlim.WaitAsync</value></data>
   <data name="PTK086_Description" xml:space="preserve"><value>await is not allowed inside lock, so people block on the task there. Every other thread that wants the lock then waits too, and a deadlock is one synchronization context away.</value></data>
+  <data name="PTK087_Title" xml:space="preserve"><value>BlockingCollection → Channel&lt;T&gt;</value></data>
+  <data name="PTK087_Message" xml:space="preserve"><value>Use Channel&lt;T&gt; instead of BlockingCollection&lt;T&gt;{1}</value></data>
+  <data name="PTK087_Description" xml:space="preserve"><value>Every consumer of a BlockingCollection blocks a thread while it waits. A channel consumer is an await foreach.</value></data>
   <data name="PTK090_Title" xml:space="preserve"><value>Immutable DTO class → record</value></data>
   <data name="PTK090_Message" xml:space="preserve"><value>'{0}' only carries immutable data; it can be a record{1}</value></data>
   <data name="PTK090_Description" xml:space="preserve"><value>A positional record replaces the constructor, the properties and the equality members with one line.</value></data>
   <data name="PTK091_Title" xml:space="preserve"><value>DateTime.Now in services → TimeProvider</value></data>
   <data name="PTK091_Message" xml:space="preserve"><value>'{0}' makes this service hard to test; inject TimeProvider</value></data>
   <data name="PTK091_Description" xml:space="preserve"><value>Code that reads the system clock directly cannot be tested for expiry, scheduling or time zones without waiting.</value></data>
+  <data name="PTK092_Title" xml:space="preserve"><value>Tuple&lt;T1, T2&gt; → value tuples</value></data>
+  <data name="PTK092_Message" xml:space="preserve"><value>Return a value tuple instead of 'Tuple'{0}</value></data>
+  <data name="PTK092_Description" xml:space="preserve"><value>Value tuples need no heap object, have names instead of Item1, and can be taken apart in one statement.</value></data>
+  <data name="PTK093_Title" xml:space="preserve"><value>string.Format → interpolated string</value></data>
+  <data name="PTK093_Message" xml:space="preserve"><value>Use an interpolated string instead of string.Format{0}</value></data>
+  <data name="PTK093_Description" xml:space="preserve"><value>The values stand where they appear in the text. Nobody has to count placeholders, and a missing value is a compiler error.</value></data>
+  <data name="PTK094_Title" xml:space="preserve"><value>Full dispose pattern without unmanaged resources → simple Dispose</value></data>
+  <data name="PTK094_Message" xml:space="preserve"><value>'{0}' has no unmanaged resources; it needs neither a finalizer nor Dispose(bool)</value></data>
+  <data name="PTK094_Description" xml:space="preserve"><value>Finalizers keep objects alive for an extra garbage collection. Without a handle of its own a class has nothing to finalize.</value></data>
+  <data name="PTK095_Title" xml:space="preserve"><value>ICloneable on data classes → record with with-expressions</value></data>
+  <data name="PTK095_Message" xml:space="preserve"><value>'{0}' only holds data; a record can be copied with a with-expression</value></data>
+  <data name="PTK095_Description" xml:space="preserve"><value>ICloneable returns object and does not say whether the copy is deep. A copy method has to be kept in step with every new property.</value></data>
+  <data name="PTK096_Title" xml:space="preserve"><value>DateTime for pure dates → DateOnly</value></data>
+  <data name="PTK096_Message" xml:space="preserve"><value>'{0}' holds only a date; use DateOnly</value></data>
+  <data name="PTK096_Description" xml:space="preserve"><value>A birthday stored as midnight moves to the day before when it is converted to another time zone.</value></data>
+  <data name="PTK097_Title" xml:space="preserve"><value>Stopwatch object for one measurement → GetTimestamp / GetElapsedTime</value></data>
+  <data name="PTK097_Message" xml:space="preserve"><value>Use Stopwatch.GetTimestamp and GetElapsedTime instead of a Stopwatch object{0}</value></data>
+  <data name="PTK097_Description" xml:space="preserve"><value>One long replaces an object, which matters in code that measures every request.</value></data>
+  <data name="PTK098_Title" xml:space="preserve"><value>new Random() → Random.Shared</value></data>
+  <data name="PTK098_Message" xml:space="preserve"><value>Use Random.Shared</value></data>
+  <data name="PTK098_Description" xml:space="preserve"><value>Random.Shared is thread-safe and needs no object per call. A shared new Random() returns only zeros after two threads used it at the same time.</value></data>
+  <data name="PTK099_Title" xml:space="preserve"><value>Guid.NewGuid() for database keys → Guid.CreateVersion7()</value></data>
+  <data name="PTK099_Message" xml:space="preserve"><value>Use Guid.CreateVersion7() for the key '{0}' so new rows go to the end of the index</value></data>
+  <data name="PTK099_Description" xml:space="preserve"><value>Random keys spread new rows over the whole index, which splits pages. Version 7 GUIDs start with the time.</value></data>
   <data name="PTK100_Title" xml:space="preserve"><value>HttpContext.Current → injected HttpContext / IHttpContextAccessor</value></data>
   <data name="PTK100_Message" xml:space="preserve"><value>HttpContext.Current does not exist in ASP.NET Core; pass the values in or inject an accessor</value></data>
   <data name="PTK100_Description" xml:space="preserve"><value>HttpContext.Current ties code to System.Web, is null after ConfigureAwait(false) or on other threads, and cannot be faked in tests.</value></data>
@@ -178,6 +247,12 @@
   <data name="PTK107_Title" xml:space="preserve"><value>try/catch in every action → IExceptionHandler + ProblemDetails</value></data>
   <data name="PTK107_Message" xml:space="preserve"><value>{0} actions of '{1}' are wrapped in the same try/catch; handle exceptions once in an IExceptionHandler</value></data>
   <data name="PTK107_Description" xml:space="preserve"><value>Repeated catch blocks drift apart, hide bugs and are easy to forget in new actions. A single handler logs and answers all of them in the same way.</value></data>
+  <data name="PTK108_Title" xml:space="preserve"><value>Manual CORS headers → CORS middleware</value></data>
+  <data name="PTK108_Message" xml:space="preserve"><value>Use the CORS middleware instead of writing '{0}'</value></data>
+  <data name="PTK108_Description" xml:space="preserve"><value>A hand-written header misses the preflight request, the Vary header and usually ends as *.</value></data>
+  <data name="PTK109_Title" xml:space="preserve"><value>Simple controllers → Minimal APIs</value></data>
+  <data name="PTK109_Message" xml:space="preserve"><value>'{0}' could be a group of minimal API endpoints</value></data>
+  <data name="PTK109_Description" xml:space="preserve"><value>Minimal APIs start faster, need less code and support Native AOT. This is a matter of style, so the rule is off by default.</value></data>
   <data name="PTK110_Title" xml:space="preserve"><value>Session["key"] → ASP.NET Core session / distributed cache</value></data>
   <data name="PTK110_Message" xml:space="preserve"><value>Session values become strings or bytes in ASP.NET Core; hide them behind your own interface</value></data>
   <data name="PTK110_Description" xml:space="preserve"><value>ISession stores bytes, not objects, and needs middleware. Code that reads the session everywhere is expensive to move.</value></data>
@@ -190,9 +265,15 @@
   <data name="PTK113_Title" xml:space="preserve"><value>Manual JWT validation → AddAuthentication().AddJwtBearer()</value></data>
   <data name="PTK113_Message" xml:space="preserve"><value>Let the authentication middleware validate the token instead of calling '{0}'</value></data>
   <data name="PTK113_Description" xml:space="preserve"><value>Hand-written token checks are easy to get wrong (audience, clock skew, key rotation) and every action has to remember them.</value></data>
+  <data name="PTK114_Title" xml:space="preserve"><value>Swashbuckle on .NET 9+ → built-in OpenAPI</value></data>
+  <data name="PTK114_Message" xml:space="preserve"><value>.NET 9 and later generate OpenAPI documents without Swashbuckle{1}</value></data>
+  <data name="PTK114_Description" xml:space="preserve"><value>The project templates dropped Swashbuckle. Microsoft.AspNetCore.OpenApi is maintained with ASP.NET Core and works with Native AOT.</value></data>
   <data name="PTK115_Title" xml:space="preserve"><value>Hand-written health check controller → MapHealthChecks</value></data>
   <data name="PTK115_Message" xml:space="preserve"><value>'{0}' can be replaced by the built-in health checks</value></data>
   <data name="PTK115_Description" xml:space="preserve"><value>The built-in health checks run probes with timeouts, combine their results, and have ready-made checks for databases and queues.</value></data>
+  <data name="PTK116_Title" xml:space="preserve"><value>Hand-written throttling → AddRateLimiter</value></data>
+  <data name="PTK116_Message" xml:space="preserve"><value>This answers 429 by hand; use the rate limiting middleware</value></data>
+  <data name="PTK116_Description" xml:space="preserve"><value>The middleware has fixed, sliding and token bucket limits, partitions per user and queues. Hand-written counters tend to leak memory or miss race conditions.</value></data>
   <data name="PTK130_Title" xml:space="preserve"><value>Unity container → Microsoft.Extensions.DependencyInjection</value></data>
   <data name="PTK130_Message" xml:space="preserve"><value>Unity is no longer developed; plan to move registrations to Microsoft.Extensions.DependencyInjection</value></data>
   <data name="PTK130_Description" xml:space="preserve"><value>ASP.NET Core, the generic host and most libraries register themselves in IServiceCollection. A second container means two sets of lifetimes to reason about.</value></data>
@@ -256,9 +337,36 @@
   <data name="PTK158_Title" xml:space="preserve"><value>new MyDbContext() in services → injected context / IDbContextFactory</value></data>
   <data name="PTK158_Message" xml:space="preserve"><value>Inject '{0}' or an IDbContextFactory instead of creating it</value></data>
   <data name="PTK158_Description" xml:space="preserve"><value>A context that a class creates itself ignores the configured connection, logging and pooling, and cannot be replaced in tests.</value></data>
+  <data name="PTK170_Title" xml:space="preserve"><value>string += in loops → StringBuilder</value></data>
+  <data name="PTK170_Message" xml:space="preserve"><value>Use a StringBuilder instead of appending to '{0}' in a loop{1}</value></data>
+  <data name="PTK170_Description" xml:space="preserve"><value>Every += copies the whole text so far. The cost grows with the square of the number of steps.</value></data>
   <data name="PTK171_Title" xml:space="preserve"><value>ArrayList / Hashtable → List&lt;T&gt; / Dictionary&lt;TKey, TValue&gt;</value></data>
   <data name="PTK171_Message" xml:space="preserve"><value>Use a generic collection instead of '{0}'</value></data>
   <data name="PTK171_Description" xml:space="preserve"><value>The old collections store object: numbers get boxed, every read needs a cast, and wrong types only fail at run time.</value></data>
+  <data name="PTK172_Title" xml:space="preserve"><value>Static lookup tables → FrozenDictionary / FrozenSet</value></data>
+  <data name="PTK172_Message" xml:space="preserve"><value>'{0}' never changes; {1} makes lookups faster</value></data>
+  <data name="PTK172_Description" xml:space="preserve"><value>Frozen collections spend more time on creation to find the fastest layout for exactly these keys. They also cannot be changed by mistake.</value></data>
+  <data name="PTK174_Title" xml:space="preserve"><value>Small IComparer&lt;T&gt; classes → Comparer&lt;T&gt;.Create</value></data>
+  <data name="PTK174_Message" xml:space="preserve"><value>'{0}' only holds one comparison; use Comparer&lt;T&gt;.Create or OrderBy</value></data>
+  <data name="PTK174_Description" xml:space="preserve"><value>One line next to its use is easier to follow than a class in another file.</value></data>
+  <data name="PTK175_Title" xml:space="preserve"><value>Hand-made URL-safe Base64 → Base64Url</value></data>
+  <data name="PTK175_Message" xml:space="preserve"><value>Use Base64Url.EncodeToString</value></data>
+  <data name="PTK175_Description" xml:space="preserve"><value>Four calls that each create a string become one. Nobody has to remember which characters to replace.</value></data>
+  <data name="PTK176_Title" xml:space="preserve"><value>Skip/Take in a loop → Enumerable.Chunk</value></data>
+  <data name="PTK176_Message" xml:space="preserve"><value>Use Chunk({0}) instead of Skip and Take in a loop</value></data>
+  <data name="PTK176_Description" xml:space="preserve"><value>Skip may walk over all earlier items again in every round. Chunk reads the source once.</value></data>
+  <data name="PTK177_Title" xml:space="preserve"><value>OrderBy().First() / GroupBy().Select(First) → MinBy / MaxBy / DistinctBy</value></data>
+  <data name="PTK177_Message" xml:space="preserve"><value>Use '{0}'{1}</value></data>
+  <data name="PTK177_Description" xml:space="preserve"><value>Sorting or grouping everything to keep one item does far more work than needed.</value></data>
+  <data name="PTK190_Title" xml:space="preserve"><value>[ExpectedException] → Assert.ThrowsExactly / Assert.ThrowsException</value></data>
+  <data name="PTK190_Message" xml:space="preserve"><value>Use 'Assert.{0}' instead of [ExpectedException]{1}</value></data>
+  <data name="PTK190_Description" xml:space="preserve"><value>The attribute accepts the exception from any line, also from the setup. MSTest 4 removed it.</value></data>
+  <data name="PTK191_Title" xml:space="preserve"><value>MSTest asserts → xUnit asserts</value></data>
+  <data name="PTK191_Message" xml:space="preserve"><value>Use 'Assert.{0}' of xUnit{1}</value></data>
+  <data name="PTK191_Description" xml:space="preserve"><value>Helps to move a test project from MSTest to xUnit. Off by default: switch it on for the project you are moving.</value></data>
+  <data name="PTK192_Title" xml:space="preserve"><value>Thread.Sleep / Task.Delay in tests → FakeTimeProvider</value></data>
+  <data name="PTK192_Message" xml:space="preserve"><value>'{0}' makes the test slow and unreliable; control the time with a FakeTimeProvider</value></data>
+  <data name="PTK192_Description" xml:space="preserve"><value>Waiting is either too short on a busy build server or longer than needed everywhere else.</value></data>
   <data name="PTK210_Title" xml:space="preserve"><value>BinaryFormatter → System.Text.Json or another serializer</value></data>
   <data name="PTK210_Message" xml:space="preserve"><value>'{0}' was removed from .NET 9 and is unsafe with untrusted data; use another serializer</value></data>
   <data name="PTK210_Description" xml:space="preserve"><value>Reading a manipulated file or message with BinaryFormatter can run any code. There is no safe way to use it.</value></data>
@@ -301,12 +409,30 @@
   <data name="PTK223_Title" xml:space="preserve"><value>Delegate.BeginInvoke → Task.Run</value></data>
   <data name="PTK223_Message" xml:space="preserve"><value>'{0}' of delegates throws on modern .NET; use Task.Run{1}</value></data>
   <data name="PTK223_Description" xml:space="preserve"><value>Asynchronous delegates need Remoting. On modern .NET they compile, but throw PlatformNotSupportedException.</value></data>
+  <data name="PTK240_Title" xml:space="preserve"><value>Fast hashes for passwords → PBKDF2 / Identity password hasher</value></data>
+  <data name="PTK240_Message" xml:space="preserve"><value>'{0}' is too fast for passwords; use Rfc2898DeriveBytes.Pbkdf2 or the ASP.NET Core password hasher</value></data>
+  <data name="PTK240_Description" xml:space="preserve"><value>A graphics card tries billions of MD5, SHA-1 or SHA-256 hashes per second. Password hashing has to be slow and salted.</value></data>
+  <data name="PTK241_Title" xml:space="preserve"><value>Rfc2898DeriveBytes with SHA-1 → explicit SHA-256</value></data>
+  <data name="PTK241_Message" xml:space="preserve"><value>This uses SHA-1{0}; pass HashAlgorithmName.SHA256 and a high iteration count</value></data>
+  <data name="PTK241_Description" xml:space="preserve"><value>The short constructors use SHA-1 and, without a count, only 1000 iterations. Today at least 600,000 with SHA-256 are recommended.</value></data>
+  <data name="PTK242_Title" xml:space="preserve"><value>RNGCryptoServiceProvider → RandomNumberGenerator</value></data>
+  <data name="PTK242_Message" xml:space="preserve"><value>Use RandomNumberGenerator.Create() instead of RNGCryptoServiceProvider{0}</value></data>
+  <data name="PTK242_Description" xml:space="preserve"><value>The class is a thin wrapper around an old Windows API and is obsolete in modern .NET. RandomNumberGenerator works everywhere.</value></data>
   <data name="PTK243_Title" xml:space="preserve"><value>Certificate file with a password in code → Key Vault / managed identity</value></data>
   <data name="PTK243_Message" xml:space="preserve"><value>The certificate password is in the source code; load the certificate from a secret store</value></data>
   <data name="PTK243_Description" xml:space="preserve"><value>The password protects the private key only as long as nobody can read it. In source code everybody with repository access can.</value></data>
   <data name="PTK244_Title" xml:space="preserve"><value>ClientSecretCredential / ClientCertificateCredential → ManagedIdentityCredential</value></data>
   <data name="PTK244_Message" xml:space="preserve"><value>Use a managed identity instead of '{0}' for code that runs in Azure</value></data>
   <data name="PTK244_Description" xml:space="preserve"><value>A managed identity has no secret that can leak or expire.</value></data>
+  <data name="PTK280_Title" xml:space="preserve"><value>StreamReader + ReadToEnd → File.ReadAllText</value></data>
+  <data name="PTK280_Message" xml:space="preserve"><value>Use 'File.{0}' instead of a StreamReader{1}</value></data>
+  <data name="PTK280_Description" xml:space="preserve"><value>One call opens, reads and closes the file.</value></data>
+  <data name="PTK281_Title" xml:space="preserve"><value>Hand-made temp folders → Directory.CreateTempSubdirectory</value></data>
+  <data name="PTK281_Message" xml:space="preserve"><value>Use Directory.CreateTempSubdirectory or Path.GetTempFileName instead of building a name</value></data>
+  <data name="PTK281_Description" xml:space="preserve"><value>On Linux and macOS the temp folder is shared. CreateTempSubdirectory creates a folder that only the current user can open.</value></data>
+  <data name="PTK282_Title" xml:space="preserve"><value>Directory.GetFiles in loops → EnumerateFiles</value></data>
+  <data name="PTK282_Message" xml:space="preserve"><value>Use '{0}' to process entries while the folder is read{1}</value></data>
+  <data name="PTK282_Description" xml:space="preserve"><value>GetFiles collects every name before the first one is used. In large folders or on network shares that takes long and needs memory.</value></data>
   <data name="PTK300_Title" xml:space="preserve"><value>Empty catch-all blocks → log, handle or rethrow</value></data>
   <data name="PTK300_Message" xml:space="preserve"><value>This catch block hides every error; log it, handle it or let it through</value></data>
   <data name="PTK300_Description" xml:space="preserve"><value>Bugs such as a NullReferenceException vanish without a trace, and the code continues with a half-finished state.</value></data>

@@ -168,11 +168,12 @@ public class RuleConsistencyTests
 
         var page = File.ReadAllText(Path.Combine(Root, "docs", "rules", id + ".md"));
         Assert.Contains($"# {id} — {rule.Title}", page);
-        Assert.Contains($"| Default severity | {rule.Severity} |", page);
+        var off = descriptor.IsEnabledByDefault ? "" : " (off by default)";
+        Assert.Contains($"| Default severity | {rule.Severity}{off} |", page);
 
         var releases = File.ReadAllText(Path.Combine(Root, "src", "Puthukkon.Analyzers", "AnalyzerReleases.Unshipped.md"))
             + File.ReadAllText(Path.Combine(Root, "src", "Puthukkon.Analyzers", "AnalyzerReleases.Shipped.md"));
-        Assert.Contains($"{id} | {rule.Category} | {descriptor.DefaultSeverity} |", releases);
+        Assert.Contains($"{id} | {rule.Category} | {(descriptor.IsEnabledByDefault ? descriptor.DefaultSeverity.ToString() : "Disabled")} |", releases);
 
         var row = File.ReadLines(Path.Combine(Root, "docs", "02-rules-catalog.md")).First(l => l.StartsWith($"| {id} |", StringComparison.Ordinal));
         Assert.EndsWith("| ✅ |", row);
@@ -187,6 +188,10 @@ public class RuleConsistencyTests
         Assert.Equal(ids.Count, Analyzers.Length);
         Assert.Null(RuleCatalog.Find("PTK999"));
     }
+
+    [Fact]
+    public void Only_rules_about_style_or_migration_are_off_by_default() =>
+        Assert.Equal(["PTK109", "PTK191"], Analyzers.SelectMany(a => a.SupportedDiagnostics).Where(d => !d.IsEnabledByDefault).Select(d => d.Id).Order(StringComparer.Ordinal));
 
     [Fact]
     public void Every_fix_supports_fix_all_and_is_exported()

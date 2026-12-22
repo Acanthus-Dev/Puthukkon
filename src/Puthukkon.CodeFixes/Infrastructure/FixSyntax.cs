@@ -163,6 +163,10 @@ internal static class FixSyntax
         });
     }
 
+    /// <summary>Lays out a block that wraps the statements of <paramref name="original"/> and gives it the same outer trivia.</summary>
+    public static BlockSyntax NormalizeInner(this BlockSyntax block, BlockSyntax original) =>
+        block.WithTriviaFrom(original).Formatted();
+
     /// <summary>The line break the document uses.</summary>
     public static SyntaxTrivia NewLine(SyntaxNode root)
     {

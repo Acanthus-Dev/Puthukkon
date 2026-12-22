@@ -272,4 +272,50 @@ public static class Stubs
     public const string Drawing = "namespace System.Drawing { public class Bitmap { public Bitmap(string file) { } } }";
 
     public const string EnterpriseLibrary = "namespace Microsoft.Practices.EnterpriseLibrary.Logging { public class LogWriter { } }";
+
+    public const string Serilog = "namespace Serilog { public static class Log { public static void Information(string message) { } public static void CloseAndFlush() { } } }";
+
+    public const string MinimalApi = """
+        namespace Microsoft.AspNetCore.Builder
+        {
+            public static class EndpointRouteBuilderExtensions { public static void MapGroup(string prefix) { } }
+            public static class RateLimiterServiceCollectionExtensions { }
+        }
+        """;
+
+    public const string Swagger = """
+        namespace Microsoft.Extensions.DependencyInjection
+        {
+            public static class SwaggerGenServiceCollectionExtensions { public static void AddSwaggerGen(this IServiceCollection services) { } }
+        }
+        """;
+
+    public const string MsTest = """
+        #nullable disable
+        using System;
+        using System.Threading.Tasks;
+        namespace Microsoft.VisualStudio.TestTools.UnitTesting
+        {
+            public class TestMethodAttribute : Attribute { }
+            public class ExpectedExceptionAttribute : Attribute { public ExpectedExceptionAttribute(Type type) { } public ExpectedExceptionAttribute(Type type, string message) { } }
+            public static class Assert
+            {
+                public static void AreEqual<T>(T expected, T actual) { }
+                public static void AreEqual<T>(T expected, T actual, string message) { }
+                public static void IsNotNull(object value) { }
+                public static void IsTrue(bool value) { }
+                public static T ThrowsExactly<T>(Action action) where T : Exception => null;
+                public static Task<T> ThrowsExactlyAsync<T>(Func<Task> action) where T : Exception => null;
+            }
+        }
+        """;
+
+    public const string Xunit = """
+        #nullable disable
+        namespace Xunit
+        {
+            public class FactAttribute : System.Attribute { }
+            public static class Assert { public static void Equal<T>(T expected, T actual) { } public static void NotNull(object value) { } public static void True(bool value) { } }
+        }
+        """;
 }

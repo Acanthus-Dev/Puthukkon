@@ -46,13 +46,18 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | ID | Category | Title | Fix | Sev | MVP | Status |
 |---|---|---|---|---|---|---|
 | PTK006 | HTTP | ServicePointManager settings → SocketsHttpHandler / OS defaults | 💡 | I | | ✅ |
+| PTK007 | HTTP | Query strings built by concatenation → escaped query strings | 💡 | I | | ✅ |
+| PTK008 | HTTP | Authorization header as a string → AuthenticationHeaderValue | ✅ | I | | ✅ |
 | PTK009 | HTTP | Changing HttpClient.DefaultRequestHeaders per request → headers on HttpRequestMessage | 💡 | S | | ✅ |
 | PTK014 | Async | Task.WaitAll / WaitAny in async methods → await Task.WhenAll / WhenAny | ✅ | S | | ✅ |
 | PTK015 | Async | ContinueWith chains → await | 💡 | S | | ✅ |
+| PTK016 | Async | BeginX / EndX → built-in async methods | 💡 | I | | ✅ |
 | PTK017 | Async | Synchronous I/O in async methods → async overload | ✅ | S | | ✅ |
 | PTK018 | Async | Polling loop with Task.Delay → PeriodicTimer | 💡 | I | | ✅ |
+| PTK019 | Async | Paged results collected in a list → IAsyncEnumerable<T> | 💡 | I | | ✅ |
 | PTK023 | Guards | Custom Guard.NotNull helpers → built-in throw helpers | ✅ | S | | ✅ |
 | PTK024 | Guards | Code Contracts → built-in throw helpers | ⚙️ | S | | ✅ |
+| PTK032 | Config | Environment.GetEnvironmentVariable → IConfiguration | 💡 | I | | ✅ |
 | PTK033 | Config | Hard-coded connection strings and secrets → configuration / Key Vault | 💡 | S | | ✅ |
 | PTK034 | Config | Custom ConfigurationSection → options binding | 💡 | I | | ✅ |
 | PTK035 | Config | Properties.Settings.Default → options / user settings service | 💡 | I | | ✅ |
@@ -61,15 +66,33 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | PTK045 | WPF/MVVM | Custom bool to Visibility converter → BooleanToVisibilityConverter | 💡 | I | | ✅ |
 | PTK046 | WPF/MVVM | Hand-written INotifyDataErrorInfo → ObservableValidator | 💡 | I | | ✅ |
 | PTK047 | WPF/MVVM | Custom messenger / event aggregator → WeakReferenceMessenger | 💡 | I | | ✅ |
+| PTK051 | JSON | JObject.Parse with fixed property names → typed model | 💡 | I | | ✅ |
 | PTK052 | JSON | JavaScriptSerializer / DataContractJsonSerializer → System.Text.Json | ⚙️ | S | | ✅ |
+| PTK053 | JSON | Reflection-based System.Text.Json in loops → source-generated context | 💡 | I | | ✅ |
+| PTK054 | Performance | new XmlSerializer(type, extraTypes) per call → cached instance | 💡 | S | | ✅ |
 | PTK062 | Data | System.Data.SqlClient → Microsoft.Data.SqlClient | ⚙️ | I | | ✅ |
 | PTK063 | Data | Synchronous ADO.NET calls in async methods → async overloads | ✅ | S | | ✅ |
+| PTK064 | Data | DataSet / DataTable as return type → typed models | 💡 | I | | ✅ |
+| PTK065 | Data | Parameters.AddWithValue → typed parameters | 💡 | I | | ✅ |
+| PTK066 | Data | Manual rollback in catch → using for transactions | 💡 | I | | ✅ |
 | PTK072 | Logging | log4net → ILogger<T> | 💡 | I | | ✅ |
 | PTK073 | Logging | NLog loggers → ILogger<T> | 💡 | I | | ✅ |
+| PTK074 | Logging | Static Serilog Log in libraries → ILogger<T> | 💡 | I | | ✅ |
+| PTK075 | Logging | Logging in loops → [LoggerMessage] methods | 💡 | I | | ✅ |
 | PTK081 | Concurrency | BackgroundWorker → async/await and IProgress | 💡 | S | | ✅ |
 | PTK082 | Concurrency | new Thread / ThreadPool.QueueUserWorkItem → Task.Run | ⚙️ | S | | ✅ |
 | PTK083 | Concurrency | Timer in a service → BackgroundService + PeriodicTimer | 💡 | I | | ✅ |
+| PTK085 | Concurrency | ManualResetEvent / AutoResetEvent in async code → SemaphoreSlim / TaskCompletionSource | 💡 | I | | ✅ |
 | PTK086 | Concurrency | Lock around async work → SemaphoreSlim.WaitAsync | 💡 | S | | ✅ |
+| PTK087 | Concurrency | BlockingCollection → Channel<T> | 💡 | I | | ✅ |
+| PTK092 | Language | Tuple<T1, T2> → value tuples | ✅ | I | | ✅ |
+| PTK093 | Language | string.Format → interpolated string | ✅ | I | | ✅ |
+| PTK094 | Language | Full dispose pattern without unmanaged resources → simple Dispose | 💡 | I | | ✅ |
+| PTK095 | Language | ICloneable on data classes → record with with-expressions | 💡 | I | | ✅ |
+| PTK096 | Language | DateTime for pure dates → DateOnly | 💡 | I | | ✅ |
+| PTK097 | Performance | Stopwatch object for one measurement → GetTimestamp / GetElapsedTime | ✅ | I | | ✅ |
+| PTK098 | Performance | new Random() → Random.Shared | ✅ | I | | ✅ |
+| PTK099 | Data | Guid.NewGuid() for database keys → Guid.CreateVersion7() | 💡 | I | | ✅ |
 | PTK100 | Web | HttpContext.Current → injected HttpContext / IHttpContextAccessor | 💡 | S | | ✅ |
 | PTK101 | Web | Web API 2 ApiController → ControllerBase with [ApiController] | 💡 | I | | ✅ |
 | PTK102 | Web | IHttpActionResult / HttpResponseMessage returns → IActionResult / ActionResult<T> | 💡 | I | | ✅ |
@@ -78,11 +101,15 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | PTK105 | Web | Global.asax setup → Program.cs | 💡 | I | | ✅ |
 | PTK106 | Web | [RoutePrefix] → [Route] on the controller | 💡 | I | | ✅ |
 | PTK107 | Web | try/catch in every action → IExceptionHandler + ProblemDetails | 💡 | S | | ✅ |
+| PTK108 | Web | Manual CORS headers → CORS middleware | 💡 | I | | ✅ |
+| PTK109 | Web | Simple controllers → Minimal APIs | 💡 | I (off) | | ✅ |
 | PTK110 | Web | Session["key"] → ASP.NET Core session / distributed cache | 💡 | I | | ✅ |
 | PTK111 | Web | Server.MapPath / HostingEnvironment.MapPath → IWebHostEnvironment | 💡 | I | | ✅ |
 | PTK112 | Web | OWIN Startup → ASP.NET Core middleware | 💡 | I | | ✅ |
 | PTK113 | Web | Manual JWT validation → AddAuthentication().AddJwtBearer() | 💡 | S | | ✅ |
+| PTK114 | Web | Swashbuckle on .NET 9+ → built-in OpenAPI | 💡 | I | | ✅ |
 | PTK115 | Web | Hand-written health check controller → MapHealthChecks | 💡 | I | | ✅ |
+| PTK116 | Web | Hand-written throttling → AddRateLimiter | 💡 | I | | ✅ |
 | PTK130 | DependencyInjection | Unity container → Microsoft.Extensions.DependencyInjection | 💡 | I | | ✅ |
 | PTK131 | DependencyInjection | Autofac with basic registrations → Microsoft.Extensions.DependencyInjection | 💡 | I | | ✅ |
 | PTK132 | DependencyInjection | Ninject bindings → Microsoft.Extensions.DependencyInjection | 💡 | I | | ✅ |
@@ -104,7 +131,16 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | PTK156 | Data | ExecuteSqlCommand → ExecuteSqlRaw / ExecuteSqlInterpolated | ✅ | S | | ✅ |
 | PTK157 | Data | Load, change and save loops → ExecuteUpdate / ExecuteDelete | 💡 | I | | ✅ |
 | PTK158 | Data | new MyDbContext() in services → injected context / IDbContextFactory | 💡 | S | | ✅ |
+| PTK170 | Performance | string += in loops → StringBuilder | ✅ | I | | ✅ |
 | PTK171 | Performance | ArrayList / Hashtable → List<T> / Dictionary<TKey, TValue> | 💡 | S | | ✅ |
+| PTK172 | Performance | Static lookup tables → FrozenDictionary / FrozenSet | 💡 | I | | ✅ |
+| PTK174 | Language | Small IComparer<T> classes → Comparer<T>.Create | 💡 | I | | ✅ |
+| PTK175 | Performance | Hand-made URL-safe Base64 → Base64Url | ✅ | I | | ✅ |
+| PTK176 | Performance | Skip/Take in a loop → Enumerable.Chunk | 💡 | I | | ✅ |
+| PTK177 | Performance | OrderBy().First() / GroupBy().Select(First) → MinBy / MaxBy / DistinctBy | ✅ | I | | ✅ |
+| PTK190 | Testing | [ExpectedException] → Assert.ThrowsExactly / Assert.ThrowsException | ✅ | I | | ✅ |
+| PTK191 | Testing | MSTest asserts → xUnit asserts | ✅ | I (off) | | ✅ |
+| PTK192 | Testing | Thread.Sleep / Task.Delay in tests → FakeTimeProvider | 💡 | I | | ✅ |
 | PTK210 | Upgrade | BinaryFormatter → System.Text.Json or another serializer | 💡 | S | | ✅ |
 | PTK211 | Upgrade | AppDomain.CreateDomain → AssemblyLoadContext or a separate process | 💡 | S | | ✅ |
 | PTK212 | Upgrade | .NET Remoting → gRPC or HTTP | 💡 | S | | ✅ |
@@ -119,8 +155,14 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | PTK221 | Upgrade | Assembly.LoadFrom → AssemblyLoadContext | 💡 | I | | ✅ |
 | PTK222 | Upgrade | HostingEnvironment.QueueBackgroundWorkItem → BackgroundService | 💡 | S | | ✅ |
 | PTK223 | Upgrade | Delegate.BeginInvoke → Task.Run | ✅ | S | | ✅ |
+| PTK240 | Security | Fast hashes for passwords → PBKDF2 / Identity password hasher | 💡 | S | | ✅ |
+| PTK241 | Security | Rfc2898DeriveBytes with SHA-1 → explicit SHA-256 | 💡 | S | | ✅ |
+| PTK242 | Security | RNGCryptoServiceProvider → RandomNumberGenerator | ✅ | I | | ✅ |
 | PTK243 | Security | Certificate file with a password in code → Key Vault / managed identity | 💡 | S | | ✅ |
 | PTK244 | Security | ClientSecretCredential / ClientCertificateCredential → ManagedIdentityCredential | 💡 | S | | ✅ |
+| PTK280 | IO | StreamReader + ReadToEnd → File.ReadAllText | ✅ | I | | ✅ |
+| PTK281 | IO | Hand-made temp folders → Directory.CreateTempSubdirectory | 💡 | I | | ✅ |
+| PTK282 | IO | Directory.GetFiles in loops → EnumerateFiles | ✅ | I | | ✅ |
 | PTK300 | Exceptions | Empty catch-all blocks → log, handle or rethrow | 💡 | S | | ✅ |
 | PTK301 | Exceptions | logger.LogError(ex.Message) → logger.LogError(ex, "message") | ✅ | S | | ✅ |
 | PTK302 | Exceptions | Exception serialization constructors → remove | ⚙️ | I | | ✅ |
