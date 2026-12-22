@@ -136,7 +136,7 @@ internal static class Scanner
             span.End.Character + 1,
             diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture),
             PuthukkonCodeFixProvider.IsFixable(diagnostic),
-            BaselineFile.Fingerprint(diagnostic.Id, file, code),
+            BaselineFile.Fingerprint(diagnostic.Id, file, diagnostic.Properties.ContainsKey(DiagnosticProperties.Sensitive) ? "" : code),
             diagnostic.Properties.GetValueOrDefault(DiagnosticProperties.Key));
     }
 

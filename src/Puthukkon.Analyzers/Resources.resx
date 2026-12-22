@@ -19,6 +19,9 @@
   <data name="PTK005_Title" xml:space="preserve"><value>Hand-written HTTP retry loop → resilience handler</value></data>
   <data name="PTK005_Message" xml:space="preserve"><value>Replace this hand-written HTTP retry loop with AddStandardResilienceHandler(){0}</value></data>
   <data name="PTK005_Description" xml:space="preserve"><value>Hand-written retry loops rarely handle back-off, jitter, circuit breaking and Retry-After correctly, and they are copied from class to class.</value></data>
+  <data name="PTK009_Title" xml:space="preserve"><value>Changing HttpClient.DefaultRequestHeaders per request → headers on HttpRequestMessage</value></data>
+  <data name="PTK009_Message" xml:space="preserve"><value>'{0}' changes headers of a shared HttpClient for every request; put them on an HttpRequestMessage</value></data>
+  <data name="PTK009_Description" xml:space="preserve"><value>DefaultRequestHeaders is not thread-safe. When one method sets a header and then sends, two parallel requests can swap headers (for example bearer tokens) or fail with an exception.</value></data>
   <data name="PTK010_Title" xml:space="preserve"><value>Sync-over-async .Result / .Wait() / GetAwaiter().GetResult() → await</value></data>
   <data name="PTK010_Message" xml:space="preserve"><value>'{0}' blocks the thread until the task completes; use await{1}</value></data>
   <data name="PTK010_Description" xml:space="preserve"><value>Blocking on a task ties up a thread pool thread and deadlocks when the awaited code needs the captured UI or ASP.NET context.</value></data>
@@ -31,6 +34,18 @@
   <data name="PTK013_Title" xml:space="preserve"><value>Task.Factory.StartNew → Task.Run</value></data>
   <data name="PTK013_Message" xml:space="preserve"><value>Use Task.Run instead of Task.Factory.StartNew{0}</value></data>
   <data name="PTK013_Description" xml:space="preserve"><value>StartNew runs on whatever TaskScheduler.Current happens to be, and with an async delegate it returns Task&lt;Task&gt;, so awaiting it does not wait for the work.</value></data>
+  <data name="PTK014_Title" xml:space="preserve"><value>Task.WaitAll / WaitAny in async methods → await Task.WhenAll / WhenAny</value></data>
+  <data name="PTK014_Message" xml:space="preserve"><value>Use 'await Task.{0}' instead of the blocking 'Task.{1}'{2}</value></data>
+  <data name="PTK014_Description" xml:space="preserve"><value>Task.WaitAll and Task.WaitAny block the thread. In an async method the thread can do other work, and with a synchronization context (WPF, ASP.NET) blocking can deadlock.</value></data>
+  <data name="PTK015_Title" xml:space="preserve"><value>ContinueWith chains → await</value></data>
+  <data name="PTK015_Message" xml:space="preserve"><value>Use await instead of ContinueWith</value></data>
+  <data name="PTK015_Description" xml:space="preserve"><value>ContinueWith hides exceptions unless every continuation checks the task, runs on whatever scheduler is current, and needs Unwrap for async work. await handles all of that.</value></data>
+  <data name="PTK017_Title" xml:space="preserve"><value>Synchronous I/O in async methods → async overload</value></data>
+  <data name="PTK017_Message" xml:space="preserve"><value>'{0}' blocks an async method; use '{1}'{2}</value></data>
+  <data name="PTK017_Description" xml:space="preserve"><value>File and stream calls block the thread for as long as the disk or network needs. That defeats the purpose of an async method and starves the thread pool under load.</value></data>
+  <data name="PTK018_Title" xml:space="preserve"><value>Polling loop with Task.Delay → PeriodicTimer</value></data>
+  <data name="PTK018_Message" xml:space="preserve"><value>Use PeriodicTimer for this polling loop</value></data>
+  <data name="PTK018_Description" xml:space="preserve"><value>With Task.Delay the interval grows by the time the work takes. PeriodicTimer keeps the rhythm, never overlaps runs and has a clean way to stop.</value></data>
   <data name="PTK020_Title" xml:space="preserve"><value>Manual null guard → ArgumentNullException.ThrowIfNull</value></data>
   <data name="PTK020_Message" xml:space="preserve"><value>Use ArgumentNullException.ThrowIfNull for '{0}'{1}</value></data>
   <data name="PTK020_Description" xml:space="preserve"><value>One line instead of four, no parameter name to keep in sync, and the throw helper keeps the method small enough to inline.</value></data>
@@ -40,12 +55,18 @@
   <data name="PTK022_Title" xml:space="preserve"><value>Manual range guard → ArgumentOutOfRangeException helpers</value></data>
   <data name="PTK022_Message" xml:space="preserve"><value>Use ArgumentOutOfRangeException.{0} for '{1}'{2}</value></data>
   <data name="PTK022_Description" xml:space="preserve"><value>The helpers state the rule in their name and put the actual value into the exception.</value></data>
+  <data name="PTK023_Title" xml:space="preserve"><value>Custom Guard.NotNull helpers → built-in throw helpers</value></data>
+  <data name="PTK023_Message" xml:space="preserve"><value>Use '{0}.{1}' instead of the custom helper '{2}'</value></data>
+  <data name="PTK023_Description" xml:space="preserve"><value>The framework now has the guard helpers that many projects wrote themselves. The built-in ones fill in the parameter name and are known to the compiler's null analysis.</value></data>
   <data name="PTK030_Title" xml:space="preserve"><value>ConfigurationManager.AppSettings → Options pattern</value></data>
   <data name="PTK030_Message" xml:space="preserve"><value>Setting '{0}' is read through ConfigurationManager; bind it to an options class instead</value></data>
   <data name="PTK030_Description" xml:space="preserve"><value>Settings read by string key all over the code are untyped, unvalidated and hard to fake in tests. ConfigurationManager also does not read appsettings.json.</value></data>
   <data name="PTK031_Title" xml:space="preserve"><value>ConfigurationManager.ConnectionStrings → GetConnectionString</value></data>
   <data name="PTK031_Message" xml:space="preserve"><value>Connection string '{0}' is read through ConfigurationManager; use IConfiguration.GetConnectionString instead</value></data>
   <data name="PTK031_Description" xml:space="preserve"><value>ConfigurationManager only sees app.config/web.config. IConfiguration also reads JSON, environment variables and secret stores.</value></data>
+  <data name="PTK033_Title" xml:space="preserve"><value>Hard-coded connection strings and secrets → configuration / Key Vault</value></data>
+  <data name="PTK033_Message" xml:space="preserve"><value>This string looks like {0}; load it from configuration or a secret store</value></data>
+  <data name="PTK033_Description" xml:space="preserve"><value>Anyone who can read the repository or the assembly can read the secret, and it stays in the history after it was removed. Different environments also need different values.</value></data>
   <data name="PTK040_Title" xml:space="preserve"><value>INotifyPropertyChanged boilerplate → [ObservableProperty]</value></data>
   <data name="PTK040_Message" xml:space="preserve"><value>Property '{0}' can be generated with [ObservableProperty]{1}</value></data>
   <data name="PTK040_Description" xml:space="preserve"><value>Ten lines per property that only compare, assign and raise an event hide the few properties that do something special.</value></data>
@@ -73,10 +94,91 @@
   <data name="PTK080_Title" xml:space="preserve"><value>lock + Dictionary cache → ConcurrentDictionary / IMemoryCache</value></data>
   <data name="PTK080_Message" xml:space="preserve"><value>'{0}' is a hand-rolled cache; use ConcurrentDictionary.GetOrAdd or IMemoryCache</value></data>
   <data name="PTK080_Description" xml:space="preserve"><value>The lock serialises all readers, and the cache never expires or shrinks.</value></data>
+  <data name="PTK081_Title" xml:space="preserve"><value>BackgroundWorker → async/await and IProgress</value></data>
+  <data name="PTK081_Message" xml:space="preserve"><value>Use async/await with IProgress&lt;T&gt; instead of BackgroundWorker</value></data>
+  <data name="PTK081_Description" xml:space="preserve"><value>BackgroundWorker splits one operation over three event handlers and passes everything as object. With await Task.Run(...) and IProgress&lt;T&gt; the code reads top to bottom and exceptions work normally.</value></data>
+  <data name="PTK082_Title" xml:space="preserve"><value>new Thread / ThreadPool.QueueUserWorkItem → Task.Run</value></data>
+  <data name="PTK082_Message" xml:space="preserve"><value>Use Task.Run instead of '{0}'{1}</value></data>
+  <data name="PTK082_Description" xml:space="preserve"><value>A Task can be awaited, returns results and carries exceptions. A dedicated thread also costs about a megabyte of stack for work that may take milliseconds.</value></data>
+  <data name="PTK083_Title" xml:space="preserve"><value>Timer in a service → BackgroundService + PeriodicTimer</value></data>
+  <data name="PTK083_Message" xml:space="preserve"><value>Use BackgroundService with PeriodicTimer instead of a timer</value></data>
+  <data name="PTK083_Description" xml:space="preserve"><value>Timer callbacks overlap when the work takes longer than the interval, cannot be awaited, and an exception in them ends the process. BackgroundService starts and stops with the host.</value></data>
+  <data name="PTK086_Title" xml:space="preserve"><value>Lock around async work → SemaphoreSlim.WaitAsync</value></data>
+  <data name="PTK086_Message" xml:space="preserve"><value>This lock blocks a thread while it waits for async work; use SemaphoreSlim.WaitAsync</value></data>
+  <data name="PTK086_Description" xml:space="preserve"><value>await is not allowed inside lock, so people block on the task there. Every other thread that wants the lock then waits too, and a deadlock is one synchronization context away.</value></data>
   <data name="PTK090_Title" xml:space="preserve"><value>Immutable DTO class → record</value></data>
   <data name="PTK090_Message" xml:space="preserve"><value>'{0}' only carries immutable data; it can be a record{1}</value></data>
   <data name="PTK090_Description" xml:space="preserve"><value>A positional record replaces the constructor, the properties and the equality members with one line.</value></data>
   <data name="PTK091_Title" xml:space="preserve"><value>DateTime.Now in services → TimeProvider</value></data>
   <data name="PTK091_Message" xml:space="preserve"><value>'{0}' makes this service hard to test; inject TimeProvider</value></data>
   <data name="PTK091_Description" xml:space="preserve"><value>Code that reads the system clock directly cannot be tested for expiry, scheduling or time zones without waiting.</value></data>
+  <data name="PTK100_Title" xml:space="preserve"><value>HttpContext.Current → injected HttpContext / IHttpContextAccessor</value></data>
+  <data name="PTK100_Message" xml:space="preserve"><value>HttpContext.Current does not exist in ASP.NET Core; pass the values in or inject an accessor</value></data>
+  <data name="PTK100_Description" xml:space="preserve"><value>HttpContext.Current ties code to System.Web, is null after ConfigureAwait(false) or on other threads, and cannot be faked in tests.</value></data>
+  <data name="PTK103_Title" xml:space="preserve"><value>Request.CreateResponse(HttpStatusCode.OK, x) → Ok(x)</value></data>
+  <data name="PTK103_Message" xml:space="preserve"><value>Return '{0}' instead of 'Request.CreateResponse'{1}</value></data>
+  <data name="PTK103_Description" xml:space="preserve"><value>Ok(x) says the same with less code, needs no HttpRequestMessage in unit tests, and works unchanged in ASP.NET Core.</value></data>
+  <data name="PTK104_Title" xml:space="preserve"><value>Manual ModelState check → automatic validation by [ApiController]</value></data>
+  <data name="PTK104_Message" xml:space="preserve"><value>[ApiController] validates the model before the action runs{0}</value></data>
+  <data name="PTK104_Description" xml:space="preserve"><value>With [ApiController], ASP.NET Core answers invalid requests with 400 and a problem details body before the action starts. The check never fires.</value></data>
+  <data name="PTK107_Title" xml:space="preserve"><value>try/catch in every action → IExceptionHandler + ProblemDetails</value></data>
+  <data name="PTK107_Message" xml:space="preserve"><value>{0} actions of '{1}' are wrapped in the same try/catch; handle exceptions once in an IExceptionHandler</value></data>
+  <data name="PTK107_Description" xml:space="preserve"><value>Repeated catch blocks drift apart, hide bugs and are easy to forget in new actions. A single handler logs and answers all of them in the same way.</value></data>
+  <data name="PTK113_Title" xml:space="preserve"><value>Manual JWT validation → AddAuthentication().AddJwtBearer()</value></data>
+  <data name="PTK113_Message" xml:space="preserve"><value>Let the authentication middleware validate the token instead of calling '{0}'</value></data>
+  <data name="PTK113_Description" xml:space="preserve"><value>Hand-written token checks are easy to get wrong (audience, clock skew, key rotation) and every action has to remember them.</value></data>
+  <data name="PTK115_Title" xml:space="preserve"><value>Hand-written health check controller → MapHealthChecks</value></data>
+  <data name="PTK115_Message" xml:space="preserve"><value>'{0}' can be replaced by the built-in health checks</value></data>
+  <data name="PTK115_Description" xml:space="preserve"><value>The built-in health checks run probes with timeouts, combine their results, and have ready-made checks for databases and queues.</value></data>
+  <data name="PTK130_Title" xml:space="preserve"><value>Unity container → Microsoft.Extensions.DependencyInjection</value></data>
+  <data name="PTK130_Message" xml:space="preserve"><value>Unity is no longer developed; plan to move registrations to Microsoft.Extensions.DependencyInjection</value></data>
+  <data name="PTK130_Description" xml:space="preserve"><value>ASP.NET Core, the generic host and most libraries register themselves in IServiceCollection. A second container means two sets of lifetimes to reason about.</value></data>
+  <data name="PTK131_Title" xml:space="preserve"><value>Autofac with basic registrations → Microsoft.Extensions.DependencyInjection</value></data>
+  <data name="PTK131_Message" xml:space="preserve"><value>These registrations only use features that Microsoft.Extensions.DependencyInjection has too</value></data>
+  <data name="PTK131_Description" xml:space="preserve"><value>One dependency less, and registrations look the same as in every other .NET service.</value></data>
+  <data name="PTK132_Title" xml:space="preserve"><value>Ninject bindings → Microsoft.Extensions.DependencyInjection</value></data>
+  <data name="PTK132_Message" xml:space="preserve"><value>Plan to move the Ninject bindings in '{0}' to Microsoft.Extensions.DependencyInjection</value></data>
+  <data name="PTK132_Description" xml:space="preserve"><value>Ninject has had no feature release for years and has no first-class integration with the generic host.</value></data>
+  <data name="PTK133_Title" xml:space="preserve"><value>Service locator → constructor injection</value></data>
+  <data name="PTK133_Message" xml:space="preserve"><value>Take the dependency as a constructor parameter instead of resolving it with '{0}'</value></data>
+  <data name="PTK133_Description" xml:space="preserve"><value>A service locator hides what a class needs. Missing registrations show up at run time, and tests need a container.</value></data>
+  <data name="PTK134_Title" xml:space="preserve"><value>Static singleton Instance property → DI singleton registration</value></data>
+  <data name="PTK134_Message" xml:space="preserve"><value>'{0}' is a hand-made singleton; register it with AddSingleton</value></data>
+  <data name="PTK134_Description" xml:space="preserve"><value>Static instances cannot be replaced in tests, cannot have dependencies injected, and live until the process ends.</value></data>
+  <data name="PTK135_Title" xml:space="preserve"><value>(T)provider.GetService(typeof(T)) → GetService&lt;T&gt;() / GetRequiredService&lt;T&gt;()</value></data>
+  <data name="PTK135_Message" xml:space="preserve"><value>Use the generic '{0}'</value></data>
+  <data name="PTK135_Description" xml:space="preserve"><value>The generic extension methods need no cast. GetRequiredService&lt;T&gt;() also names the missing service, where a null only fails later.</value></data>
+  <data name="PTK140_Title" xml:space="preserve"><value>System.Runtime.Caching.MemoryCache → IMemoryCache</value></data>
+  <data name="PTK140_Message" xml:space="preserve"><value>Use IMemoryCache instead of System.Runtime.Caching{1}</value></data>
+  <data name="PTK140_Description" xml:space="preserve"><value>IMemoryCache is injected, typed, and works the same in ASP.NET Core, workers and tests.</value></data>
+  <data name="PTK141_Title" xml:space="preserve"><value>HttpRuntime.Cache / HttpContext.Cache → IMemoryCache</value></data>
+  <data name="PTK141_Message" xml:space="preserve"><value>'{0}' needs System.Web; use IMemoryCache{1}</value></data>
+  <data name="PTK141_Description" xml:space="preserve"><value>The ASP.NET cache does not exist in ASP.NET Core. IMemoryCache works on .NET Framework too, so the code can move before the framework does.</value></data>
+  <data name="PTK142_Title" xml:space="preserve"><value>Hand-made memory + Redis cache → HybridCache</value></data>
+  <data name="PTK142_Message" xml:space="preserve"><value>'{0}' combines a memory cache with a distributed cache; HybridCache does that{1}</value></data>
+  <data name="PTK142_Description" xml:space="preserve"><value>HybridCache handles both levels, serialization and expiry, and makes sure that only one caller loads a missing value.</value></data>
+  <data name="PTK143_Title" xml:space="preserve"><value>ConnectionMultiplexer.Connect per call → shared multiplexer</value></data>
+  <data name="PTK143_Message" xml:space="preserve"><value>Share one ConnectionMultiplexer; '{0}' opens new connections on every call</value></data>
+  <data name="PTK143_Description" xml:space="preserve"><value>A multiplexer is built to be shared. Connecting takes several round trips, and a new one per call can use up sockets under load.</value></data>
+  <data name="PTK144_Title" xml:space="preserve"><value>Synchronous Redis calls in async methods → async overloads</value></data>
+  <data name="PTK144_Message" xml:space="preserve"><value>'{0}' blocks an async method; use '{1}'{2}</value></data>
+  <data name="PTK144_Description" xml:space="preserve"><value>Synchronous calls hold a thread for a network round trip. Timeouts in StackExchange.Redis are often caused by a thread pool that is busy waiting for them.</value></data>
+  <data name="PTK145_Title" xml:space="preserve"><value>Check-then-set cache code → GetOrCreateAsync / HybridCache</value></data>
+  <data name="PTK145_Message" xml:space="preserve"><value>Several callers can load this value at the same time; use GetOrCreateAsync or HybridCache</value></data>
+  <data name="PTK145_Description" xml:space="preserve"><value>When a popular entry expires, every waiting request sees a miss and loads it again. HybridCache lets one caller load and the others wait. GetOrCreateAsync of IMemoryCache at least removes the boilerplate.</value></data>
+  <data name="PTK243_Title" xml:space="preserve"><value>Certificate file with a password in code → Key Vault / managed identity</value></data>
+  <data name="PTK243_Message" xml:space="preserve"><value>The certificate password is in the source code; load the certificate from a secret store</value></data>
+  <data name="PTK243_Description" xml:space="preserve"><value>The password protects the private key only as long as nobody can read it. In source code everybody with repository access can.</value></data>
+  <data name="PTK244_Title" xml:space="preserve"><value>ClientSecretCredential / ClientCertificateCredential → ManagedIdentityCredential</value></data>
+  <data name="PTK244_Message" xml:space="preserve"><value>Use a managed identity instead of '{0}' for code that runs in Azure</value></data>
+  <data name="PTK244_Description" xml:space="preserve"><value>A managed identity has no secret that can leak or expire.</value></data>
+  <data name="PTK300_Title" xml:space="preserve"><value>Empty catch-all blocks → log, handle or rethrow</value></data>
+  <data name="PTK300_Message" xml:space="preserve"><value>This catch block hides every error; log it, handle it or let it through</value></data>
+  <data name="PTK300_Description" xml:space="preserve"><value>Bugs such as a NullReferenceException vanish without a trace, and the code continues with a half-finished state.</value></data>
+  <data name="PTK301_Title" xml:space="preserve"><value>logger.LogError(ex.Message) → logger.LogError(ex, "message")</value></data>
+  <data name="PTK301_Message" xml:space="preserve"><value>Pass the exception to '{0}' so the stack trace is logged</value></data>
+  <data name="PTK301_Description" xml:space="preserve"><value>ex.Message alone says what went wrong but not where. Loggers write the type, stack trace and inner exceptions when they get the exception itself.</value></data>
+  <data name="PTK303_Title" xml:space="preserve"><value>Parse in try/catch → TryParse</value></data>
+  <data name="PTK303_Message" xml:space="preserve"><value>Use '{0}.TryParse' instead of catching the exception{1}</value></data>
+  <data name="PTK303_Description" xml:space="preserve"><value>Bad input is expected, not exceptional. Throwing is thousands of times slower than returning false and fills logs and debuggers with noise.</value></data>
 </root>

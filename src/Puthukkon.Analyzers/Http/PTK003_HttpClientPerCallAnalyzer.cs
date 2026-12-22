@@ -1,6 +1,5 @@
 using System.Linq;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using Puthukkon.Core;
@@ -37,9 +36,6 @@ public sealed class PTK003_HttpClientPerCallAnalyzer() : PuthukkonAnalyzer(Descr
 
     private static bool IsPerCall(IObjectCreationOperation creation, ISymbol containing, IMethodSymbol? entryPoint)
     {
-        if (containing is not IMethodSymbol method || method.Is(entryPoint) || method.MethodKind == MethodKind.StaticConstructor)
-            return false;
-
         // The caller owns the handler: this client is only a thin wrapper.
         if (creation.Arguments.Any(a => a.Parameter?.Name == "disposeHandler" && a.Value.ConstantValue is { HasValue: true, Value: false }))
             return false;
@@ -48,41 +44,8 @@ public sealed class PTK003_HttpClientPerCallAnalyzer() : PuthukkonAnalyzer(Descr
         if (creation.Arguments.Any(a => a.Parameter?.Name == "handler" && Unwrap(a.Value) is IParameterReferenceOperation or IFieldReferenceOperation))
             return false;
 
-        for (var parent = creation.Parent; parent is not null; parent = parent.Parent)
-        {
-            switch (parent)
-            {
-                case IConversionOperation or ICoalesceOperation or IParenthesizedOperation or IObjectOrCollectionInitializerOperation:
-                    continue;
-                case ISimpleAssignmentOperation { Target: IFieldReferenceOperation or IPropertyReferenceOperation }:
-                case ICoalesceAssignmentOperation { Target: IFieldReferenceOperation or IPropertyReferenceOperation }:
-                case IReturnOperation:
-                    return false;
-                case IVariableInitializerOperation { Parent: IVariableDeclaratorOperation declarator }:
-                    return !Escapes(declarator.Symbol, creation);
-                default:
-                    return parent.Syntax.FirstAncestorOrSelf<BaseFieldDeclarationSyntax>() is null;
-            }
-        }
-
-        return true;
+        return Lifetime.IsPerCall(creation, containing, entryPoint);
     }
 
     private static IOperation Unwrap(IOperation value) => value is IConversionOperation conversion ? conversion.Operand : value;
-
-    // var client = new HttpClient(); ... return client;  or  _client = client;
-    private static bool Escapes(ILocalSymbol local, IOperation creation)
-    {
-        var root = creation;
-        while (root.Parent is not null)
-            root = root.Parent;
-
-        return root.Descendants().OfType<ILocalReferenceOperation>().Where(r => local.Is(r.Local)).Any(r =>
-        {
-            var parent = r.Parent is IConversionOperation conversion ? conversion.Parent : r.Parent;
-            return parent is IReturnOperation
-                or ISimpleAssignmentOperation { Target: IFieldReferenceOperation or IPropertyReferenceOperation }
-                or IObjectOrCollectionInitializerOperation;
-        });
-    }
 }

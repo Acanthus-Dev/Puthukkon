@@ -17,4 +17,7 @@ public static class DiagnosticProperties
 
     /// <summary>Present when this occurrence is only informational, e.g. because a package has to be added first.</summary>
     public const string Informational = "Informational";
+
+    /// <summary>Present when the flagged code is a secret; it must not end up in reports or fingerprints.</summary>
+    public const string Sensitive = "Sensitive";
 }

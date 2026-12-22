@@ -40,6 +40,46 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | PTK090 | Language | Immutable DTO class (get-only/init props + ctor + equality) → `record` | ⚙️ | I | | ✅ |
 | PTK091 | Language | `DateTime.Now`/`UtcNow` in testable service code → `TimeProvider` | 💡 | I | | ✅ |
 
+### Added after v1.0
+
+<!-- post-1.0 -->
+| ID | Category | Title | Fix | Sev | MVP | Status |
+|---|---|---|---|---|---|---|
+| PTK009 | HTTP | Changing HttpClient.DefaultRequestHeaders per request → headers on HttpRequestMessage | 💡 | S | | ✅ |
+| PTK014 | Async | Task.WaitAll / WaitAny in async methods → await Task.WhenAll / WhenAny | ✅ | S | | ✅ |
+| PTK015 | Async | ContinueWith chains → await | 💡 | S | | ✅ |
+| PTK017 | Async | Synchronous I/O in async methods → async overload | ✅ | S | | ✅ |
+| PTK018 | Async | Polling loop with Task.Delay → PeriodicTimer | 💡 | I | | ✅ |
+| PTK023 | Guards | Custom Guard.NotNull helpers → built-in throw helpers | ✅ | S | | ✅ |
+| PTK033 | Config | Hard-coded connection strings and secrets → configuration / Key Vault | 💡 | S | | ✅ |
+| PTK081 | Concurrency | BackgroundWorker → async/await and IProgress | 💡 | S | | ✅ |
+| PTK082 | Concurrency | new Thread / ThreadPool.QueueUserWorkItem → Task.Run | ⚙️ | S | | ✅ |
+| PTK083 | Concurrency | Timer in a service → BackgroundService + PeriodicTimer | 💡 | I | | ✅ |
+| PTK086 | Concurrency | Lock around async work → SemaphoreSlim.WaitAsync | 💡 | S | | ✅ |
+| PTK100 | Web | HttpContext.Current → injected HttpContext / IHttpContextAccessor | 💡 | S | | ✅ |
+| PTK103 | Web | Request.CreateResponse(HttpStatusCode.OK, x) → Ok(x) | ⚙️ | S | | ✅ |
+| PTK104 | Web | Manual ModelState check → automatic validation by [ApiController] | ✅ | S | | ✅ |
+| PTK107 | Web | try/catch in every action → IExceptionHandler + ProblemDetails | 💡 | S | | ✅ |
+| PTK113 | Web | Manual JWT validation → AddAuthentication().AddJwtBearer() | 💡 | S | | ✅ |
+| PTK115 | Web | Hand-written health check controller → MapHealthChecks | 💡 | I | | ✅ |
+| PTK130 | DependencyInjection | Unity container → Microsoft.Extensions.DependencyInjection | 💡 | I | | ✅ |
+| PTK131 | DependencyInjection | Autofac with basic registrations → Microsoft.Extensions.DependencyInjection | 💡 | I | | ✅ |
+| PTK132 | DependencyInjection | Ninject bindings → Microsoft.Extensions.DependencyInjection | 💡 | I | | ✅ |
+| PTK133 | DependencyInjection | Service locator → constructor injection | 💡 | S | | ✅ |
+| PTK134 | DependencyInjection | Static singleton Instance property → DI singleton registration | 💡 | I | | ✅ |
+| PTK135 | DependencyInjection | (T)provider.GetService(typeof(T)) → GetService<T>() / GetRequiredService<T>() | ✅ | S | | ✅ |
+| PTK140 | Caching | System.Runtime.Caching.MemoryCache → IMemoryCache | 💡 | S | | ✅ |
+| PTK141 | Caching | HttpRuntime.Cache / HttpContext.Cache → IMemoryCache | 💡 | S | | ✅ |
+| PTK142 | Caching | Hand-made memory + Redis cache → HybridCache | 💡 | I | | ✅ |
+| PTK143 | Caching | ConnectionMultiplexer.Connect per call → shared multiplexer | 💡 | S | | ✅ |
+| PTK144 | Caching | Synchronous Redis calls in async methods → async overloads | ✅ | S | | ✅ |
+| PTK145 | Caching | Check-then-set cache code → GetOrCreateAsync / HybridCache | 💡 | I | | ✅ |
+| PTK243 | Security | Certificate file with a password in code → Key Vault / managed identity | 💡 | S | | ✅ |
+| PTK244 | Security | ClientSecretCredential / ClientCertificateCredential → ManagedIdentityCredential | 💡 | S | | ✅ |
+| PTK300 | Exceptions | Empty catch-all blocks → log, handle or rethrow | 💡 | S | | ✅ |
+| PTK301 | Exceptions | logger.LogError(ex.Message) → logger.LogError(ex, "message") | ✅ | S | | ✅ |
+| PTK303 | Exceptions | Parse in try/catch → TryParse | ✅ | S | | ✅ |
+
 Numbering leaves gaps per category so related rules stay together.
 
 > This table is the v1.0 scope (Batches 1–3). The full list of 150 rules, including the post-1.0 candidates in Batches 4–7 and their ID ranges, is in [RULES.md](../RULES.md). A candidate gets a detailed spec here before implementation starts.

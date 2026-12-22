@@ -13,4 +13,13 @@ public static class Categories
     public const string Logging = "Logging";
     public const string Concurrency = "Concurrency";
     public const string Language = "Language";
+    public const string Web = "Web";
+    public const string DependencyInjection = "DependencyInjection";
+    public const string Caching = "Caching";
+    public const string Exceptions = "Exceptions";
+    public const string Upgrade = "Upgrade";
+    public const string Performance = "Performance";
+    public const string Testing = "Testing";
+    public const string Security = "Security";
+    public const string IO = "IO";
 }
