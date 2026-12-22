@@ -15,11 +15,14 @@ public delegate bool Check<in T>(T operation, RuleContext context)
 /// <summary>What a check can see besides the operation.</summary>
 public readonly struct RuleContext
 {
-    internal RuleContext(CompilationCapabilities capabilities, ISymbol containingSymbol, INamedTypeSymbol? requiredType)
+    internal RuleContext(
+        CompilationCapabilities capabilities, ISymbol containingSymbol, INamedTypeSymbol? requiredType, AnalyzerOptions options, IMethodSymbol? entryPoint)
     {
         Capabilities = capabilities;
         ContainingSymbol = containingSymbol;
         RequiredType = requiredType;
+        Options = options;
+        EntryPoint = entryPoint;
     }
 
     /// <summary>What the analyzed project has.</summary>
@@ -30,6 +33,12 @@ public readonly struct RuleContext
 
     /// <summary>The type named in <see cref="OperationRule{T}.Requires"/>, looked up in this compilation.</summary>
     public INamedTypeSymbol? RequiredType { get; }
+
+    /// <summary>The analyzer options, e.g. for <see cref="PuthukkonOptions.For(AnalyzerOptions, SyntaxTree)"/>.</summary>
+    public AnalyzerOptions Options { get; }
+
+    /// <summary>The program's entry point (<c>Main</c> or top-level statements), or null for a library.</summary>
+    public IMethodSymbol? EntryPoint { get; }
 }
 
 /// <summary>A rule run by <see cref="TableRulesAnalyzer"/> instead of its own class.</summary>
@@ -74,7 +83,8 @@ public sealed class OperationRule<T> : TableRule
     private readonly OperationKind[] _kinds;
     private readonly List<Check<T>> _checks = [];
     private string? _requires;
-    private Func<T, object[]> _arguments = operation => [operation.Syntax.ToString()];
+    private Func<T, RuleContext, object[]> _arguments = (operation, _) => [operation.Syntax.ToString()];
+    private Func<T, Location> _location = operation => operation.Syntax.GetLocation();
 
     internal OperationRule(DiagnosticDescriptor descriptor, OperationKind[] kinds)
         : base(descriptor) => _kinds = kinds;
@@ -97,7 +107,21 @@ public sealed class OperationRule<T> : TableRule
     /// <summary>The message arguments; by default the code that was found.</summary>
     public OperationRule<T> Report(Func<T, object[]> arguments)
     {
+        _arguments = (operation, _) => arguments(operation);
+        return this;
+    }
+
+    /// <summary>The message arguments, when they depend on the project or its options.</summary>
+    public OperationRule<T> Report(Func<T, RuleContext, object[]> arguments)
+    {
         _arguments = arguments;
+        return this;
+    }
+
+    /// <summary>Where to report; by default the whole operation. See <see cref="Locations"/>.</summary>
+    public OperationRule<T> At(Func<T, Location> location)
+    {
+        _location = location;
         return this;
     }
 
@@ -109,20 +133,22 @@ public sealed class OperationRule<T> : TableRule
 
         var checks = _checks.ToArray();
         var arguments = _arguments;
+        var location = _location;
+        var entryPoint = context.Compilation.GetEntryPoint(context.CancellationToken);
         context.RegisterOperationAction(
             c =>
             {
                 if (c.Operation is not T operation)
                     return;
 
-                var rule = new RuleContext(capabilities, c.ContainingSymbol, required);
+                var rule = new RuleContext(capabilities, c.ContainingSymbol, required, c.Options, entryPoint);
                 foreach (var check in checks)
                 {
                     if (!check(operation, rule))
                         return;
                 }
 
-                c.ReportDiagnostic(Diagnostic.Create(Descriptor, operation.Syntax.GetLocation(), arguments(operation)));
+                c.ReportDiagnostic(Diagnostic.Create(Descriptor, location(operation), arguments(operation, rule)));
             },
             _kinds);
     }

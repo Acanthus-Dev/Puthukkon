@@ -93,8 +93,8 @@ The tier says **how much logic a rule needs**. It decides where the code goes.
 | Tier | `tier` | The rule says… | How to recognise it | Code goes in | Today |
 |---|---|---|---|---|---|
 | 1 | `usage` | "API X is used" | Only types and member names | `rules.json` (`"implementation": "json"`) | 21 |
-| 1b | `usage-filter` | "API X is used, unless…" | Like Tier 1, plus a small filter: replacement exists, not in a constructor, add a package, … | a `UsageAnalyzer` / `AsyncCounterpartAnalyzer` class | 34 |
-| 2 | `checks` | "This code shape, with these conditions" | **One** starting point, no state between callbacks, a chain of `if (…) return;` | `CheckRules.cs` (`"implementation": "checks"`) | 48 |
+| 1b | `usage-filter` | "API X is used, unless…" | Like Tier 1, plus a small filter: replacement exists, not in a constructor, not where the SDK already warns, add a package, … | a `UsageAnalyzer` / `AsyncCounterpartAnalyzer` class | 35 |
+| 2 | `checks` | "This code shape, with these conditions" | **One** starting point, no state between callbacks, a chain of `if (…) return;` | `CheckRules.cs` (`"implementation": "checks"`) when shared checks carry it, otherwise its class | 47 |
 | 3 | `complex` | Anything more | Keeps state (start/end actions, collections), several starting points, data flow, or long and unlike any other rule | its own class | 44 |
 
 Deciding for a new rule:
@@ -109,11 +109,11 @@ Is it only "API X is used" (+ maybe "type Y exists")?
       └─ no ..................................................... Tier 3 → own class
 ```
 
-Extra test for Tier 2 against Tier 3: *would at least one of its checks help another rule?* If not, a class is just as good.
+Extra test before moving a Tier 2 rule into `CheckRules.cs`: *do shared checks carry most of its logic?* If the rule is mostly logic no other rule needs (PTK007 splitting a query string, PTK008 splitting an `Authorization` value), keep its class: moving it would only relocate the code, and grow the builder for one rule. Its tier stays `checks`; its `implementation` stays `class`.
 
 The tiers of existing rules were first set by a script from the shape of each class (base class, registered actions, state, length). Treat Tier 2 and Tier 3 as a first guess: when you touch a rule, check its tier and correct it.
 
-`implementation` says where the code is **today**. Only Tier 1 and the Tier 2 pilot have moved so far (*Current state*); the other rules keep their class until someone moves them.
+`implementation` says where the code is **today**. Only Tier 1 and the first Tier 2 rules have moved so far (*Current state*); the other rules keep their class until someone moves them.
 
 ---
 
@@ -137,7 +137,31 @@ The usual steps from the [authoring guide](03-rule-authoring-guide.md) stay: cat
        .Where(SameInstance.AlsoCalls(HttpApi.Sends))       // walks the method body: last
    ```
 
-   Reuse checks from [`Table/Checks.cs`](../src/Puthukkon.Analyzers/Table/Checks.cs) and area helpers such as [`Http/HttpApi.cs`](../src/Puthukkon.Analyzers/Http/HttpApi.cs). A new check goes there too, with its own small test, so the next rule can use it. `.Report(op => [...])` sets the message arguments; the default is the code that was found.
+   Reuse checks from [`Table/Checks.cs`](../src/Puthukkon.Analyzers/Table/Checks.cs) and area helpers such as [`Http/HttpApi.cs`](../src/Puthukkon.Analyzers/Http/HttpApi.cs). A new check goes there too, with its own small test in [`SharedCheckTests.cs`](../tests/Puthukkon.Analyzers.Tests/Core/SharedCheckTests.cs) (build a test rule from the check and run it with `new TableRulesAnalyzer(rule)`), so the next rule can use it.
+
+   | Builder | Use |
+   |---|---|
+   | `Rule.On<T>(descriptor, kinds)` | The starting point: an operation type and its `OperationKind`s |
+   | `.Requires("Type")` | Silent in projects without the type (golden rule 3). Checks see it as `context.RequiredType` |
+   | `.Where(check)` | A condition; checks run in order, cheap ones first. A small lambda is fine for a condition only this rule has |
+   | `.Report(op => [...])` / `.Report((op, context) => [...])` | Message arguments; the default is the code that was found. The second form sees the options and capabilities |
+   | `.At(Locations.X)` | Where to report; the default is the whole operation |
+
+   | Shared check | Passes when |
+   |---|---|
+   | `When.InOrdinaryMethod` | in an ordinary method (not a constructor, property, …) |
+   | `When.CreatedPerCall` | the created object lives only as long as the method (not stored, returned, or created in a static constructor or `Main`) |
+   | `When.NotInside(check)` | no enclosing operation passes `check`, up to the nearest lambda: reports a chain once |
+   | `When.NoParameterOfType("Type")` | the containing method has no parameter of that type |
+   | `When.Mutated("Add", …)` | the value is assigned, or one of the methods is called on it |
+   | `Call.To("M", …)` / `Call.ToOrDerived("M", …)` | a call to one of the methods on the required type (or a type derived from it) |
+   | `Call.WrittenOnAnInstance` | written as `x.M(...)` |
+   | `Creation.OfRequiredType` / `Creation.ConstructorNotObsolete` | `new` of the required type / with a constructor the SDK does not mark obsolete |
+   | `Property.Named("P")` | a property of the required type with that name |
+   | `SameInstance.AlsoCalls(m => …)` | used on a field or property that the same method also calls a matching method on |
+   | `Locations.CreationSpan` / `Locations.MethodName` | report on `new T(...)` without the initializer / on the method name |
+
+   Rules with a code fix or several findings per operation are not supported by the builder yet; they keep their class.
 
    **Tier 1b and 3**: a class, as described in the authoring guide; `"implementation": "class"`.
 
@@ -183,7 +207,9 @@ Why some things are **not** in `rules.json`:
 |---|---|
 | Rules in `rules.json` | 147 |
 | `"implementation": "json"` (Tier 1, no class) | 21: PTK034, PTK065, PTK072, PTK073, PTK081, PTK100, PTK101, PTK105, PTK106, PTK110, PTK111, PTK130, PTK132, PTK150, PTK151, PTK171, PTK213, PTK214, PTK221, PTK222, PTK244 |
-| `"implementation": "checks"` (Tier 2 pilot) | 1: PTK009 |
-| `"implementation": "class"` | 125 |
+| `"implementation": "checks"` (Tier 2) | 5: PTK003, PTK009, PTK015, PTK143, PTK241 |
+| `"implementation": "class"` | 121 |
+
+Tier 2 rules reviewed so far and kept as classes, because their logic is their own: PTK007, PTK008, PTK019, PTK051, PTK176. PTK004 was moved to Tier 1b ("WebClient is used, unless the SDK already marks it obsolete"). The Entity Framework rules (PTK099, PTK154, PTK155, PTK158) wait until checks can share the per-compilation `EntityFramework` helper.
 
 Next steps are in the [backlog](08-backlog.md) (T-901 onwards).

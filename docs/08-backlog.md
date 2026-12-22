@@ -81,7 +81,7 @@ Design and current state: [11-rule-table.md](11-rule-table.md). Each move keeps 
 - [x] **T-900** `rules.json` replaces the list in `RuleCatalog.cs`; every rule gets a tier. `TableRulesAnalyzer` runs Tier 1 rules from `rules.json` (21 moved) and Tier 2 rules from `CheckRules.cs` (PTK009 pilot). `puthukkon.json` `rules` / `excludeRules` work in Visual Studio and the build. Schemas for both files.
 - [ ] **T-901** Review the script-made tiers of the Tier 2 and Tier 3 rules (first pass: 48 / 44) and correct `rules.json`.
 - [ ] **T-902** Tier 1b: add the filters most `UsageAnalyzer` rules use (e.g. "replacement type exists", "add package X" note, `SkipObsolete`) as optional keys in `rules.json`, then move those rules. *(Waits for Q13.)*
-- [ ] **T-903** Tier 2, area by area (Http, Data, Web, Security, …): move each area's rules into `CheckRules.cs`, turning their private helpers into shared checks with their own tests.
+- [ ] **T-903** Tier 2, area by area (Http, Data, Web, Security, …): move each area's rules into `CheckRules.cs`, turning their private helpers into shared checks with their own tests. Only rules that shared checks carry move; the rest keep their class (see 11-rule-table.md). *(Batch 1 done: PTK003, PTK015, PTK143, PTK241 moved; PTK007, PTK008, PTK019, PTK051, PTK176 reviewed and kept; PTK004 re-tiered to Tier 1b. Next: Entity Framework rules, which need the `EntityFramework` helper in `RuleContext`; then symbol- and syntax-based rules, which need `Rule.OnSymbol` / `Rule.OnSyntax`.)*
 - [ ] **T-904** Benchmark the table analyzer against the per-class analyzers before and after T-903 (budget in `01-architecture.md`).
 
 ## Open decisions (owner: project lead)

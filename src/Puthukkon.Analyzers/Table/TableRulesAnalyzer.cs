@@ -17,8 +17,28 @@ public sealed class TableRulesAnalyzer : DiagnosticAnalyzer
     /// <summary>The rules this analyzer runs, ordered by ID.</summary>
     public static readonly ImmutableArray<TableRule> Rules = CreateRules();
 
+    private readonly ImmutableArray<TableRule> _rules;
+
+    /// <summary>Runs all table rules. This is the analyzer Roslyn loads.</summary>
+    public TableRulesAnalyzer()
+        : this(Rules)
+    {
+    }
+
+    /// <summary>Runs only the given rules, e.g. a test rule built from one shared check.</summary>
+    public TableRulesAnalyzer(params TableRule[] rules)
+        : this(rules.ToImmutableArray())
+    {
+    }
+
+    private TableRulesAnalyzer(ImmutableArray<TableRule> rules)
+    {
+        _rules = rules;
+        SupportedDiagnostics = rules.Select(r => r.Descriptor).ToImmutableArray();
+    }
+
     /// <inheritdoc />
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = Rules.Select(r => r.Descriptor).ToImmutableArray();
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; }
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -30,7 +50,7 @@ public sealed class TableRulesAnalyzer : DiagnosticAnalyzer
             var switches = RuleSwitches.For(start.Options, start.CancellationToken);
             var suppressed = start.Compilation.Options.SpecificDiagnosticOptions;
             var capabilities = CompilationCapabilities.Create(start.Compilation);
-            foreach (var rule in Rules)
+            foreach (var rule in _rules)
             {
                 var id = rule.Descriptor.Id;
 

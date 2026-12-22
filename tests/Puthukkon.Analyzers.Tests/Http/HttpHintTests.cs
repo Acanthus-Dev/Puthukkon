@@ -5,7 +5,7 @@ using Puthukkon.Analyzers.Http;
 
 namespace Puthukkon.Analyzers.Tests.Http;
 
-public class PTK003Tests : HintTests<PTK003_HttpClientPerCallAnalyzer>
+public class PTK003Tests : TableRuleTests
 {
     protected override string Positive => """
         using System.Net.Http;

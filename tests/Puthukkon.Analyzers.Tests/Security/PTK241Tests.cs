@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Security;
 
 namespace Puthukkon.Analyzers.Tests.Security;
 
-public class PTK241Tests : HintTests<PTK241_WeakKeyDerivationAnalyzer>
+public class PTK241Tests : TableRuleTests
 {
     protected override string Positive =>
         """

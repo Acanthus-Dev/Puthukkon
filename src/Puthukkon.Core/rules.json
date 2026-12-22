@@ -29,7 +29,7 @@
       "fix": "hint",
       "requires": "System.Net.Http",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK004",
@@ -38,7 +38,7 @@
       "severity": "warning",
       "fix": "hint",
       "requires": "A framework where these types are not marked obsolete",
-      "tier": "checks",
+      "tier": "usage-filter",
       "implementation": "class"
     },
     {
@@ -149,7 +149,7 @@
       "fix": "hint",
       "requires": ".NET Framework or .NET",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK016",
@@ -1047,7 +1047,7 @@
       "fix": "hint",
       "requires": "StackExchange.Redis",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK144",
@@ -1442,7 +1442,7 @@
       "fix": "hint",
       "requires": ".NET Framework 4.7.2+",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK242",
