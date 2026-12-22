@@ -58,6 +58,30 @@ Rules:
 
 Rules that only recognise the use of a type or member do not need their own class; see *Usage rules* below.
 
+### Usage rules
+
+Many hints only depend on the use of a type or member. They derive from `UsageAnalyzer`, name the APIs and override what narrows the match:
+
+```csharp
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class PTK087_BlockingCollectionAnalyzer() : UsageAnalyzer(
+    Descriptors.PTK087, Usage.New("System.Collections.Concurrent.BlockingCollection`1"))
+{
+    protected override string Note(CompilationCapabilities capabilities) =>
+        capabilities.HasType("System.Threading.Channels.Channel`1") ? Suffix.None : Suffix.AddPackage("System.Threading.Channels");
+}
+```
+
+| Member | Use |
+|---|---|
+| `Usage.New` / `Call` / `Member` / `Derive` / `Attribute` | What counts as a use: constructor, method, property or field, base type, attribute |
+| `AppliesTo` | Whether the rule makes sense in this project, e.g. because the replacement exists |
+| `Accepts` | Looks at one match, e.g. only in loops or async functions |
+| `SkipObsolete` | Silent where the SDK marks the API `[Obsolete]`, so nothing is reported twice |
+| `Note` | Message argument 1, e.g. the missing package. Argument 0 is the API |
+
+Calls with an async counterpart derive from `AsyncCounterpartAnalyzer`; the fix is `AwaitCounterpartCodeFix`.
+
 ## 4. Code fix skeleton
 
 ```csharp
@@ -79,6 +103,8 @@ Rules:
 - Use `context.TypeName` / `context.ImportedMember` for type references: they add the using and shorten the name.
 - Call `context.TrimUsing` for namespaces the fix may have made unnecessary; it only removes them if they are unused.
 - When several findings can share a node, guard with `context.Once(node)`.
+- A call or `new` can stand alone as a statement, most other expressions cannot. Skip those with `operation.IsDiscarded()` if the fix returns another kind of expression.
+- Making something lazy or eager changes when it runs. Check what happens in between.
 - Never produce code that fails to compile — the test harness verifies this.
 
 ## 5. Tests (mandatory matrix)
@@ -96,6 +122,8 @@ File: `tests/Puthukkon.Analyzers.Tests/Http/PTK001Tests.cs`
 | 7 | Capability via package on net472 → full fix | net472 + package |
 | 8 | Options: severity/mode/config keys honoured | net10 |
 | 9 | Generated code (`.g.cs`, `[GeneratedCode]`) not flagged | net10 |
+
+Libraries that are too large or too old for the tests are declared in `Stubs.cs`. `RobustnessTests` runs all rules on unusual, broken and unfinished code; a new rule is included automatically.
 
 Use markup syntax: `{|PTK001:...|}` for expected spans, `[|...|]` when only one rule in the test.
 

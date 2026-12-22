@@ -28,16 +28,22 @@ public sealed class PTK282_GetFilesAnalyzer() : PuthukkonAnalyzer(Descriptors.PT
                 switch (call.Consumer())
                 {
                     case IForEachLoopOperation loop when loop.Collection.Syntax.Span.Contains(call.Syntax.Span):
-                        canFix = !loop.Body.Descendants().Any(MayChangeFolder);
+                        canFix = !MayChangeFolder(loop);
                         break;
-                    case IArgumentOperation { Parent: IInvocationOperation { TargetMethod: { IsExtensionMethod: true, Name: "Any" or "First" or "FirstOrDefault" or "Take" } linq } } when linq.IsInNamespace("System.Linq"):
-                        canFix = true;
+                    case IArgumentOperation { Parent: IInvocationOperation { TargetMethod: { IsExtensionMethod: true, Name: "Any" or "First" or "FirstOrDefault" or "Take" } linq } query } when linq.IsInNamespace("System.Linq"):
+                        // Take is lazy: the folder is read when the result is used.
+                        canFix = linq.Name != "Take" || query.Consumer() switch
+                        {
+                            IForEachLoopOperation loop => !MayChangeFolder(loop),
+                            IArgumentOperation { Parent: IInvocationOperation { TargetMethod: { Name: "ToList" or "ToArray" } list } } => list.IsInNamespace("System.Linq"),
+                            _ => false,
+                        };
                         break;
                     default:
                         return;
                 }
 
-                c.ReportDiagnostic(Finding(call.Syntax.GetLocation(), canFix ? "Enumerate" : null, [replacement, canFix ? Suffix.None : Suffix.NoFix("the loop may change the folder")], properties: (DiagnosticProperties.Name, replacement)));
+                c.ReportDiagnostic(Finding(call.Syntax.GetLocation(), canFix ? "Enumerate" : null, [replacement, canFix ? Suffix.None : Suffix.NoFix("the folder may change while it is read")], properties: (DiagnosticProperties.Name, replacement)));
             },
             OperationKind.Invocation);
     }
@@ -50,6 +56,8 @@ public sealed class PTK282_GetFilesAnalyzer() : PuthukkonAnalyzer(Descriptors.PT
         "GetFileSystemInfos" => "EnumerateFileSystemInfos",
         _ => null,
     };
+
+    private static bool MayChangeFolder(IForEachLoopOperation loop) => loop.Body.Descendants().Any(MayChangeFolder);
 
     private static bool MayChangeFolder(IOperation operation) => operation switch
     {

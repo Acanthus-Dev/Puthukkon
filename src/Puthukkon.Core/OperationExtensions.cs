@@ -8,6 +8,9 @@ namespace Puthukkon.Core;
 /// <summary>Small operation tree queries shared by the rules.</summary>
 public static class OperationExtensions
 {
+    /// <summary>True when the value is not used. Such a statement stops compiling when the fix turns it into a plain expression.</summary>
+    public static bool IsDiscarded(this IOperation operation) => operation.Consumer() is IExpressionStatementOperation;
+
     /// <summary>The value below implicit and explicit conversions and parentheses.</summary>
     public static IOperation Unwrapped(this IOperation operation)
     {

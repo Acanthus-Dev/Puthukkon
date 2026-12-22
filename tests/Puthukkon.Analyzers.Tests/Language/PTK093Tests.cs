@@ -51,4 +51,11 @@ public class PTK093Tests : RuleTests<PTK093_StringFormatAnalyzer, PTK093_StringF
             int Next() => 1;
         }
         """);
+
+    // Without a consumer the replacement would not compile.
+    [Fact]
+    public Task Unused_values_are_left_alone() => Check(
+        """
+        class C { void M(int a) { string.Format("a {0}", a); } }
+        """);
 }

@@ -67,12 +67,12 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 
 ## Post-1.0 — rule batches 4–7
 
-One task per rule, created when the batch starts. Rule lists: [RULES.md](../RULES.md).
+Rule lists, dropped candidates and differences from the plan: [RULES.md](../RULES.md).
 
-- [ ] **T-500** Batch 4 (v1.1) — 35 rules: write specs in the catalog, run overlap checks, then implement in RULES.md order
-- [ ] **T-600** Batch 5 (v1.2) — 20 rules
-- [ ] **T-700** Batch 6 (v1.3) — 27 rules
-- [ ] **T-800** Batch 7 (v1.4+) — 43 rules
+- [x] **T-500** Batch 4 (v1.1) — 34 rules *(PTK084 dropped: IDE0330)*
+- [x] **T-600** Batch 5 (v1.2) — 19 rules *(PTK048 dropped: CA1507)*
+- [x] **T-700** Batch 6 (v1.3) — 27 rules
+- [x] **T-800** Batch 7 (v1.4+) — 42 rules *(PTK173 dropped: CA1846)*
 
 ## Open decisions (owner: project lead)
 

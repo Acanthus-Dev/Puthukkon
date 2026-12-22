@@ -9,11 +9,13 @@ Legacy472.WebApi/PortClient.cs:52 PTK050 Info
 Legacy472.WebApi/PortClient.cs:57 PTK012 Warning fixable
 Legacy472.WebApi/PortClient.cs:66 PTK003 Warning
 Legacy472.WebApi/PortClient.cs:74 PTK004 Warning
+Legacy472.WebApi/PortRepository.cs:3 PTK062 Info
 Legacy472.WebApi/PortRepository.cs:14 PTK080 Info
 Legacy472.WebApi/PortRepository.cs:30 PTK031 Info
 Legacy472.WebApi/PortRepository.cs:32 PTK061 Warning
 Legacy472.WebApi/PortRepository.cs:37 PTK060 Info
 Legacy472.WebApi/PortRepository.cs:53 PTK030 Info
+Legacy472.WebApi/PortsController.cs:9 PTK101 Info
 Legacy472.WebApi/PortsController.cs:24 PTK071 Suggestion fixable
 Legacy472.WebApi/PortsController.cs:30 PTK070 Suggestion
 Legacy472.WebApi/PortsController.cs:36 PTK011 Warning fixable

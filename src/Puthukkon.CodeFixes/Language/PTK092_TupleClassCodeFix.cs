@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Composition;
 using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.CodeFixes;
 
 namespace Puthukkon.CodeFixes.Language;
 
@@ -45,7 +45,7 @@ public sealed class PTK092_TupleClassCodeFix() : PuthukkonCodeFixProvider("PTK09
         for (var i = 0; i < count; i++)
         {
             var candidates = returns.Select(r => r[i] is IdentifierNameSyntax id ? id.Identifier.Text.TrimStart('_') : null).Distinct().ToList();
-            if (candidates.Count != 1 || candidates[0] is not { Length: > 0 } name || names.Contains(name) || name.StartsWith("Item", StringComparison.Ordinal))
+            if (candidates.Count != 1 || candidates[0] is not { Length: > 0 } name || names.Contains(name) || name.StartsWith("Item", StringComparison.Ordinal) || !SyntaxFacts.IsValidIdentifier(name) || SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None)
                 return null;
             names.Add(name);
         }

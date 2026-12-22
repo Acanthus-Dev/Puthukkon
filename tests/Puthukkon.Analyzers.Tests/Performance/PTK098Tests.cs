@@ -29,4 +29,12 @@ public class PTK098Tests : RuleTests<PTK098_NewRandomAnalyzer, PTK098_NewRandomC
             int M() => Random.Shared.Next(5) + new Random(5).Next();
         }
         """);
+
+    // Without a consumer the replacement would not compile.
+    [Fact]
+    public Task Unused_values_are_left_alone() => Check(
+        """
+        using System;
+        class C { void M() { new Random(); Action a = () => new Random(); } void N() => new Random(); }
+        """);
 }

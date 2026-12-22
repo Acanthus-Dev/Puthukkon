@@ -19,7 +19,7 @@ public sealed class PTK098_NewRandomAnalyzer() : PuthukkonAnalyzer(Descriptors.P
         context.RegisterOperationAction(
             c =>
             {
-                if (c.Operation is IObjectCreationOperation { Arguments.IsEmpty: true, Initializer: null } creation && creation.Type.Is(random))
+                if (c.Operation is IObjectCreationOperation { Arguments.IsEmpty: true, Initializer: null } creation && creation.Type.Is(random) && !creation.IsDiscarded())
                     c.ReportDiagnostic(Finding(creation.Syntax.GetLocation(), "Shared", []));
             },
             OperationKind.ObjectCreation);

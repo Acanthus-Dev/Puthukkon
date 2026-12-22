@@ -22,7 +22,7 @@ public sealed class PTK093_StringFormatAnalyzer() : PuthukkonAnalyzer(Descriptor
             c =>
             {
                 var call = (IInvocationOperation)c.Operation;
-                if (call.TargetMethod is not { Name: "Format", ContainingType.SpecialType: SpecialType.System_String } || call.TargetMethod.Parameters[0].Type.SpecialType != SpecialType.System_String
+                if (call.IsDiscarded() || call.TargetMethod is not { Name: "Format", ContainingType.SpecialType: SpecialType.System_String } || call.TargetMethod.Parameters[0].Type.SpecialType != SpecialType.System_String
                     || call.Syntax is not InvocationExpressionSyntax { ArgumentList.Arguments: { Count: >= 2 } arguments } syntax || arguments.Any(a => a.NameColon is not null)
                     || arguments[0].Expression is not LiteralExpressionSyntax format)
                 {

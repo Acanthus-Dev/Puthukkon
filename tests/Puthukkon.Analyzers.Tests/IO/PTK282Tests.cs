@@ -27,6 +27,10 @@ public class PTK282Tests : RuleTests<PTK282_GetFilesAnalyzer, PTK282_GetFilesCod
                 foreach (var f in {|PTK282:Directory.GetFiles("a")|}) M(d);
                 var any = {|PTK282:Directory.GetFiles("a")|}.Any();
                 var all = Directory.GetFiles("a");
+                var list = {|PTK282:Directory.GetFiles("a")|}.Take(5).ToList();
+                foreach (var f in {|PTK282:Directory.GetFiles("a")|}.Take(5)) System.Console.WriteLine(f);
+                var kept = {|PTK282:Directory.GetFiles("a")|}.Take(5);
+                foreach (var f in {|PTK282:Directory.GetFiles("a")|}.Take(5)) File.Delete(f);
                 var sorted = Directory.GetFiles("a").OrderBy(f => f).ToList();
             }
         }
@@ -44,6 +48,10 @@ public class PTK282Tests : RuleTests<PTK282_GetFilesAnalyzer, PTK282_GetFilesCod
                 foreach (var f in {|PTK282:Directory.GetFiles("a")|}) M(d);
                 var any = Directory.EnumerateFiles("a").Any();
                 var all = Directory.GetFiles("a");
+                var list = Directory.EnumerateFiles("a").Take(5).ToList();
+                foreach (var f in Directory.EnumerateFiles("a").Take(5)) System.Console.WriteLine(f);
+                var kept = {|PTK282:Directory.GetFiles("a")|}.Take(5);
+                foreach (var f in {|PTK282:Directory.GetFiles("a")|}.Take(5)) File.Delete(f);
                 var sorted = Directory.GetFiles("a").OrderBy(f => f).ToList();
             }
         }

@@ -35,6 +35,10 @@ public sealed class PTK170_StringAppendAnalyzer() : PuthukkonAnalyzer(Descriptor
             },
             OperationKind.CompoundAssignment);
 
+    // Append has overloads with another meaning, e.g. char[] adds the characters and not the type name.
+    private static bool IsAppendedAsText(ExpressionSyntax value, SemanticModel model, CancellationToken ct) =>
+        model.GetTypeInfo(value, ct).Type is null or { SpecialType: not SpecialType.None } or { TypeKind: TypeKind.Enum };
+
     private static bool CanFix(SyntaxNode declaration, ILocalSymbol local, SyntaxNode loop, SemanticModel model, CancellationToken ct)
     {
         if (declaration is not VariableDeclaratorSyntax { Initializer.Value: var initial, Parent: VariableDeclarationSyntax { Variables.Count: 1, Parent: LocalDeclarationStatementSyntax } } || local.IsRef
@@ -47,7 +51,7 @@ public sealed class PTK170_StringAppendAnalyzer() : PuthukkonAnalyzer(Descriptor
         {
             if (use.Parent is AssignmentExpressionSyntax assignment && assignment.Left == use)
             {
-                if (!assignment.IsKind(SyntaxKind.AddAssignmentExpression) || assignment.Parent is not ExpressionStatementSyntax || SyntaxQueries.References(assignment.Right, local, model, ct).Any())
+                if (!assignment.IsKind(SyntaxKind.AddAssignmentExpression) || assignment.Parent is not ExpressionStatementSyntax || !IsAppendedAsText(assignment.Right, model, ct) || SyntaxQueries.References(assignment.Right, local, model, ct).Any())
                     return false;
             }
             else if (loop.Span.Contains(use.Span) || use.SpanStart < loop.SpanStart || use.Parent is ArgumentSyntax { RefKindKeyword.RawKind: not 0 }

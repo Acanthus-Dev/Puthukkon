@@ -31,6 +31,7 @@ public class PTK170Tests : RuleTests<PTK170_StringAppendAnalyzer, PTK170_StringA
             }
             string B(string[] l) { var s = "start"; foreach (var x in l) {|PTK170:s += x|}; return s; }
             string D(string[] l) { var s = ""; foreach (var x in l) { if (s.Length > 0) {|PTK170:s += ","|}; {|PTK170:s += x|}; } return s; }
+            string F(char[][] l) { var s = ""; foreach (var x in l) {|PTK170:s += x|}; return s; }
             void E(string[] l) { foreach (var x in l) { var s = ""; s += x; } }
         }
         """,
@@ -53,6 +54,7 @@ public class PTK170Tests : RuleTests<PTK170_StringAppendAnalyzer, PTK170_StringA
             }
             string B(string[] l) { var s = "start"; foreach (var x in l) {|PTK170:s += x|}; return s; }
             string D(string[] l) { var s = ""; foreach (var x in l) { if (s.Length > 0) {|PTK170:s += ","|}; {|PTK170:s += x|}; } return s; }
+            string F(char[][] l) { var s = ""; foreach (var x in l) {|PTK170:s += x|}; return s; }
             void E(string[] l) { foreach (var x in l) { var s = ""; s += x; } }
         }
         """);

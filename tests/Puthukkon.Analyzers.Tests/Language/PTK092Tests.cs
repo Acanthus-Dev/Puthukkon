@@ -30,6 +30,8 @@ public class PTK092Tests : RuleTests<PTK092_TupleClassAnalyzer, PTK092_TupleClas
 
             private {|PTK092:Tuple<int, int>|} Mixed() => Tuple.Create(1, 2);
 
+            private {|PTK092:Tuple<int, int>|} Keyword(int _class) => Tuple.Create(_class, 2);
+
             public {|PTK092:Tuple<int, int>|} Open() => Tuple.Create(1, 2);
 
             private {|PTK092:Tuple<int, int>|} Passed() => Tuple.Create(1, 2);
@@ -38,7 +40,7 @@ public class PTK092Tests : RuleTests<PTK092_TupleClassAnalyzer, PTK092_TupleClas
             {
                 var x = Find("a");
                 Console.WriteLine(Passed());
-                return x.Item2 + Mixed().Item1;
+                return x.Item2 + Mixed().Item1 + Keyword(1).Item1;
             }
         }
         """,
@@ -58,6 +60,8 @@ public class PTK092Tests : RuleTests<PTK092_TupleClassAnalyzer, PTK092_TupleClas
 
             private (int, int) Mixed() => (1, 2);
 
+            private (int, int) Keyword(int _class) => (_class, 2);
+
             public {|PTK092:Tuple<int, int>|} Open() => Tuple.Create(1, 2);
 
             private {|PTK092:Tuple<int, int>|} Passed() => Tuple.Create(1, 2);
@@ -66,7 +70,7 @@ public class PTK092Tests : RuleTests<PTK092_TupleClassAnalyzer, PTK092_TupleClas
             {
                 var x = Find("a");
                 Console.WriteLine(Passed());
-                return x.Item2 + Mixed().Item1;
+                return x.Item2 + Mixed().Item1 + Keyword(1).Item1;
             }
         }
         """);

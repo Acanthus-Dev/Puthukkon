@@ -43,7 +43,7 @@ public class RuleSelectionTests
     public void Ids_and_categories_can_be_mixed()
     {
         var rules = RuleSelection.Select(RuleSelection.Split(["ptk001, GUARDS"]), ["PTK022"]);
-        Assert.Equal(["PTK001", "PTK020", "PTK021"], rules.Select(r => r.Id));
+        Assert.Equal(["PTK001", "PTK020", "PTK021", "PTK023", "PTK024"], rules.Select(r => r.Id));
     }
 
     [Fact]
