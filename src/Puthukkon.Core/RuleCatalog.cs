@@ -30,9 +30,14 @@ public static class RuleCatalog
 public static class RulesFile
 {
     private static readonly string[] RuleKeys =
-        ["id", "category", "title", "severity", "fix", "requires", "tier", "implementation", "enabledByDefault", "usages"];
+        [
+            "id", "category", "title", "severity", "fix", "requires", "tier", "implementation", "enabledByDefault", "usages",
+            "skipObsolete", "onlyIfTypeExists", "addPackage",
+        ];
 
     private static readonly string[] UsageKeys = ["kind", "type", "members"];
+
+    private static readonly string[] PackageKeys = ["package", "unlessTypeExists"];
 
     /// <summary>Parses the file.</summary>
     /// <exception cref="FormatException">The file is not valid; the message names the rule and the key.</exception>
@@ -79,9 +84,11 @@ public static class RulesFile
             throw new FormatException($"{Where(key)}: \"{name}\" is not one of {string.Join(", ", choices.Select(c => c.Name))}.");
         }
 
-        var enabled = true;
-        if (rule.TryGetValue("enabledByDefault", out var flag))
-            enabled = flag as bool? ?? throw new FormatException($"{Where("enabledByDefault")}: must be true or false.");
+        bool Flag(string key, bool fallback) => !rule.TryGetValue(key, out var flag)
+            ? fallback
+            : flag as bool? ?? throw new FormatException($"{Where(key)}: must be true or false.");
+
+        var enabled = Flag("enabledByDefault", true);
 
         var implementation = Choice(
             "implementation", ("json", RuleImplementation.Json), ("checks", RuleImplementation.Checks), ("class", RuleImplementation.Class));
@@ -91,6 +98,23 @@ public static class RulesFile
         if (implementation != RuleImplementation.Json && !usages.IsEmpty)
             throw new FormatException($"{Where("usages")}: only rules with \"implementation\": \"json\" list usages.");
 
+        var skipObsolete = Flag("skipObsolete", false);
+        var onlyIfTypeExists = Text("onlyIfTypeExists", required: false);
+        var addPackage = ReadPackageNote(rule, Where("addPackage"));
+        var tier = Choice(
+            "tier", ("usage", RuleTier.Usage), ("usage-filter", RuleTier.UsageFilter), ("checks", RuleTier.Checks), ("complex", RuleTier.Complex));
+
+        // The filters are what makes a json rule Tier 1b, so the two must agree.
+        var hasFilters = skipObsolete || onlyIfTypeExists.Length > 0 || addPackage is not null;
+        if (hasFilters && implementation != RuleImplementation.Json)
+            throw new FormatException($"{Where("implementation")}: only rules with \"implementation\": \"json\" use skipObsolete, onlyIfTypeExists or addPackage.");
+        if (implementation == RuleImplementation.Json && tier != (hasFilters ? RuleTier.UsageFilter : RuleTier.Usage))
+        {
+            throw new FormatException(hasFilters
+                ? $"{Where("tier")}: a json rule with skipObsolete, onlyIfTypeExists or addPackage is \"usage-filter\"."
+                : $"{Where("tier")}: a json rule without skipObsolete, onlyIfTypeExists or addPackage is \"usage\".");
+        }
+
         return new RuleMetadata(
             id,
             Text("category"),
@@ -99,12 +123,28 @@ public static class RulesFile
             Choice("fix", ("hint", FixKind.Hint), ("automatic", FixKind.Automatic), ("behaviour-note", FixKind.BehaviourNote)),
             Text("requires", required: false))
         {
-            Tier = Choice(
-                "tier", ("usage", RuleTier.Usage), ("usage-filter", RuleTier.UsageFilter), ("checks", RuleTier.Checks), ("complex", RuleTier.Complex)),
+            Tier = tier,
             Implementation = implementation,
             EnabledByDefault = enabled,
             Usages = usages,
+            SkipObsolete = skipObsolete,
+            OnlyIfTypeExists = onlyIfTypeExists,
+            AddPackage = addPackage,
         };
+    }
+
+    private static PackageNote? ReadPackageNote(Dictionary<string, object?> rule, string where)
+    {
+        if (!rule.TryGetValue("addPackage", out var value))
+            return null;
+        if (value is not Dictionary<string, object?> note || note.Keys.Any(k => Array.IndexOf(PackageKeys, k) < 0)
+            || !note.TryGetValue("package", out var package) || package is not string { Length: > 0 } name
+            || !note.TryGetValue("unlessTypeExists", out var type) || type is not string { Length: > 0 } unless)
+        {
+            throw new FormatException($"{where}: must be an object with \"package\" (the NuGet package) and \"unlessTypeExists\" (a type from it).");
+        }
+
+        return new PackageNote(name, unless);
     }
 
     private static ImmutableArray<Usage> ReadUsages(Dictionary<string, object?> rule, string where)

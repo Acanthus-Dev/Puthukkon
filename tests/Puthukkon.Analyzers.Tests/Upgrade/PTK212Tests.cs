@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Upgrade;
 
 namespace Puthukkon.Analyzers.Tests.Upgrade;
 
-public class PTK212Tests : HintTests<PTK212_RemotingAnalyzer>
+public class PTK212Tests : TableRuleTests
 {
     protected override string Positive =>
         """

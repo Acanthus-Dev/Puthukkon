@@ -77,6 +77,18 @@ public sealed record RuleMetadata(
     /// <summary>The APIs a <see cref="RuleImplementation.Json"/> rule looks for; empty for the others.</summary>
     public ImmutableArray<Usage> Usages { get; init; } = ImmutableArray<Usage>.Empty;
 
+    /// <summary>Tier 1b filter: ignore APIs marked <c>[Obsolete]</c>, which the compiler already reports.</summary>
+    public bool SkipObsolete { get; init; }
+
+    /// <summary>Tier 1b filter: the rule stays silent unless this type exists; empty for none.</summary>
+    public string OnlyIfTypeExists { get; init; } = "";
+
+    /// <summary>Tier 1b filter: tells which package to add when the replacement is missing; null for none.</summary>
+    public PackageNote? AddPackage { get; init; }
+
+    /// <summary>True when the rule uses one of the Tier 1b filters.</summary>
+    public bool HasFilters => SkipObsolete || OnlyIfTypeExists.Length > 0 || AddPackage is not null;
+
     /// <summary>True when the rule has a code fix (possibly only in some modes).</summary>
     public bool HasFix => Fix != FixKind.Hint;
 
@@ -94,3 +106,8 @@ public sealed record RuleMetadata(
         _ => 0.5,
     };
 }
+
+/// <summary>"Add package <see cref="Package"/> to enable this", unless <see cref="UnlessTypeExists"/> is already there.</summary>
+/// <param name="Package">The NuGet package that brings the replacement.</param>
+/// <param name="UnlessTypeExists">Metadata name of a type from that package; when it exists, nothing is added.</param>
+public sealed record PackageNote(string Package, string UnlessTypeExists);

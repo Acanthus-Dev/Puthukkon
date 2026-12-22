@@ -18,6 +18,8 @@ The project goal is that Puthukkon stays simple to understand and to use.
 
 The first change moves the 21 Tier 1 rules and PTK009 (Tier 2 pilot). Other rules move area by area.
 
+Update (T-902, Q13): `rules.json` also carries three filters, `skipObsolete`, `onlyIfTypeExists` and `addPackage`, so Tier 1b rules that need nothing else are defined there too (11 rules). Filters that need code ("only in loops", "not in tests") stay C#: more keys would move a few more rules but make the file harder to read.
+
 ## Consequences
 
 - ✅ A Tier 1 rule is one JSON entry plus its descriptor, texts, docs and tests. No class.

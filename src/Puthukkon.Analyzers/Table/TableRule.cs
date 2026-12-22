@@ -81,22 +81,32 @@ public abstract class TableRule
     internal abstract void Register(CompilationStartAnalysisContext context, RuleSetup setup);
 }
 
-/// <summary>Tier 1: reports every use of the APIs listed in <c>rules.json</c>. Message arguments: the API, an empty suffix.</summary>
-internal sealed class UsageRule(DiagnosticDescriptor descriptor, ImmutableArray<Usage> usages) : TableRule(descriptor)
+/// <summary>
+/// Tier 1 and 1b: reports every use of the APIs listed in <c>rules.json</c>, after the optional filters
+/// <c>onlyIfTypeExists</c>, <c>skipObsolete</c> and <c>addPackage</c>. Message arguments: the API, the suffix.
+/// </summary>
+internal sealed class UsageRule(DiagnosticDescriptor descriptor, RuleMetadata metadata) : TableRule(descriptor)
 {
     internal override void Register(CompilationStartAnalysisContext context, RuleSetup setup)
     {
-        var known = UsageMatcher.Resolve(usages, setup.Capabilities, skipObsolete: false);
+        var capabilities = setup.Capabilities;
+        if (metadata.OnlyIfTypeExists.Length > 0 && !capabilities.HasType(metadata.OnlyIfTypeExists))
+            return;
+
+        var known = UsageMatcher.Resolve(metadata.Usages, capabilities, metadata.SkipObsolete);
         if (known.IsEmpty)
             return;
 
+        var note = metadata.AddPackage is { } package && !capabilities.HasType(package.UnlessTypeExists)
+            ? Suffix.AddPackage(package.Package)
+            : Suffix.None;
         UsageMatcher.Register(
             context,
             known,
-            skipObsolete: false,
+            metadata.SkipObsolete,
             (_, _) => true,
             _ => true,
-            (location, api) => Diagnostic.Create(Descriptor, location, api, Suffix.None));
+            (location, api) => Diagnostic.Create(Descriptor, location, api, note));
     }
 }
 

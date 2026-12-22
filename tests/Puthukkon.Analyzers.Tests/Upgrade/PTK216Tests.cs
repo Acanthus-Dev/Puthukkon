@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Upgrade;
 
 namespace Puthukkon.Analyzers.Tests.Upgrade;
 
-public class PTK216Tests : HintTests<PTK216_CodeAccessSecurityAnalyzer>
+public class PTK216Tests : TableRuleTests
 {
     protected override string Positive =>
         """

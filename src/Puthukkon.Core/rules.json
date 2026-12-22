@@ -59,7 +59,11 @@
       "fix": "hint",
       "requires": ".NET Framework",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "member", "type": "System.Net.ServicePointManager"}
+      ]
     },
     {
       "id": "PTK007",
@@ -373,7 +377,11 @@
       "fix": "hint",
       "requires": "CommunityToolkit.Mvvm",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "addPackage": {"package": "CommunityToolkit.Mvvm", "unlessTypeExists": "CommunityToolkit.Mvvm.ComponentModel.ObservableValidator"},
+      "usages": [
+        {"kind": "derive", "type": "System.ComponentModel.INotifyDataErrorInfo"}
+      ]
     },
     {
       "id": "PTK047",
@@ -646,7 +654,11 @@
       "fix": "hint",
       "requires": ".NET Core 3.0+ or System.Threading.Channels",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "addPackage": {"package": "System.Threading.Channels", "unlessTypeExists": "System.Threading.Channels.Channel`1"},
+      "usages": [
+        {"kind": "new", "type": "System.Collections.Concurrent.BlockingCollection`1"}
+      ]
     },
     {
       "id": "PTK090",
@@ -919,7 +931,12 @@
       "fix": "hint",
       "requires": ".NET 9+",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "onlyIfTypeExists": "System.Threading.Lock",
+      "addPackage": {"package": "Microsoft.AspNetCore.OpenApi", "unlessTypeExists": "Microsoft.Extensions.DependencyInjection.OpenApiServiceCollectionExtensions"},
+      "usages": [
+        {"kind": "call", "type": "Microsoft.Extensions.DependencyInjection.SwaggerGenServiceCollectionExtensions", "members": ["AddSwaggerGen"]}
+      ]
     },
     {
       "id": "PTK115",
@@ -1017,7 +1034,12 @@
       "fix": "hint",
       "requires": ".NET Framework 4.7.2+ or .NET",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "addPackage": {"package": "Microsoft.Extensions.Caching.Memory", "unlessTypeExists": "Microsoft.Extensions.Caching.Memory.IMemoryCache"},
+      "usages": [
+        {"kind": "new", "type": "System.Runtime.Caching.MemoryCache"},
+        {"kind": "member", "type": "System.Runtime.Caching.MemoryCache", "members": ["Default"]}
+      ]
     },
     {
       "id": "PTK141",
@@ -1027,7 +1049,13 @@
       "fix": "hint",
       "requires": "System.Web",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "addPackage": {"package": "Microsoft.Extensions.Caching.Memory", "unlessTypeExists": "Microsoft.Extensions.Caching.Memory.IMemoryCache"},
+      "usages": [
+        {"kind": "member", "type": "System.Web.HttpRuntime", "members": ["Cache"]},
+        {"kind": "member", "type": "System.Web.HttpContext", "members": ["Cache"]},
+        {"kind": "member", "type": "System.Web.HttpContextBase", "members": ["Cache"]}
+      ]
     },
     {
       "id": "PTK142",
@@ -1278,7 +1306,12 @@
       "fix": "hint",
       "requires": ".NET Framework",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "new", "type": "System.Runtime.Serialization.Formatters.Binary.BinaryFormatter"},
+        {"kind": "new", "type": "System.Runtime.Serialization.Formatters.Soap.SoapFormatter"}
+      ]
     },
     {
       "id": "PTK211",
@@ -1288,7 +1321,11 @@
       "fix": "hint",
       "requires": ".NET Framework",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "call", "type": "System.AppDomain", "members": ["CreateDomain"]}
+      ]
     },
     {
       "id": "PTK212",
@@ -1298,7 +1335,14 @@
       "fix": "hint",
       "requires": ".NET Framework",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "onlyIfTypeExists": "System.Runtime.Remoting.RemotingServices",
+      "usages": [
+        {"kind": "call", "type": "System.Runtime.Remoting.RemotingServices"},
+        {"kind": "call", "type": "System.Runtime.Remoting.RemotingConfiguration"},
+        {"kind": "call", "type": "System.Runtime.Remoting.Channels.ChannelServices"},
+        {"kind": "derive", "type": "System.MarshalByRefObject"}
+      ]
     },
     {
       "id": "PTK213",
@@ -1346,7 +1390,18 @@
       "fix": "hint",
       "requires": ".NET Framework",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "attribute", "type": "System.Security.Permissions.SecurityPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.PermissionSetAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.FileIOPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.ReflectionPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.EnvironmentPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.RegistryPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.UIPermissionAttribute"},
+        {"kind": "new", "type": "System.Security.PermissionSet"}
+      ]
     },
     {
       "id": "PTK217",
@@ -1356,7 +1411,11 @@
       "fix": "hint",
       "requires": ".NET Framework",
       "tier": "usage-filter",
-      "implementation": "class"
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "call", "type": "System.Threading.Thread", "members": ["Abort", "ResetAbort"]}
+      ]
     },
     {
       "id": "PTK218",

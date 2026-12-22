@@ -12,15 +12,12 @@ using Puthukkon.Core;
 namespace Puthukkon.Analyzers;
 
 /// <summary>
-/// Base class for hints that only depend on the use of an API but need a filter (Tier 1b). Rules without a filter
-/// need no class: they are listed in <c>rules.json</c>. Message argument 0 is the API, argument 1 the suffix from
-/// <see cref="Note"/>.
+/// Base class for hints that depend on the use of an API but need a filter written in code (Tier 1b), e.g. "only
+/// inside a loop". Rules whose only filters are <c>skipObsolete</c>, <c>onlyIfTypeExists</c> or <c>addPackage</c> need
+/// no class: they are listed in <c>rules.json</c>. Message argument 0 is the API, argument 1 an empty suffix.
 /// </summary>
 public abstract class UsageAnalyzer(DiagnosticDescriptor rule, params Usage[] usages) : PuthukkonAnalyzer(rule)
 {
-    /// <summary>True when the SDK already reports the API as obsolete on modern .NET, so only older projects are told.</summary>
-    protected virtual bool SkipObsolete => false;
-
     /// <summary>Whether the rule makes sense for this project, e.g. because the replacement exists.</summary>
     protected virtual bool AppliesTo(CompilationCapabilities capabilities) => true;
 
@@ -30,31 +27,24 @@ public abstract class UsageAnalyzer(DiagnosticDescriptor rule, params Usage[] us
     /// <summary>Narrows matches of type declarations.</summary>
     protected virtual bool Accepts(INamedTypeSymbol type, CompilationCapabilities capabilities) => true;
 
-    /// <summary>Text after the message, e.g. the package to add.</summary>
-    protected virtual string Note(CompilationCapabilities capabilities) => Suffix.None;
-
     /// <inheritdoc />
     protected sealed override void Start(CompilationStartAnalysisContext context, CompilationCapabilities capabilities)
     {
         if (!AppliesTo(capabilities))
             return;
 
-        var known = UsageMatcher.Resolve(usages, capabilities, SkipObsolete);
+        var known = UsageMatcher.Resolve(usages, capabilities, skipObsolete: false);
         if (known.IsEmpty)
             return;
 
-        var note = Note(capabilities);
         UsageMatcher.Register(
             context,
             known,
-            SkipObsolete,
+            skipObsolete: false,
             (operation, containing) => Accepts(operation, containing, capabilities),
             type => Accepts(type, capabilities),
-            (location, api) => Finding(location, null, [api, note]));
+            (location, api) => Finding(location, null, [api, Suffix.None]));
     }
-
-    /// <summary>True when the symbol is marked <c>[Obsolete]</c>, i.e. the compiler already reports its use.</summary>
-    protected static bool IsObsolete(ISymbol symbol) => UsageMatcher.IsObsolete(symbol);
 }
 
 /// <summary>Finds uses of APIs. Shared by <see cref="UsageAnalyzer"/> and the usage rules of <c>rules.json</c>.</summary>

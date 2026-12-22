@@ -166,11 +166,12 @@ public class RuleConsistencyTests
                 Assert.Single(analyzer.SupportedDiagnostics);
                 Assert.StartsWith(id + "_", analyzer.GetType().Name);
                 Assert.Empty(rule.Usages);
+                Assert.False(rule.HasFilters);
                 break;
             case RuleImplementation.Json:
                 Assert.IsType<TableRulesAnalyzer>(analyzer);
                 Assert.NotEmpty(rule.Usages);
-                Assert.Equal(RuleTier.Usage, rule.Tier);
+                Assert.Equal(rule.HasFilters ? RuleTier.UsageFilter : RuleTier.Usage, rule.Tier);
                 Assert.DoesNotContain(CheckRules.All, r => r.Descriptor.Id == id);
                 break;
             case RuleImplementation.Checks:
@@ -291,10 +292,38 @@ public class RuleTableTests
     [InlineData("\"kind\": \"new\", \"type\": \"A.\\u0043\"", "\"kind\": \"new\", \"type\": \"A.C\", \"members\": [\"X\"]", "only \"call\" and \"member\" usages name members")]
     [InlineData("\"severity\": \"suggestion\", ", "", "PTK081, \"severity\": must be a non-empty string")]
     [InlineData("\"title\": \"T\"", "\"title\": \"T\" \"x\"", "Expected ',' or '}' (line 5")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"skipObsolete\": true,", "a json rule with skipObsolete, onlyIfTypeExists or addPackage is \"usage-filter\"")]
+    [InlineData("\"tier\": \"usage\"", "\"tier\": \"usage-filter\"", "a json rule without skipObsolete, onlyIfTypeExists or addPackage is \"usage\"")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"skipObsolete\": \"yes\",", "PTK081, \"skipObsolete\": must be true or false")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"addPackage\": \"X\",", "\"addPackage\": must be an object with \"package\"")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"addPackage\": {\"package\": \"P\"},", "\"addPackage\": must be an object with \"package\"")]
     public void Explains_mistakes(string find, string replace, string message)
     {
         var error = Assert.Throws<FormatException>(() => RulesFile.Parse(Valid.Replace(find, replace)));
         Assert.Contains(message, error.Message);
+    }
+
+    [Fact]
+    public void Reads_the_filters_of_a_usage_filter_rule()
+    {
+        var json = Valid
+            .Replace("\"tier\": \"usage\"", "\"tier\": \"usage-filter\"")
+            .Replace(
+                "\"implementation\": \"json\",",
+                "\"implementation\": \"json\", \"skipObsolete\": true, \"onlyIfTypeExists\": \"A.New\", \"addPackage\": {\"package\": \"P\", \"unlessTypeExists\": \"P.T\"},");
+        var rule = Assert.Single(RulesFile.Parse(json));
+
+        Assert.Equal((RuleTier.UsageFilter, true, "A.New", new PackageNote("P", "P.T")), (rule.Tier, rule.SkipObsolete, rule.OnlyIfTypeExists, rule.AddPackage));
+        Assert.True(rule.HasFilters);
+    }
+
+    [Fact]
+    public void Only_json_rules_have_filters()
+    {
+        var json = Valid[..Valid.IndexOf("\"implementation\"", StringComparison.Ordinal)]
+            + "\"implementation\": \"class\", \"tier\": \"usage-filter\", \"skipObsolete\": true }]}";
+        json = json.Replace("\"tier\": \"usage\",", "");
+        Assert.Contains("only rules with \"implementation\": \"json\" use skipObsolete", Assert.Throws<FormatException>(() => RulesFile.Parse(json)).Message);
     }
 
     [Fact]

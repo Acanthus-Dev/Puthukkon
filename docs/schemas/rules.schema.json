@@ -48,11 +48,49 @@
           "minItems": 1,
           "description": "Only for \"implementation\": \"json\": the APIs the rule reports.",
           "items": { "$ref": "#/definitions/usage" }
+        },
+        "skipObsolete": {
+          "type": "boolean",
+          "default": false,
+          "description": "Filter (json rules only): ignore APIs marked [Obsolete], because the compiler already reports them on that framework."
+        },
+        "onlyIfTypeExists": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Filter (json rules only): the rule stays silent unless the project has this type, e.g. the replacement. Metadata name."
+        },
+        "addPackage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package", "unlessTypeExists"],
+          "description": "Filter (json rules only): adds \"(add package X to enable this)\" to the message unless the project already has a type from that package.",
+          "properties": {
+            "package": { "type": "string", "minLength": 1, "description": "The NuGet package that brings the replacement." },
+            "unlessTypeExists": { "type": "string", "minLength": 1, "description": "Metadata name of a type from that package." }
+          }
         }
       },
       "if": { "properties": { "implementation": { "const": "json" } } },
-      "then": { "required": ["usages"], "properties": { "tier": { "const": "usage" } } },
-      "else": { "not": { "required": ["usages"] } }
+      "then": {
+        "required": ["usages"],
+        "anyOf": [
+          {
+            "properties": { "tier": { "const": "usage-filter" } },
+            "anyOf": [
+              { "required": ["skipObsolete"], "properties": { "skipObsolete": { "const": true } } },
+              { "required": ["onlyIfTypeExists"] },
+              { "required": ["addPackage"] }
+            ]
+          },
+          {
+            "properties": { "tier": { "const": "usage" }, "skipObsolete": { "const": false } },
+            "not": { "anyOf": [{ "required": ["onlyIfTypeExists"] }, { "required": ["addPackage"] }] }
+          }
+        ]
+      },
+      "else": {
+        "not": { "anyOf": [{ "required": ["usages"] }, { "required": ["skipObsolete"] }, { "required": ["onlyIfTypeExists"] }, { "required": ["addPackage"] }] }
+      }
     },
     "usage": {
       "type": "object",

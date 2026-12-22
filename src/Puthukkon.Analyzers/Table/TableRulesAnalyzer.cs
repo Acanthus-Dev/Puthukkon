@@ -68,7 +68,7 @@ public sealed class TableRulesAnalyzer : DiagnosticAnalyzer
         {
             var descriptor = Descriptors.Find(metadata.Id)
                 ?? throw new InvalidOperationException($"rules.json lists {metadata.Id}, but Descriptors.cs has no descriptor for it.");
-            rules.Add(new UsageRule(descriptor, metadata.Usages));
+            rules.Add(new UsageRule(descriptor, metadata));
         }
 
         rules.AddRange(CheckRules.All);

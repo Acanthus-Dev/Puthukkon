@@ -50,7 +50,7 @@ Note: loading non-SDK-style .NET Framework projects in the CLI (MSBuildWorkspace
 - C# `LangVersion` latest in all projects; nullable enabled; `TreatWarningsAsErrors` in `src/`.
 - Enable `EnforceExtendedAnalyzerRules` and reference `Microsoft.CodeAnalysis.Analyzers` in analyzer projects; fix every RS-rule warning.
 - Every rule has an entry in `src/Puthukkon.Core/rules.json` (metadata, tier, where its code is). Pick the tier first: `docs/11-rule-table.md`.
-- Tier 1 rules ("API X is used") have no class: their APIs are listed in `rules.json`. Tier 2 rules are declarations in `Table/CheckRules.cs` built from shared checks. Both are run by `TableRulesAnalyzer`; their tests derive from `TableRuleTests`.
+- Tier 1 rules ("API X is used") have no class: their APIs are listed in `rules.json`. So do Tier 1b rules whose only filters are `skipObsolete`, `onlyIfTypeExists` and `addPackage`. Tier 2 rules are declarations in `Table/CheckRules.cs` built from shared checks. Both are run by `TableRulesAnalyzer`; their tests derive from `TableRuleTests`.
 - Other rules: one rule per file pair: `Http/PTK001_ManualJsonDeserializationAnalyzer.cs` and `Http/PTK001_ManualJsonDeserializationCodeFix.cs`.
 - All `DiagnosticDescriptor`s live in `Descriptors.cs`; message strings in `Resources.resx`.
 - Analyzers: `context.EnableConcurrentExecution()` and `ConfigureGeneratedCodeAnalysis(None)` always. Prefer `RegisterOperationAction` (IOperation) over raw syntax when semantics matter.

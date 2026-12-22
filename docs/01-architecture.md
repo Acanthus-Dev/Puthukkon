@@ -49,8 +49,8 @@ Shared, dependency-light helpers. Packed inside the analyzer NuGet (not a separa
 
 ### Puthukkon.Analyzers (netstandard2.0)
 
-- Tier 1b and Tier 3 rules: one `DiagnosticAnalyzer` class per rule, derived from `PuthukkonAnalyzer`.
-- Tier 1 rules (listed with their APIs in `rules.json`) and Tier 2 rules (declared in `Table/CheckRules.cs` from shared checks) have no class: one `TableRulesAnalyzer` reports them all. See [11-rule-table.md](11-rule-table.md) and ADR-0007.
+- Tier 3 rules, and Tier 1b / Tier 2 rules whose logic no table entry can carry: one `DiagnosticAnalyzer` class per rule, derived from `PuthukkonAnalyzer`.
+- Tier 1 rules (listed with their APIs in `rules.json`), Tier 1b rules whose filters are `skipObsolete`, `onlyIfTypeExists` or `addPackage` (also in `rules.json`) and Tier 2 rules (declared in `Table/CheckRules.cs` from shared checks) have no class: one `TableRulesAnalyzer` reports them all. See [11-rule-table.md](11-rule-table.md) and ADR-0007.
 - Prefer `RegisterOperationAction` (semantic) over syntax-only matching to avoid false positives from same-named methods.
 - Diagnostics carry `Properties` (an `ImmutableDictionary<string,string>`) with data the fix needs, e.g. the captured variable names, so the fix doesn't re-analyze.
 - Ships `AnalyzerReleases.Shipped.md` / `Unshipped.md` (required by RS2008).

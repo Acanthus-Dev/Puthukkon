@@ -62,6 +62,18 @@ Every rule has one entry. Example of each kind:
   ]
 }
 
+// Tier 1b: the same, plus filters. Still no C# class.
+{
+  "id": "PTK087",
+  ...
+  "tier": "usage-filter",
+  "implementation": "json",
+  "addPackage": { "package": "System.Threading.Channels", "unlessTypeExists": "System.Threading.Channels.Channel`1" },
+  "usages": [
+    { "kind": "new", "type": "System.Collections.Concurrent.BlockingCollection`1" }
+  ]
+}
+
 // Tier 2: declared in CheckRules.cs from shared checks.
 { "id": "PTK009", ..., "tier": "checks", "implementation": "checks" }
 
@@ -81,8 +93,13 @@ Every rule has one entry. Example of each kind:
 | `implementation` | yes | `json`, `checks`, `class`: where the code is |
 | `enabledByDefault` | no | `false` for rules users turn on themselves (default `true`) |
 | `usages` | only for `json` | The APIs to report: `kind` (`new`, `call`, `member`, `derive`, `attribute`), `type` (metadata name, e.g. ``System.ServiceModel.ClientBase`1``) and, for `call`/`member`, optional `members` (`this[]` = indexer) |
+| `skipObsolete` | no, `json` only | `true`: ignore APIs marked `[Obsolete]`. On frameworks where the SDK already warns, the rule stays quiet, so nothing is reported twice |
+| `onlyIfTypeExists` | no, `json` only | The rule stays silent unless the project has this type (metadata name), usually the replacement (golden rule 3) |
+| `addPackage` | no, `json` only | `{ "package": "X", "unlessTypeExists": "T" }`: adds *(add package X to enable this)* to the message unless type `T` from that package is already there |
 
-The file is embedded in `Puthukkon.Core.dll` and read once by `RuleCatalog`. It is checked strictly: an unknown key, a misspelt value or a `json` rule without `usages` stops every test with a message that names the rule and the key. The schema [`docs/schemas/rules.schema.json`](schemas/rules.schema.json) gives completion and checks in VS / VS Code.
+The last three are the **filters**. A `json` rule with at least one filter has `"tier": "usage-filter"`; without filters, `"tier": "usage"`. Anything a filter cannot say ("only in loops", "not in a test", "only in libraries") is code, so that rule keeps its class: the JSON stays short and readable on purpose (open question Q13).
+
+The file is embedded in `Puthukkon.Core.dll` and read once by `RuleCatalog`. It is checked strictly: an unknown key, a misspelt value, a `json` rule without `usages` or a tier that does not match the filters stops every test with a message that names the rule and the key. The schema [`docs/schemas/rules.schema.json`](schemas/rules.schema.json) gives completion and checks in VS / VS Code.
 
 ---
 
@@ -93,7 +110,7 @@ The tier says **how much logic a rule needs**. It decides where the code goes.
 | Tier | `tier` | The rule says… | How to recognise it | Code goes in | Today |
 |---|---|---|---|---|---|
 | 1 | `usage` | "API X is used" | Only types and member names | `rules.json` (`"implementation": "json"`) | 21 |
-| 1b | `usage-filter` | "API X is used, unless…" | Like Tier 1, plus a small filter: replacement exists, not in a constructor, not where the SDK already warns, add a package, … | a `UsageAnalyzer` / `AsyncCounterpartAnalyzer` class | 35 |
+| 1b | `usage-filter` | "API X is used, unless…" | Like Tier 1, plus a filter: replacement exists, not where the SDK already warns, add a package, only in loops, … | `rules.json` with filters when `skipObsolete`, `onlyIfTypeExists` and `addPackage` say it all; otherwise a `UsageAnalyzer` / `AsyncCounterpartAnalyzer` class | 35 (11 in `rules.json`) |
 | 2 | `checks` | "This code shape, with these conditions" | **One** starting point, no state between callbacks, a chain of `if (…) return;` | `CheckRules.cs` (`"implementation": "checks"`) when shared checks carry it, otherwise its class | 46 |
 | 3 | `complex` | Anything more | Keeps state (start/end actions, collections), several starting points, data flow, or long and unlike any other rule | its own class | 45 |
 
@@ -102,7 +119,9 @@ Deciding for a new rule:
 ```
 Is it only "API X is used" (+ maybe "type Y exists")?
  ├─ yes, nothing else ............................... Tier 1  → rules.json
- ├─ yes, plus a simple filter ....................... Tier 1b → UsageAnalyzer class
+ ├─ yes, plus skipObsolete / onlyIfTypeExists / addPackage
+ │   ............................................... Tier 1b → rules.json with filters
+ ├─ yes, plus a filter written in code .............. Tier 1b → UsageAnalyzer class
  └─ no
      One starting point, no state between callbacks?
       ├─ yes, conditions are (or can become) shared checks ...... Tier 2 → CheckRules.cs
@@ -113,7 +132,7 @@ Extra test before moving a Tier 2 rule into `CheckRules.cs`: *do shared checks c
 
 The tiers of existing rules were first set by a script from the shape of each class (base class, registered actions, state, length). Treat Tier 2 and Tier 3 as a first guess: when you touch a rule, check its tier and correct it.
 
-`implementation` says where the code is **today**. Only Tier 1 and the first Tier 2 rules have moved so far (*Current state*); the other rules keep their class until someone moves them.
+`implementation` says where the code is **today**. Tier 1, part of Tier 1b and part of Tier 2 have moved so far (*Current state*); the other rules keep their class until someone moves them.
 
 ---
 
@@ -125,6 +144,8 @@ The usual steps from the [authoring guide](03-rule-authoring-guide.md) stay: cat
 2. **Write the code for its tier:**
 
    **Tier 1**: set `"implementation": "json"` and list the `usages`. Done: `TableRulesAnalyzer` runs it. The message gets argument `{0}` = the API (e.g. `BackgroundWorker`, `Assembly.LoadFrom`) and `{1}` = an empty suffix.
+
+   **Tier 1b with filters only**: the same, with `"tier": "usage-filter"` and the filters it needs. With `addPackage`, `{1}` is *(add package X to enable this)* when the package is missing.
 
    **Tier 2**: set `"implementation": "checks"` and add a declaration to [`CheckRules.cs`](../src/Puthukkon.Analyzers/Table/CheckRules.cs):
 
@@ -175,7 +196,7 @@ The usual steps from the [authoring guide](03-rule-authoring-guide.md) stay: cat
 
    Rules with a code fix, several findings per operation, or a syntax node as starting point are not supported by the builder; they keep their class.
 
-   **Tier 1b and 3**: a class, as described in the authoring guide; `"implementation": "class"`.
+   **Tier 1b with a filter in code, and Tier 3**: a class, as described in the authoring guide; `"implementation": "class"`.
 
 3. **Tests**: a rule run by the table gets a test class named after it that derives from `TableRuleTests`:
 
@@ -192,8 +213,8 @@ The usual steps from the [authoring guide](03-rule-authoring-guide.md) stay: cat
 
 ## Moving an existing rule into the table
 
-1. Check the rule really is Tier 1 or Tier 2 (above).
-2. Tier 1: copy the `Usage.*(...)` arguments of the class into `usages`. Tier 2: write the declaration in `CheckRules.cs`, moving private helpers into shared checks.
+1. Check the rule really is Tier 1, Tier 1b with filters only, or Tier 2 (above).
+2. Tier 1 and 1b: copy the `Usage.*(...)` arguments of the class into `usages`. For 1b, `SkipObsolete => true` becomes `"skipObsolete": true`, an `AppliesTo` that only checks one type becomes `onlyIfTypeExists`, and a `Note` that returns `Suffix.AddPackage` becomes `addPackage`. A class with an `Accepts` override, or an `AppliesTo` that tests anything else, stays a class. Tier 2: write the declaration in `CheckRules.cs`, moving private helpers into shared checks.
 3. Set `implementation`, delete the analyzer class.
 4. In the test file change only the base class to `TableRuleTests` (and drop the now unused `using`). **Leave the test cases alone**: they prove the behaviour did not change.
 5. Build, test, update the CHANGELOG.
@@ -218,11 +239,23 @@ Why some things are **not** in `rules.json`:
 | | Count |
 |---|---|
 | Rules in `rules.json` | 147 |
-| `"implementation": "json"` (Tier 1, no class) | 21: PTK034, PTK065, PTK072, PTK073, PTK081, PTK100, PTK101, PTK105, PTK106, PTK110, PTK111, PTK130, PTK132, PTK150, PTK151, PTK171, PTK213, PTK214, PTK221, PTK222, PTK244 |
+| `"implementation": "json"`, Tier 1 (no class) | 21: PTK034, PTK065, PTK072, PTK073, PTK081, PTK100, PTK101, PTK105, PTK106, PTK110, PTK111, PTK130, PTK132, PTK150, PTK151, PTK171, PTK213, PTK214, PTK221, PTK222, PTK244 |
+| `"implementation": "json"`, Tier 1b (no class, with filters) | 11: PTK006, PTK046, PTK087, PTK114, PTK140, PTK141, PTK210, PTK211, PTK212, PTK216, PTK217 |
 | `"implementation": "checks"` (Tier 2) | 12: PTK003, PTK009, PTK015, PTK035, PTK064, PTK070, PTK112, PTK142, PTK143, PTK155, PTK158, PTK241 |
-| `"implementation": "class"` | 114 |
+| `"implementation": "class"` | 103 |
 
-Every Tier 2 rule has been reviewed. These 34 keep their class, for the reason given:
+Every Tier 1b rule has been reviewed. These 24 keep their class, for the reason given:
+
+| Reason | Rules |
+|---|---|
+| A filter in code (`Accepts`): only in loops, async functions, tests, request handlers, not in `Main`, not behind an `IsOSPlatform` check, the shape of the class, … | PTK032, PTK045, PTK053, PTK054, PTK075, PTK083, PTK085, PTK095, PTK113, PTK115, PTK131, PTK133, PTK174, PTK192, PTK218, PTK281 |
+| A condition no filter key says: only in libraries (PTK074), server types present and desktop types absent (PTK219) | PTK074, PTK219 |
+| Has a code fix (`AsyncCounterpartAnalyzer`) | PTK017, PTK063, PTK144 |
+| Reports the configuration key, not the API, and passes it to the CLI | PTK030, PTK031 |
+| The message names `HttpWebRequest` and the whole `new` expression is reported; the json engine would say `WebRequest.Create` and report a shorter span, which changes the output | PTK004 |
+
+
+Every Tier 2 rule has been reviewed too. These 34 keep their class, for the reason given:
 
 | Reason | Rules |
 |---|---|

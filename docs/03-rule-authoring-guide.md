@@ -62,19 +62,19 @@ Rules:
 - Report on the narrowest meaningful location.
 - Read options via `PuthukkonOptions.For(context.Options, tree)`.
 
-Rules that only recognise the use of a type or member do not need their own class: list them in `rules.json` (Tier 1). Those that need a filter use `UsageAnalyzer`; see *Usage rules* below.
+Rules that only recognise the use of a type or member do not need their own class: list them in `rules.json` (Tier 1). Neither do those whose only filters are `skipObsolete`, `onlyIfTypeExists` or `addPackage` (Tier 1b, see [11-rule-table.md](11-rule-table.md)). Those that need a filter written in code use `UsageAnalyzer`; see *Usage rules* below.
 
 ### Usage rules
 
-Many hints only depend on the use of a type or member. Without any filter they are Tier 1 and need no class: list the APIs under `usages` in `rules.json`. With a filter (Tier 1b) they derive from `UsageAnalyzer`, name the APIs and override what narrows the match:
+Many hints only depend on the use of a type or member. Without any filter they are Tier 1 and need no class: list the APIs under `usages` in `rules.json`. When the only filters are "skip what the SDK marks obsolete", "only if type T exists" or "add package X", they are still just a `rules.json` entry, with `skipObsolete`, `onlyIfTypeExists` or `addPackage`. With a filter written in code they derive from `UsageAnalyzer`, name the APIs and override what narrows the match:
 
 ```csharp
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class PTK087_BlockingCollectionAnalyzer() : UsageAnalyzer(
-    Descriptors.PTK087, Usage.New("System.Collections.Concurrent.BlockingCollection`1"))
+public sealed class PTK085_WaitHandleAnalyzer() : UsageAnalyzer(
+    Descriptors.PTK085, Usage.Call("System.Threading.WaitHandle", "WaitOne", "WaitAny", "WaitAll"))
 {
-    protected override string Note(CompilationCapabilities capabilities) =>
-        capabilities.HasType("System.Threading.Channels.Channel`1") ? Suffix.None : Suffix.AddPackage("System.Threading.Channels");
+    protected override bool Accepts(IOperation operation, ISymbol containing, CompilationCapabilities capabilities) =>
+        AsyncContext.IsInAsyncFunction(operation.Syntax);
 }
 ```
 
@@ -83,8 +83,8 @@ public sealed class PTK087_BlockingCollectionAnalyzer() : UsageAnalyzer(
 | `Usage.New` / `Call` / `Member` / `Derive` / `Attribute` | What counts as a use: constructor, method, property or field, base type, attribute |
 | `AppliesTo` | Whether the rule makes sense in this project, e.g. because the replacement exists |
 | `Accepts` | Looks at one match, e.g. only in loops or async functions |
-| `SkipObsolete` | Silent where the SDK marks the API `[Obsolete]`, so nothing is reported twice |
-| `Note` | Message argument 1, e.g. the missing package. Argument 0 is the API |
+
+Message argument 0 is the API, argument 1 an empty suffix.
 
 Calls with an async counterpart derive from `AsyncCounterpartAnalyzer`; the fix is `AwaitCounterpartCodeFix`.
 

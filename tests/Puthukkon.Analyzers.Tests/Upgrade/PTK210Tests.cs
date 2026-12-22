@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Upgrade;
 
 namespace Puthukkon.Analyzers.Tests.Upgrade;
 
-public class PTK210Tests : HintTests<PTK210_BinaryFormatterAnalyzer>
+public class PTK210Tests : TableRuleTests
 {
     protected override string Positive =>
         """
