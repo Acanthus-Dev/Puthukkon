@@ -80,6 +80,7 @@ Ready-made pipelines: [GitHub Actions](docs/ci/github-actions.yml), [Azure Pipel
 | [docs/06-packaging-and-release.md](docs/06-packaging-and-release.md) | NuGet layout, versioning, CI/CD |
 | [docs/07-roadmap.md](docs/07-roadmap.md) | Milestones with acceptance criteria |
 | [docs/08-backlog.md](docs/08-backlog.md) | Ordered implementation tasks for Claude Code |
+| [docs/09-local-setup.md](docs/09-local-setup.md) | Set up, build, test and run Puthukkon locally |
 | [docs/rules/](docs/rules/) | One page per rule: why, what is flagged, limits of the fix |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Building, testing and adding rules |
 | [docs/adr/](docs/adr/) | Architecture decision records |
