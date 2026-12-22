@@ -60,7 +60,16 @@ internal static class Usings
             return after;
 
         var root = (await after.GetSyntaxRootAsync(ct).ConfigureAwait(false))!;
-        return after.WithSyntaxRoot(root.RemoveNodes(remove, SyntaxRemoveOptions.KeepUnbalancedDirectives | SyntaxRemoveOptions.AddElasticMarker)!);
+        var firstToken = root.GetFirstToken(includeZeroWidth: true);
+        var header = remove.Any(u => u.GetFirstToken() == firstToken) ? firstToken.LeadingTrivia : default;
+        root = root.RemoveNodes(remove, SyntaxRemoveOptions.KeepUnbalancedDirectives)!;
+        if (header.Any(FixSyntax.IsComment))
+        {
+            var newFirst = root.GetFirstToken(includeZeroWidth: true);
+            root = root.ReplaceToken(newFirst, newFirst.WithLeadingTrivia(header.AddRange(newFirst.LeadingTrivia)));
+        }
+
+        return after.WithSyntaxRoot(root);
     }
 
     private static async Task<List<UsingDirectiveSyntax>> UnnecessaryAsync(Document document, IReadOnlyCollection<string> namespaces, CancellationToken ct)

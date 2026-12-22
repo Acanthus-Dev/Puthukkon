@@ -20,6 +20,7 @@ public static class TestPackages
 public enum Target
 {
     Net472,
+    Net472Newtonsoft,
     Net472Packages,
     Net80,
     Net100,
@@ -29,6 +30,8 @@ internal static class Targets
 {
     private static readonly ReferenceAssemblies Net472 = ReferenceAssemblies.NetFramework.Net472.Default
         .AddAssemblies(ImmutableArray.Create("System.Net.Http", "System.Configuration"));
+
+    private static readonly ReferenceAssemblies Net472Newtonsoft = Net472.AddPackages(ImmutableArray.Create(TestPackages.NewtonsoftJson));
 
     private static readonly ReferenceAssemblies Net472Packages = Net472.AddPackages(ImmutableArray.Create(
         TestPackages.NewtonsoftJson, TestPackages.HttpJson, TestPackages.Mvvm, TestPackages.Logging, TestPackages.HttpFactory));
@@ -47,6 +50,7 @@ internal static class Targets
     public static ReferenceAssemblies For(Target target) => target switch
     {
         Target.Net472 => Net472,
+        Target.Net472Newtonsoft => Net472Newtonsoft,
         Target.Net472Packages => Net472Packages,
         Target.Net80 => Net80,
         _ => Net100,

@@ -29,6 +29,9 @@ public sealed record TestOptions
     /// <summary>Severity or message checks; when empty the markup alone decides.</summary>
     public DiagnosticResult[] Expected { get; init; } = [];
 
+    /// <summary>Result of applying the fixes one at a time, when it differs from the fix-all result.</summary>
+    public string? OneByOne { get; init; }
+
     /// <summary>Runs the toolkit's source generators, so generated members resolve.</summary>
     public bool Generators { get; init; }
 
@@ -38,7 +41,7 @@ public sealed record TestOptions
 
     internal LanguageVersion EffectiveLanguage => Language ?? Target switch
     {
-        Target.Net472 or Target.Net472Packages => LanguageVersion.CSharp7_3,
+        Target.Net472 or Target.Net472Newtonsoft or Target.Net472Packages => LanguageVersion.CSharp7_3,
         Target.Net80 => LanguageVersion.CSharp12,
         _ => LanguageVersion.CSharp14,
     };
@@ -61,7 +64,13 @@ public static class Verify<TAnalyzer, TFix>
         options ??= new TestOptions();
         var test = new Test(options);
         test.TestState.Sources.Add((options.FileName, Normalize(before)));
-        test.FixedState.Sources.Add((options.FileName, Normalize(after ?? before)));
+        test.FixedState.Sources.Add((options.FileName, Normalize(options.OneByOne ?? after ?? before)));
+        if (options.OneByOne is not null)
+        {
+            test.BatchFixedState.Sources.Add((options.FileName, Normalize(after!)));
+            test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+        }
+
         foreach (var (source, index) in options.Extra.Select((s, i) => (s, i)))
         {
             test.TestState.Sources.Add(($"/0/Extra{index}.cs", Normalize(source)));

@@ -73,7 +73,13 @@ public abstract class PuthukkonCodeFixProvider(string ruleId, string title) : Co
 
         var result = document.WithSyntaxRoot(newRoot);
         result = await Simplifier.ReduceAsync(result, Simplifier.Annotation, cancellationToken: cancellationToken).ConfigureAwait(false);
-        result = await Usings.TrimAsync(document, result, context.UsingsToTrim, cancellationToken).ConfigureAwait(false);
+        var trimmed = await Usings.TrimAsync(document, result, context.UsingsToTrim, cancellationToken).ConfigureAwait(false);
+        if (trimmed != result)
+        {
+            // With the old using gone, names such as JsonSerializer are no longer ambiguous.
+            result = await Simplifier.ReduceAsync(trimmed, Simplifier.Annotation, cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
+
         return await Formatter.FormatAsync(result, Formatter.Annotation, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
