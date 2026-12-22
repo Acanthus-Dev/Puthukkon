@@ -74,6 +74,16 @@ Rule lists, dropped candidates and differences from the plan: [RULES.md](../RULE
 - [x] **T-700** Batch 6 (v1.3) — 27 rules
 - [x] **T-800** Batch 7 (v1.4+) — 42 rules *(PTK173 dropped: CA1846)*
 
+## Rule table (ADR-0007)
+
+Design and current state: [11-rule-table.md](11-rule-table.md). Each move keeps the rule's test cases unchanged; only the test base class changes.
+
+- [x] **T-900** `rules.json` replaces the list in `RuleCatalog.cs`; every rule gets a tier. `TableRulesAnalyzer` runs Tier 1 rules from `rules.json` (21 moved) and Tier 2 rules from `CheckRules.cs` (PTK009 pilot). `puthukkon.json` `rules` / `excludeRules` work in Visual Studio and the build. Schemas for both files.
+- [ ] **T-901** Review the script-made tiers of the Tier 2 and Tier 3 rules (first pass: 48 / 44) and correct `rules.json`.
+- [ ] **T-902** Tier 1b: add the filters most `UsageAnalyzer` rules use (e.g. "replacement type exists", "add package X" note, `SkipObsolete`) as optional keys in `rules.json`, then move those rules. *(Waits for Q13.)*
+- [ ] **T-903** Tier 2, area by area (Http, Data, Web, Security, …): move each area's rules into `CheckRules.cs`, turning their private helpers into shared checks with their own tests.
+- [ ] **T-904** Benchmark the table analyzer against the per-class analyzers before and after T-903 (budget in `01-architecture.md`).
+
 ## Open decisions (owner: project lead)
 
 See `docs/open-questions.md`.

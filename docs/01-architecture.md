@@ -44,11 +44,13 @@ Shared, dependency-light helpers. Packed inside the analyzer NuGet (not a separa
   - `puthukkon.json.target = system_text_json | keep_newtonsoft`
   - `puthukkon.mode = conservative | standard | aggressive` (controls which "behaviour-note" rules are enabled)
 - **Pattern helpers** — matching common shapes: "await X.GetAsync → EnsureSuccess → ReadAsStringAsync → Deserialize" chains across consecutive statements; null-guard `if` statements; property-with-backing-field-and-OnPropertyChanged.
-- **`RuleMetadata`** — ID, category, default severity, min capabilities, help URL, behaviour-note flag. Single source of truth used by analyzers, fixes and the CLI report.
+- **`RuleMetadata` / `RuleCatalog`** — ID, category, default severity, fix kind, requirement, tier, implementation, help URL. Read from the embedded [`rules.json`](../src/Puthukkon.Core/rules.json): the single source of truth used by analyzers, fixes and the CLI report ([11-rule-table.md](11-rule-table.md)).
+- **`RuleSwitches`** — `rules` / `excludeRules` from the user's `puthukkon.json`, passed in as an `AdditionalFiles` item. Every analyzer checks it before registering anything.
 
 ### Puthukkon.Analyzers (netstandard2.0)
 
-- One `DiagnosticAnalyzer` per rule (some may share a class when they share expensive setup, e.g. the MVVM rules).
+- Tier 1b and Tier 3 rules: one `DiagnosticAnalyzer` class per rule, derived from `PuthukkonAnalyzer`.
+- Tier 1 rules (listed with their APIs in `rules.json`) and Tier 2 rules (declared in `Table/CheckRules.cs` from shared checks) have no class: one `TableRulesAnalyzer` reports them all. See [11-rule-table.md](11-rule-table.md) and ADR-0007.
 - Prefer `RegisterOperationAction` (semantic) over syntax-only matching to avoid false positives from same-named methods.
 - Diagnostics carry `Properties` (an `ImmutableDictionary<string,string>`) with data the fix needs, e.g. the captured variable names, so the fix doesn't re-analyze.
 - Ships `AnalyzerReleases.Shipped.md` / `Unshipped.md` (required by RS2008).
@@ -66,6 +68,7 @@ Shared, dependency-light helpers. Packed inside the analyzer NuGet (not a separa
 - `IncludeBuildOutput=false`, `DevelopmentDependency=true`, `SuppressDependenciesWhenPacking=true`.
 - Places `Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll` under `analyzers/dotnet/cs/`.
 - Includes `build/Puthukkon.Analyzers.targets`, which passes the `.globalconfig` for the MSBuild property `PuthukkonMode` (default `standard`) to the compiler. `.editorconfig` wins over it.
+- The same targets file adds the nearest `puthukkon.json` above the project as an `AdditionalFiles` item (MSBuild property `PuthukkonConfigFile`, `none` to turn off), so its `rules` / `excludeRules` work in the IDE and the build.
 - Includes `tools/install.ps1`-free design (modern PackageReference only).
 
 ### Puthukkon.Cli (net10.0, `dotnet tool`)

@@ -185,8 +185,9 @@ dotnet run --project tests/Puthukkon.Analyzers.Tests -- --help
 
 - **First run is slow**: `Microsoft.CodeAnalysis.Testing` downloads the net472 and net10.0 reference assemblies from
   nuget.org into the NuGet cache. Later runs are offline.
-- **`RuleConsistencyTests`** fail when the rule catalog (`docs/02-rules-catalog.md`), `Descriptors.cs`,
-  `docs/rules/PTKnnn.md` and `AnalyzerReleases.Unshipped.md` disagree. If you add a rule, update all of them.
+- **`RuleConsistencyTests`** fail when `src/Puthukkon.Core/rules.json`, the rule catalog (`docs/02-rules-catalog.md`),
+  `Descriptors.cs`, `docs/rules/PTKnnn.md` and `AnalyzerReleases.Unshipped.md` disagree, or when `rules.json` says a
+  rule's code is somewhere it is not. If you add a rule, update all of them ([11-rule-table.md](11-rule-table.md)).
 - **End-to-end tests** in `Puthukkon.Cli.Tests` copy `tests/samples` to a temp folder, scan, fix, build and test them.
   The `Legacy472` tests only run on Windows.
 - **Snapshot tests** (Verify) compare reports with `tests/Puthukkon.Cli.Tests/Snapshots/*.verified.*`. After an

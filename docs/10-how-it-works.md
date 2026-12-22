@@ -101,7 +101,7 @@ Every rule exists in four places, all keyed by its permanent ID:
 |---|---|---|
 | `DiagnosticDescriptor` (ID, category, default severity, help link) | [Descriptors.cs](../src/Puthukkon.Analyzers/Descriptors.cs) | Roslyn: IDE, build, `.editorconfig` severities |
 | Title, message, description | [Resources.resx](../src/Puthukkon.Analyzers/Resources.resx) | The descriptor. PTK001's message is `Use '{0}' instead of reading a string and deserializing it{1}` |
-| `RuleMetadata` (category, severity, fix kind, requirement) | [RuleCatalog.cs](../src/Puthukkon.Core/RuleCatalog.cs) | CLI: `--rules http`, `puthukkon rules`, scoring, severity mapping in reports |
+| `RuleMetadata` (category, severity, fix kind, requirement, tier, where the code is) | [rules.json](../src/Puthukkon.Core/rules.json), read by [RuleCatalog.cs](../src/Puthukkon.Core/RuleCatalog.cs) | CLI: `--rules http`, `puthukkon rules`, scoring, severity mapping in reports; the table analyzer ([11-rule-table.md](11-rule-table.md)) |
 | Release tracking | [AnalyzerReleases.Unshipped.md](../src/Puthukkon.Analyzers/AnalyzerReleases.Unshipped.md) | RS2008 analyzer release check at build time |
 
 The help link points at [docs/rules/PTK001.md](rules/PTK001.md), which is what the IDE opens when a developer clicks
@@ -143,9 +143,12 @@ sequenceDiagram
 
 Two pieces matter here:
 
-- **[PuthukkonAnalyzer.cs](../src/Puthukkon.Analyzers/PuthukkonAnalyzer.cs)** is the base class of every rule. It is
-  where the golden rules are enforced once: concurrent execution, no analysis of generated code, and capabilities
-  resolved once per compilation. A rule only implements `Start`. Registering nothing keeps the rule silent.
+- **[PuthukkonAnalyzer.cs](../src/Puthukkon.Analyzers/PuthukkonAnalyzer.cs)** is the base class of every rule with
+  its own class. It is where the golden rules are enforced once: concurrent execution, no analysis of generated code,
+  capabilities resolved once per compilation, and silence when `puthukkon.json` turns the rule off. A rule only
+  implements `Start`. Registering nothing keeps the rule silent. Simple rules have no class: the
+  [TableRulesAnalyzer](../src/Puthukkon.Analyzers/Table/TableRulesAnalyzer.cs) runs them from `rules.json` and
+  `CheckRules.cs` with the same guarantees ([11-rule-table.md](11-rule-table.md)).
 - **[CompilationCapabilities.cs](../src/Puthukkon.Core/CompilationCapabilities.cs)** answers "does this project have
   type X / member Y / C# version Z?" by looking at the **actual compilation**, never at the target framework moniker
   (ADR-0003). That is why a net472 project that references the `System.Net.Http.Json` package gets the fix, and a
@@ -307,10 +310,11 @@ Step by step, with the class that does it:
    references or unrestored packages stop the run with exit code 3. Without packages, types are unknown and rules stay
    silent, so a partial load would look like a clean project and wrongly pass the CI gate.
 4. **Analyze** — [RuleEngine.cs](../src/Puthukkon.Cli/Analysis/RuleEngine.cs) creates one instance of every
-   `PuthukkonAnalyzer` subclass by reflection, keeps the selected ones, and runs
+   analyzer by reflection (the rule classes plus the table analyzer), keeps those that report a selected rule, and runs
    `compilation.WithAnalyzers(...).GetAnalyzerDiagnosticsAsync()`. `OverridingOptionsProvider` lays CLI and
    `puthukkon.json` options (for example `--mode aggressive`) over the project's own `.editorconfig`, so the analyzer
-   code is unchanged. An analyzer exception fails the run instead of being silently dropped.
+   code is unchanged. The project's own copy of `puthukkon.json` is left out, because the CLI has already merged it
+   with the command line. An analyzer exception fails the run instead of being silently dropped.
 5. **Turn diagnostics into findings** — [Scanner.cs](../src/Puthukkon.Cli/Analysis/Scanner.cs). Generated files
    (`obj/`, `*.g.cs`, `*.Designer.cs`, …) and `--exclude` globs are skipped. A multi-targeted project is reported once;
    a finding is fixable only if **every** target framework offers the fix. A file linked into several projects counts
