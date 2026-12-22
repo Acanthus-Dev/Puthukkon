@@ -97,6 +97,8 @@ public static class Verify<TAnalyzer, TFix>
             TestState.OutputKind = options.Output;
             if (options.FileName != "/0/Test0.cs")
                 TestBehaviors |= TestBehaviors.SkipGeneratedCodeCheck;
+            if (options.Generators)
+                TestBehaviors |= TestBehaviors.SkipGeneratedSourcesCheck;
         }
 
         protected override ParseOptions CreateParseOptions() =>

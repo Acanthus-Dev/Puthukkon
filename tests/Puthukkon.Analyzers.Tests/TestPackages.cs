@@ -9,7 +9,7 @@ public static class TestPackages
 {
     public static readonly PackageIdentity NewtonsoftJson = new("Newtonsoft.Json", "13.0.3");
     public static readonly PackageIdentity HttpJson = new("System.Net.Http.Json", "8.0.1");
-    public static readonly PackageIdentity Mvvm = new("CommunityToolkit.Mvvm", "8.4.0");
+    public static readonly PackageIdentity Mvvm = new("CommunityToolkit.Mvvm", "8.4.2");
     public static readonly PackageIdentity Logging = new("Microsoft.Extensions.Logging.Abstractions", "8.0.2");
     public static readonly PackageIdentity HttpFactory = new("Microsoft.Extensions.Http", "8.0.1");
     public static readonly PackageIdentity Configuration = new("System.Configuration.ConfigurationManager", "8.0.1");

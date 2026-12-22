@@ -21,7 +21,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" ExcludeAssets="all" GeneratePathProperty="true" />
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>MvvmGenerators</_Parameter1>
-      <_Parameter2>$(PkgCommunityToolkit_Mvvm)/analyzers/dotnet/roslyn4.12/cs/CommunityToolkit.Mvvm.SourceGenerators.dll</_Parameter2>
+      <_Parameter2>$(PkgCommunityToolkit_Mvvm)/analyzers/dotnet/roslyn5.0/cs/CommunityToolkit.Mvvm.SourceGenerators.dll</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 </Project>

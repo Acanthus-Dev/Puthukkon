@@ -37,7 +37,7 @@ public sealed class PTK010_SyncOverAsyncCodeFix() : PuthukkonCodeFixProvider("PT
         context.Editor.ReplaceNode(method, (current, _) =>
         {
             var m = (MethodDeclarationSyntax)current;
-            return m.WithReturnType(task.WithTriviaFrom(m.ReturnType)).WithModifiers(FixSyntax.AddModifier(m.Modifiers, SyntaxKind.AsyncKeyword));
+            return FixSyntax.WithModifier(m.WithReturnType(task.WithTriviaFrom(m.ReturnType)), SyntaxKind.AsyncKeyword);
         });
     }
 

@@ -63,6 +63,17 @@ public sealed class FixContext(Document document, SyntaxNode root, SemanticModel
         return Member(ns, type, member);
     }
 
+    /// <summary>Makes a type and all types around it partial.</summary>
+    public void MakePartial(SyntaxNode member)
+    {
+        foreach (var node in member.AncestorsAndSelf())
+        {
+            if (node is TypeDeclarationSyntax type && Once(type))
+                Editor.ReplaceNode(type, (current, _) =>
+                    FixSyntax.WithModifier((TypeDeclarationSyntax)current, SyntaxKind.PartialKeyword).WithAdditionalAnnotations(FixSyntax.TidyFirstMember));
+        }
+    }
+
     /// <summary>Marks a node for formatting.</summary>
     public static T Format<T>(T node)
         where T : SyntaxNode => node.WithAdditionalAnnotations(Formatter.Annotation);

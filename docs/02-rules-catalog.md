@@ -14,31 +14,31 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 
 | ID | Category | Title | Fix | Sev | MVP | Status |
 |---|---|---|---|---|---|---|
-| PTK001 | HTTP | Manual JSON read/deserialize → `GetFromJsonAsync` / `ReadFromJsonAsync` | ✅ | W | ✅ | 📐 |
-| PTK002 | HTTP | Manual JSON serialize + `StringContent` → `PostAsJsonAsync` / `PutAsJsonAsync` | ✅ | W | ✅ | 📐 |
-| PTK003 | HTTP | `new HttpClient()` per call → `IHttpClientFactory` / shared client | 💡 | W | ✅ | 📐 |
-| PTK004 | HTTP | `WebClient` / `HttpWebRequest` → `HttpClient` | 💡 | W | | 📐 |
-| PTK005 | HTTP | Hand-written retry loop around HTTP → resilience handler | 💡 | I | | 📐 |
-| PTK010 | Async | Sync-over-async `.Result` / `.Wait()` / `GetAwaiter().GetResult()` → `await` | ⚙️ | W | ✅ | 📐 |
-| PTK011 | Async | `async void` method (non event handler) → `async Task` | ✅ | W | ✅ | 📐 |
-| PTK012 | Async | `Thread.Sleep` inside async method → `await Task.Delay` | ✅ | W | | 📐 |
-| PTK013 | Async | `Task.Factory.StartNew` without options → `Task.Run` | ✅ | S | | 📐 |
-| PTK020 | Guards | Manual null guard → `ArgumentNullException.ThrowIfNull` | ✅ | S | ✅ | 📐 |
-| PTK021 | Guards | Manual null/empty string guard → `ThrowIfNullOrEmpty` / `ThrowIfNullOrWhiteSpace` | ✅ | S | ✅ | 📐 |
-| PTK022 | Guards | Manual range guard → `ArgumentOutOfRangeException.ThrowIfNegative` etc. | ✅ | S | | 📐 |
-| PTK030 | Config | `ConfigurationManager.AppSettings[...]` → Options pattern | 💡 | I | ✅ | 📐 |
-| PTK031 | Config | `ConfigurationManager.ConnectionStrings[...]` → `IConfiguration.GetConnectionString` | 💡 | I | | 📐 |
-| PTK040 | WPF/MVVM | `INotifyPropertyChanged` boilerplate property → `[ObservableProperty]` | ✅ | S | ✅ | 📐 |
-| PTK041 | WPF/MVVM | Hand-written `ICommand`/`RelayCommand` field+property → `[RelayCommand]` | ✅ | S | ✅ | 📐 |
-| PTK042 | WPF/MVVM | Custom `ViewModelBase` with `SetProperty`/`OnPropertyChanged` → `ObservableObject` | 💡 | I | | 📐 |
-| PTK050 | JSON | `JsonConvert.SerializeObject/DeserializeObject` → `System.Text.Json` | ⚙️ | I | | 📐 |
-| PTK060 | Data | ADO.NET `SqlDataReader` mapping loop → Dapper / EF Core | 💡 | I | | 📐 |
-| PTK061 | Data | String-concatenated SQL command text → parameterized query | 💡 | W | | 📐 |
-| PTK070 | Logging | `Console.WriteLine` / `Debug.WriteLine` / `Trace` in library or web code → `ILogger` | 💡 | S | | 📐 |
-| PTK071 | Logging | Interpolated/concatenated log message → structured message template | ✅ | S | | 📐 |
-| PTK080 | Concurrency | `lock` + `Dictionary` used as cache → `ConcurrentDictionary` / `IMemoryCache` | 💡 | I | | 📐 |
-| PTK090 | Language | Immutable DTO class (get-only/init props + ctor + equality) → `record` | ⚙️ | I | | 📐 |
-| PTK091 | Language | `DateTime.Now`/`UtcNow` in testable service code → `TimeProvider` | 💡 | I | | 📐 |
+| PTK001 | HTTP | Manual JSON read/deserialize → `GetFromJsonAsync` / `ReadFromJsonAsync` | ✅ | W | ✅ | ✅ |
+| PTK002 | HTTP | Manual JSON serialize + `StringContent` → `PostAsJsonAsync` / `PutAsJsonAsync` | ✅ | W | ✅ | ✅ |
+| PTK003 | HTTP | `new HttpClient()` per call → `IHttpClientFactory` / shared client | 💡 | W | ✅ | ✅ |
+| PTK004 | HTTP | `WebClient` / `HttpWebRequest` → `HttpClient` | 💡 | W | | ✅ |
+| PTK005 | HTTP | Hand-written retry loop around HTTP → resilience handler | 💡 | I | | ✅ |
+| PTK010 | Async | Sync-over-async `.Result` / `.Wait()` / `GetAwaiter().GetResult()` → `await` | ⚙️ | W | ✅ | ✅ |
+| PTK011 | Async | `async void` method (non event handler) → `async Task` | ✅ | W | ✅ | ✅ |
+| PTK012 | Async | `Thread.Sleep` inside async method → `await Task.Delay` | ✅ | W | | ✅ |
+| PTK013 | Async | `Task.Factory.StartNew` without options → `Task.Run` | ✅ | S | | ✅ |
+| PTK020 | Guards | Manual null guard → `ArgumentNullException.ThrowIfNull` | ✅ | S | ✅ | ✅ |
+| PTK021 | Guards | Manual null/empty string guard → `ThrowIfNullOrEmpty` / `ThrowIfNullOrWhiteSpace` | ✅ | S | ✅ | ✅ |
+| PTK022 | Guards | Manual range guard → `ArgumentOutOfRangeException.ThrowIfNegative` etc. | ✅ | S | | ✅ |
+| PTK030 | Config | `ConfigurationManager.AppSettings[...]` → Options pattern | 💡 | I | ✅ | ✅ |
+| PTK031 | Config | `ConfigurationManager.ConnectionStrings[...]` → `IConfiguration.GetConnectionString` | 💡 | I | | ✅ |
+| PTK040 | WPF/MVVM | `INotifyPropertyChanged` boilerplate property → `[ObservableProperty]` | ✅ | S | ✅ | ✅ |
+| PTK041 | WPF/MVVM | Hand-written `ICommand`/`RelayCommand` field+property → `[RelayCommand]` | ✅ | S | ✅ | ✅ |
+| PTK042 | WPF/MVVM | Custom `ViewModelBase` with `SetProperty`/`OnPropertyChanged` → `ObservableObject` | 💡 | I | | ✅ |
+| PTK050 | JSON | `JsonConvert.SerializeObject/DeserializeObject` → `System.Text.Json` | ⚙️ | I | | ✅ |
+| PTK060 | Data | ADO.NET `SqlDataReader` mapping loop → Dapper / EF Core | 💡 | I | | ✅ |
+| PTK061 | Data | String-concatenated SQL command text → parameterized query | 💡 | W | | ✅ |
+| PTK070 | Logging | `Console.WriteLine` / `Debug.WriteLine` / `Trace` in library or web code → `ILogger` | 💡 | S | | ✅ |
+| PTK071 | Logging | Interpolated/concatenated log message → structured message template | ✅ | S | | ✅ |
+| PTK080 | Concurrency | `lock` + `Dictionary` used as cache → `ConcurrentDictionary` / `IMemoryCache` | 💡 | I | | ✅ |
+| PTK090 | Language | Immutable DTO class (get-only/init props + ctor + equality) → `record` | ⚙️ | I | | ✅ |
+| PTK091 | Language | `DateTime.Now`/`UtcNow` in testable service code → `TimeProvider` | 💡 | I | | ✅ |
 
 Numbering leaves gaps per category so related rules stay together.
 

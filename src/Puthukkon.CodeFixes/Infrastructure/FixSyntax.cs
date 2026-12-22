@@ -106,22 +106,68 @@ internal static class FixSyntax
     /// <summary><c>nameof(name)</c>.</summary>
     public static ExpressionSyntax NameOf(string name) => SyntaxFactory.ParseExpression($"nameof({name})");
 
-    /// <summary>Adds a modifier with correct spacing, before <paramref name="before"/> when present, else at the end.</summary>
-    public static SyntaxTokenList AddModifier(SyntaxTokenList modifiers, SyntaxKind kind, params SyntaxKind[] before)
+    /// <summary>Adds a modifier after the existing ones, keeping the trivia in front of the declaration intact.</summary>
+    public static T WithModifier<T>(T member, SyntaxKind kind)
+        where T : MemberDeclarationSyntax
     {
-        if (modifiers.Any(kind))
-            return modifiers;
-        var token = SyntaxFactory.Token(SyntaxFactory.TriviaList(), kind, SyntaxFactory.TriviaList(SyntaxFactory.Space));
-        for (var i = 0; i < modifiers.Count; i++)
-        {
-            if (before.Contains(modifiers[i].Kind()))
-            {
-                var existing = modifiers[i];
-                return modifiers.Replace(existing, existing.WithLeadingTrivia()).Insert(i, token.WithLeadingTrivia(existing.LeadingTrivia));
-            }
-        }
+        if (member.Modifiers.Any(kind))
+            return member;
 
-        return modifiers.Add(token);
+        var token = SyntaxFactory.Token(SyntaxFactory.TriviaList(), kind, SyntaxFactory.TriviaList(SyntaxFactory.Space));
+        if (member.Modifiers.Count > 0)
+            return (T)member.WithModifiers(member.Modifiers.Add(token));
+
+        // Without modifiers the indentation belongs to the return type or the class keyword.
+        var next = member.AttributeLists.Count == 0
+            ? member.GetFirstToken()
+            : member.AttributeLists.Last().GetLastToken().GetNextToken();
+        var leading = next.LeadingTrivia;
+        member = member.ReplaceToken(next, next.WithLeadingTrivia());
+        return (T)member.WithModifiers(SyntaxFactory.TokenList(token.WithLeadingTrivia(leading)));
+    }
+
+    /// <summary>Puts attribute lists in front of a member, below its comments, one per line.</summary>
+    public static T WithAttributes<T>(T member, IEnumerable<string> attributes, SyntaxTrivia newline)
+        where T : MemberDeclarationSyntax
+    {
+        var leading = member.GetLeadingTrivia();
+        var last = leading.LastOrDefault();
+        var indentation = last.IsKind(SyntaxKind.WhitespaceTrivia) ? SyntaxFactory.TriviaList(last) : SyntaxFactory.TriviaList();
+        var lists = attributes
+            .Select((text, i) => ((MemberDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"[{text}] int x;")!).AttributeLists[0]
+                .WithLeadingTrivia(i == 0 ? leading : indentation)
+                .WithTrailingTrivia(newline))
+            .ToList();
+        member = member.WithLeadingTrivia(indentation);
+        return (T)member.WithAttributeLists(SyntaxFactory.List(lists.Concat(member.AttributeLists)));
+    }
+
+    /// <summary>Marks types whose first members may have been removed; see <see cref="Tidy"/>.</summary>
+    public static readonly SyntaxAnnotation TidyFirstMember = new("Puthukkon.TidyFirstMember");
+
+    /// <summary>Drops the blank line that removed members leave behind after the opening brace.</summary>
+    public static CompilationUnitSyntax Tidy(CompilationUnitSyntax root)
+    {
+        var members = root.GetAnnotatedNodes(TidyFirstMember).OfType<TypeDeclarationSyntax>()
+            .Select(t => t.Members.FirstOrDefault()).OfType<MemberDeclarationSyntax>().ToList();
+        return root.ReplaceNodes(members, (_, current) =>
+        {
+            var leading = current.GetLeadingTrivia();
+            while (true)
+            {
+                var skip = leading.TakeWhile(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).Count();
+                if (skip >= leading.Count || !leading[skip].IsKind(SyntaxKind.EndOfLineTrivia))
+                    return current.WithLeadingTrivia(leading);
+                leading = SyntaxFactory.TriviaList(leading.Skip(skip + 1));
+            }
+        });
+    }
+
+    /// <summary>The line break the document uses.</summary>
+    public static SyntaxTrivia NewLine(SyntaxNode root)
+    {
+        var existing = root.DescendantTrivia().FirstOrDefault(t => t.IsKind(SyntaxKind.EndOfLineTrivia));
+        return existing.IsKind(SyntaxKind.EndOfLineTrivia) ? existing : SyntaxFactory.LineFeed;
     }
 
     /// <summary>Marks for formatting.</summary>

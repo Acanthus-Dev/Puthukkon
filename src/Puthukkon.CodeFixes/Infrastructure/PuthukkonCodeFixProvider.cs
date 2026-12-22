@@ -67,7 +67,7 @@ public abstract class PuthukkonCodeFixProvider(string ruleId, string title) : Co
             Apply(context, diagnostic, root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true));
         }
 
-        var newRoot = (CompilationUnitSyntax)editor.GetChangedRoot();
+        var newRoot = FixSyntax.Tidy((CompilationUnitSyntax)editor.GetChangedRoot());
         foreach (var ns in context.UsingsToAdd)
             newRoot = Usings.Add(newRoot, model, ns);
 
