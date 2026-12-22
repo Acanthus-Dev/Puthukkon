@@ -74,6 +74,16 @@ Rule lists, dropped candidates and differences from the plan: [RULES.md](../RULE
 - [x] **T-700** Batch 6 (v1.3) — 27 rules
 - [x] **T-800** Batch 7 (v1.4+) — 42 rules *(PTK173 dropped: CA1846)*
 
+## Rule table (ADR-0007)
+
+Design and current state: [11-rule-table.md](11-rule-table.md). Each move keeps the rule's test cases unchanged; only the test base class changes.
+
+- [x] **T-900** `rules.json` replaces the list in `RuleCatalog.cs`; every rule gets a tier. `TableRulesAnalyzer` runs Tier 1 rules from `rules.json` (21 moved) and Tier 2 rules from `CheckRules.cs` (PTK009 pilot). `puthukkon.json` `rules` / `excludeRules` work in Visual Studio and the build. Schemas for both files.
+- [ ] **T-901** Review the script-made tiers of the Tier 2 and Tier 3 rules (first pass: 48 / 44) and correct `rules.json`. *(Tier 2 reviewed during T-903: PTK004 → Tier 1b, PTK086 → Tier 3. Tier 3 still to review.)*
+- [x] **T-902** Tier 1b: add the filters most `UsageAnalyzer` rules use (e.g. "replacement type exists", "add package X" note, `SkipObsolete`) as optional keys in `rules.json`, then move those rules. *(Q13 decided: `skipObsolete`, `onlyIfTypeExists`, `addPackage`. 11 rules moved: PTK006, PTK046, PTK087, PTK114, PTK140, PTK141, PTK210, PTK211, PTK212, PTK216, PTK217. The other 24 Tier 1b rules have a filter in code, a fix or output the engine would change; reasons in 11-rule-table.md.)*
+- [x] **T-903** Tier 2, area by area: move the rules that shared checks carry into `CheckRules.cs`, turning their private helpers into shared checks with their own tests. *(12 rules moved: PTK003, PTK009, PTK015, PTK035, PTK064, PTK070, PTK112, PTK142, PTK143, PTK155, PTK158, PTK241. The other 34 Tier 2 rules were reviewed and keep their class; reasons in 11-rule-table.md. Builder gained `Rule.OnSymbol`, `OnlyIf`, `RequiresEntityFramework`.)*
+- [ ] **T-904** Benchmark the table analyzer against the per-class analyzers before and after T-903 (budget in `01-architecture.md`).
+
 ## Open decisions (owner: project lead)
 
 See `docs/open-questions.md`.

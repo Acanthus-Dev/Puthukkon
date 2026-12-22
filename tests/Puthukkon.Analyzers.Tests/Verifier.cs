@@ -35,6 +35,12 @@ public sealed record TestOptions
     /// <summary>Runs the toolkit's source generators, so generated members resolve.</summary>
     public bool Generators { get; init; }
 
+    /// <summary>Content of a <c>puthukkon.json</c> passed as an additional file, like the package does.</summary>
+    public string? PuthukkonJson { get; init; }
+
+    /// <summary>The rule under test; the other rules of an analyzer that runs several are turned off.</summary>
+    public string? Only { get; init; }
+
     public static implicit operator TestOptions(Target target) => new() { Target = target };
 
     internal string EditorConfig => "root = true\n\n[*.cs]\nend_of_line = lf\n" + string.Join("\n", Config) + "\n";
@@ -78,6 +84,11 @@ public static class Verify<TAnalyzer, TFix>
         }
 
         test.TestState.AnalyzerConfigFiles.Add(("/.editorconfig", options.EditorConfig));
+        if (options.PuthukkonJson is not null)
+            test.TestState.AdditionalFiles.Add(("/puthukkon.json", options.PuthukkonJson));
+        if (options.Only is not null)
+            test.DisabledDiagnostics.AddRange(new TAnalyzer().SupportedDiagnostics.Select(d => d.Id).Where(id => id != options.Only));
+
         test.ExpectedDiagnostics.AddRange(options.Expected);
         test.FixedState.MarkupHandling = MarkupMode.Allow;
         await test.RunAsync();

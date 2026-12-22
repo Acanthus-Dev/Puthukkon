@@ -36,7 +36,7 @@ internal static class Input
 {
     public static ImmutableArray<DiagnosticAnalyzer> Rules { get; } =
         [.. typeof(PuthukkonAnalyzer).Assembly.GetTypes()
-            .Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(PuthukkonAnalyzer)))
+            .Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(DiagnosticAnalyzer)))
             .OrderBy(t => t.Name, StringComparer.Ordinal)
             .Select(t => (DiagnosticAnalyzer)Activator.CreateInstance(t)!)];
 

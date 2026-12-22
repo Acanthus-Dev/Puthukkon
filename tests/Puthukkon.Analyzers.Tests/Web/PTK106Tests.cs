@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Web;
 
 namespace Puthukkon.Analyzers.Tests.Web;
 
-public class PTK106Tests : HintTests<PTK106_RoutePrefixAnalyzer>
+public class PTK106Tests : TableRuleTests
 {
     protected override string Positive =>
         """

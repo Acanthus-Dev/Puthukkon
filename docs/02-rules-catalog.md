@@ -10,6 +10,8 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 
 > Before implementing any rule, verify it isn't already covered by a built-in `IDE`/`CA`/`SYSLIB` rule on the target SDK. If it is, mark ⛔ and note which rule covers it.
 
+This page holds the specs. The machine-readable list, with each rule's **tier** and **where its code lives** (`rules.json`, `CheckRules.cs` or its own class), is [`src/Puthukkon.Core/rules.json`](../src/Puthukkon.Core/rules.json); see [11-rule-table.md](11-rule-table.md).
+
 ## Summary
 
 | ID | Category | Title | Fix | Sev | MVP | Status |

@@ -46,6 +46,14 @@ dotnet add package Puthukkon.Analyzers --prerelease --source ./artifacts
 <PuthukkonMode>aggressive</PuthukkonMode>
 ```
 
+Turn rules on or off with one `puthukkon.json` next to your solution. It works in Visual Studio, `dotnet build` and the CLI:
+
+```json
+{ "excludeRules": ["PTK030", "config"] }
+```
+
+Rule IDs or category names; `"rules": [...]` runs only those. See [docs/11-rule-table.md](docs/11-rule-table.md).
+
 On the command line:
 
 ```bash
@@ -80,6 +88,9 @@ Ready-made pipelines: [GitHub Actions](docs/ci/github-actions.yml), [Azure Pipel
 | [docs/06-packaging-and-release.md](docs/06-packaging-and-release.md) | NuGet layout, versioning, CI/CD |
 | [docs/07-roadmap.md](docs/07-roadmap.md) | Milestones with acceptance criteria |
 | [docs/08-backlog.md](docs/08-backlog.md) | Ordered implementation tasks for Claude Code |
+| [docs/09-local-setup.md](docs/09-local-setup.md) | Set up, build, test and run Puthukkon locally |
+| [docs/10-how-it-works.md](docs/10-how-it-works.md) | End-to-end walkthrough: from legacy code to finding, fix, report and CI gate |
+| [docs/11-rule-table.md](docs/11-rule-table.md) | `rules.json`, rule tiers, and turning rules on and off with `puthukkon.json` |
 | [docs/rules/](docs/rules/) | One page per rule: why, what is flagged, limits of the fix |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Building, testing and adding rules |
 | [docs/adr/](docs/adr/) | Architecture decision records |

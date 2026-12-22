@@ -1,162 +1,192 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.IO;
+using System.Linq;
 
 namespace Puthukkon.Core;
 
-/// <summary>All rules, ordered by ID.</summary>
+/// <summary>All rules, ordered by ID, read from <c>rules.json</c> (embedded in this assembly).</summary>
 public static class RuleCatalog
 {
     /// <summary>Every rule Puthukkon ships.</summary>
-    public static readonly ImmutableArray<RuleMetadata> All = ImmutableArray.Create<RuleMetadata>(
-        new("PTK001", Categories.Http, "Manual JSON read and deserialize → GetFromJsonAsync / ReadFromJsonAsync", RuleSeverity.Warning, FixKind.Automatic, "System.Net.Http.Json (built in on .NET 5+, NuGet on .NET Framework)"),
-        new("PTK002", Categories.Http, "Manual JSON serialize + StringContent → PostAsJsonAsync / PutAsJsonAsync", RuleSeverity.Warning, FixKind.Automatic, "System.Net.Http.Json (built in on .NET 5+, NuGet on .NET Framework)"),
-        new("PTK003", Categories.Http, "new HttpClient() per call → IHttpClientFactory or a shared client", RuleSeverity.Warning, FixKind.Hint, "System.Net.Http"),
-        new("PTK004", Categories.Http, "WebClient / HttpWebRequest → HttpClient", RuleSeverity.Warning, FixKind.Hint, "A framework where these types are not marked obsolete"),
-        new("PTK005", Categories.Http, "Hand-written HTTP retry loop → resilience handler", RuleSeverity.Info, FixKind.Hint, "Microsoft.Extensions.Http.Resilience (suggested package)"),
-        new("PTK006", Categories.Http, "ServicePointManager settings → SocketsHttpHandler / OS defaults", RuleSeverity.Info, FixKind.Hint, ".NET Framework"),
-        new("PTK007", Categories.Http, "Query strings built by concatenation → escaped query strings", RuleSeverity.Info, FixKind.Hint, ".NET Framework or .NET"),
-        new("PTK008", Categories.Http, "Authorization header as a string → AuthenticationHeaderValue", RuleSeverity.Info, FixKind.Automatic, ".NET Framework or .NET"),
-        new("PTK009", Categories.Http, "Changing HttpClient.DefaultRequestHeaders per request → headers on HttpRequestMessage", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework or .NET"),
-        new("PTK010", Categories.Async, "Sync-over-async .Result / .Wait() / GetAwaiter().GetResult() → await", RuleSeverity.Warning, FixKind.BehaviourNote, "–"),
-        new("PTK011", Categories.Async, "async void method → async Task", RuleSeverity.Warning, FixKind.Automatic, "–"),
-        new("PTK012", Categories.Async, "Thread.Sleep in async method → await Task.Delay", RuleSeverity.Warning, FixKind.Automatic, "–"),
-        new("PTK013", Categories.Async, "Task.Factory.StartNew → Task.Run", RuleSeverity.Suggestion, FixKind.Automatic, "–"),
-        new("PTK014", Categories.Async, "Task.WaitAll / WaitAny in async methods → await Task.WhenAll / WhenAny", RuleSeverity.Suggestion, FixKind.Automatic, ".NET Framework or .NET"),
-        new("PTK015", Categories.Async, "ContinueWith chains → await", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework or .NET"),
-        new("PTK016", Categories.Async, "BeginX / EndX → built-in async methods", RuleSeverity.Info, FixKind.Hint, ".NET Framework 4.5+ or .NET"),
-        new("PTK017", Categories.Async, "Synchronous I/O in async methods → async overload", RuleSeverity.Suggestion, FixKind.Automatic, "An async overload in the target framework"),
-        new("PTK018", Categories.Async, "Polling loop with Task.Delay → PeriodicTimer", RuleSeverity.Info, FixKind.Hint, ".NET 6+"),
-        new("PTK019", Categories.Async, "Paged results collected in a list → IAsyncEnumerable<T>", RuleSeverity.Info, FixKind.Hint, ".NET Core 3.0+ or Microsoft.Bcl.AsyncInterfaces"),
-        new("PTK020", Categories.Guards, "Manual null guard → ArgumentNullException.ThrowIfNull", RuleSeverity.Suggestion, FixKind.Automatic, "ArgumentNullException.ThrowIfNull (.NET 6+)"),
-        new("PTK021", Categories.Guards, "Manual empty-string guard → ThrowIfNullOrEmpty / ThrowIfNullOrWhiteSpace", RuleSeverity.Suggestion, FixKind.Automatic, "ArgumentException.ThrowIfNullOrEmpty (.NET 7+) / ThrowIfNullOrWhiteSpace (.NET 8+)"),
-        new("PTK022", Categories.Guards, "Manual range guard → ArgumentOutOfRangeException helpers", RuleSeverity.Suggestion, FixKind.Automatic, "ArgumentOutOfRangeException.ThrowIf... (.NET 8+)"),
-        new("PTK023", Categories.Guards, "Custom Guard.NotNull helpers → built-in throw helpers", RuleSeverity.Suggestion, FixKind.Automatic, ".NET 6+ (ThrowIfNull), .NET 7+ (ThrowIfNullOrEmpty), .NET 8+ (ThrowIfNullOrWhiteSpace)"),
-        new("PTK024", Categories.Guards, "Code Contracts → built-in throw helpers", RuleSeverity.Suggestion, FixKind.BehaviourNote, "Fix: .NET 6+"),
-        new("PTK030", Categories.Config, "ConfigurationManager.AppSettings → Options pattern", RuleSeverity.Info, FixKind.Hint, "–"),
-        new("PTK031", Categories.Config, "ConfigurationManager.ConnectionStrings → GetConnectionString", RuleSeverity.Info, FixKind.Hint, "–"),
-        new("PTK032", Categories.Config, "Environment.GetEnvironmentVariable → IConfiguration", RuleSeverity.Info, FixKind.Hint, "Microsoft.Extensions.Configuration"),
-        new("PTK033", Categories.Config, "Hard-coded connection strings and secrets → configuration / Key Vault", RuleSeverity.Suggestion, FixKind.Hint, "Any"),
-        new("PTK034", Categories.Config, "Custom ConfigurationSection → options binding", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK035", Categories.Config, "Properties.Settings.Default → options / user settings service", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK040", Categories.Mvvm, "INotifyPropertyChanged boilerplate → [ObservableProperty]", RuleSeverity.Suggestion, FixKind.Automatic, "CommunityToolkit.Mvvm 8+"),
-        new("PTK041", Categories.Mvvm, "Hand-written command property → [RelayCommand]", RuleSeverity.Suggestion, FixKind.Automatic, "CommunityToolkit.Mvvm 8+"),
-        new("PTK042", Categories.Mvvm, "Custom ViewModelBase → ObservableObject", RuleSeverity.Info, FixKind.Hint, "CommunityToolkit.Mvvm (suggested package)"),
-        new("PTK043", Categories.Mvvm, "Dispatcher.Invoke(new Action(...)) → await Dispatcher.InvokeAsync(...)", RuleSeverity.Suggestion, FixKind.Automatic, "WPF, .NET Framework 4.5+ or .NET"),
-        new("PTK044", Categories.Mvvm, "Click handler that calls the view model → command binding", RuleSeverity.Info, FixKind.Hint, "WPF"),
-        new("PTK045", Categories.Mvvm, "Custom bool to Visibility converter → BooleanToVisibilityConverter", RuleSeverity.Info, FixKind.Hint, "WPF"),
-        new("PTK046", Categories.Mvvm, "Hand-written INotifyDataErrorInfo → ObservableValidator", RuleSeverity.Info, FixKind.Hint, "CommunityToolkit.Mvvm"),
-        new("PTK047", Categories.Mvvm, "Custom messenger / event aggregator → WeakReferenceMessenger", RuleSeverity.Info, FixKind.Hint, "CommunityToolkit.Mvvm"),
-        new("PTK050", Categories.Json, "Newtonsoft.Json JsonConvert → System.Text.Json", RuleSeverity.Info, FixKind.BehaviourNote, "System.Text.Json (built in on .NET Core 3+, NuGet on .NET Framework)"),
-        new("PTK051", Categories.Json, "JObject.Parse with fixed property names → typed model", RuleSeverity.Info, FixKind.Hint, "Newtonsoft.Json"),
-        new("PTK052", Categories.Json, "JavaScriptSerializer / DataContractJsonSerializer → System.Text.Json", RuleSeverity.Suggestion, FixKind.BehaviourNote, "System.Text.Json"),
-        new("PTK053", Categories.Json, "Reflection-based System.Text.Json in loops → source-generated context", RuleSeverity.Info, FixKind.Hint, ".NET 6+"),
-        new("PTK054", Categories.Performance, "new XmlSerializer(type, extraTypes) per call → cached instance", RuleSeverity.Suggestion, FixKind.Hint, "Any"),
-        new("PTK060", Categories.Data, "ADO.NET reader mapping loop → Dapper / EF Core", RuleSeverity.Info, FixKind.Hint, "–"),
-        new("PTK061", Categories.Data, "Concatenated SQL → parameterized query", RuleSeverity.Warning, FixKind.Hint, "–"),
-        new("PTK062", Categories.Data, "System.Data.SqlClient → Microsoft.Data.SqlClient", RuleSeverity.Info, FixKind.BehaviourNote, "Microsoft.Data.SqlClient"),
-        new("PTK063", Categories.Data, "Synchronous ADO.NET calls in async methods → async overloads", RuleSeverity.Suggestion, FixKind.Automatic, ".NET Framework 4.5+ or .NET"),
-        new("PTK064", Categories.Data, "DataSet / DataTable as return type → typed models", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK065", Categories.Data, "Parameters.AddWithValue → typed parameters", RuleSeverity.Info, FixKind.Hint, "SqlClient"),
-        new("PTK066", Categories.Data, "Manual rollback in catch → using for transactions", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK070", Categories.Logging, "Console / Debug / Trace output → ILogger", RuleSeverity.Suggestion, FixKind.Hint, "Microsoft.Extensions.Logging"),
-        new("PTK071", Categories.Logging, "Interpolated log message → structured message template", RuleSeverity.Suggestion, FixKind.Automatic, "Microsoft.Extensions.Logging"),
-        new("PTK072", Categories.Logging, "log4net → ILogger<T>", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK073", Categories.Logging, "NLog loggers → ILogger<T>", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK074", Categories.Logging, "Static Serilog Log in libraries → ILogger<T>", RuleSeverity.Info, FixKind.Hint, "Serilog"),
-        new("PTK075", Categories.Logging, "Logging in loops → [LoggerMessage] methods", RuleSeverity.Info, FixKind.Hint, ".NET 6+, C# 9"),
-        new("PTK080", Categories.Concurrency, "lock + Dictionary cache → ConcurrentDictionary / IMemoryCache", RuleSeverity.Info, FixKind.Hint, "–"),
-        new("PTK081", Categories.Concurrency, "BackgroundWorker → async/await and IProgress", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework 4.5+ or .NET"),
-        new("PTK082", Categories.Concurrency, "new Thread / ThreadPool.QueueUserWorkItem → Task.Run", RuleSeverity.Suggestion, FixKind.BehaviourNote, ".NET Framework 4.5+ or .NET"),
-        new("PTK083", Categories.Concurrency, "Timer in a service → BackgroundService + PeriodicTimer", RuleSeverity.Info, FixKind.Hint, ".NET 6+ with Microsoft.Extensions.Hosting"),
-        new("PTK085", Categories.Concurrency, "ManualResetEvent / AutoResetEvent in async code → SemaphoreSlim / TaskCompletionSource", RuleSeverity.Info, FixKind.Hint, ".NET Framework 4.6+ or .NET"),
-        new("PTK086", Categories.Concurrency, "Lock around async work → SemaphoreSlim.WaitAsync", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework 4.5+ or .NET"),
-        new("PTK087", Categories.Concurrency, "BlockingCollection → Channel<T>", RuleSeverity.Info, FixKind.Hint, ".NET Core 3.0+ or System.Threading.Channels"),
-        new("PTK090", Categories.Language, "Immutable DTO class → record", RuleSeverity.Info, FixKind.BehaviourNote, "C# 9 and IsExternalInit (.NET 5+)"),
-        new("PTK091", Categories.Language, "DateTime.Now in services → TimeProvider", RuleSeverity.Info, FixKind.Hint, "System.TimeProvider (.NET 8+, or Microsoft.Bcl.TimeProvider)"),
-        new("PTK092", Categories.Language, "Tuple<T1, T2> → value tuples", RuleSeverity.Info, FixKind.Automatic, "C# 7"),
-        new("PTK093", Categories.Language, "string.Format → interpolated string", RuleSeverity.Info, FixKind.Automatic, "C# 6"),
-        new("PTK094", Categories.Language, "Full dispose pattern without unmanaged resources → simple Dispose", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK095", Categories.Language, "ICloneable on data classes → record with with-expressions", RuleSeverity.Info, FixKind.Hint, "C# 9"),
-        new("PTK096", Categories.Language, "DateTime for pure dates → DateOnly", RuleSeverity.Info, FixKind.Hint, ".NET 6+"),
-        new("PTK097", Categories.Performance, "Stopwatch object for one measurement → GetTimestamp / GetElapsedTime", RuleSeverity.Info, FixKind.Automatic, ".NET 7+"),
-        new("PTK098", Categories.Performance, "new Random() → Random.Shared", RuleSeverity.Info, FixKind.Automatic, ".NET 6+"),
-        new("PTK099", Categories.Data, "Guid.NewGuid() for database keys → Guid.CreateVersion7()", RuleSeverity.Info, FixKind.Hint, ".NET 9+"),
-        new("PTK100", Categories.Web, "HttpContext.Current → injected HttpContext / IHttpContextAccessor", RuleSeverity.Suggestion, FixKind.Hint, "System.Web"),
-        new("PTK101", Categories.Web, "Web API 2 ApiController → ControllerBase with [ApiController]", RuleSeverity.Info, FixKind.Hint, "ASP.NET Web API 2"),
-        new("PTK102", Categories.Web, "IHttpActionResult / HttpResponseMessage returns → IActionResult / ActionResult<T>", RuleSeverity.Info, FixKind.Hint, "ASP.NET Web API 2"),
-        new("PTK103", Categories.Web, "Request.CreateResponse(HttpStatusCode.OK, x) → Ok(x)", RuleSeverity.Suggestion, FixKind.BehaviourNote, "ASP.NET Web API 2"),
-        new("PTK104", Categories.Web, "Manual ModelState check → automatic validation by [ApiController]", RuleSeverity.Suggestion, FixKind.Automatic, "ASP.NET Core 2.1+"),
-        new("PTK105", Categories.Web, "Global.asax setup → Program.cs", RuleSeverity.Info, FixKind.Hint, "System.Web"),
-        new("PTK106", Categories.Web, "[RoutePrefix] → [Route] on the controller", RuleSeverity.Info, FixKind.Hint, "ASP.NET Web API 2 or MVC 5"),
-        new("PTK107", Categories.Web, "try/catch in every action → IExceptionHandler + ProblemDetails", RuleSeverity.Suggestion, FixKind.Hint, "ASP.NET Core 8+"),
-        new("PTK108", Categories.Web, "Manual CORS headers → CORS middleware", RuleSeverity.Info, FixKind.Hint, "ASP.NET Core or ASP.NET"),
-        new("PTK109", Categories.Web, "Simple controllers → Minimal APIs", RuleSeverity.Info, FixKind.Hint, "ASP.NET Core 7+"),
-        new("PTK110", Categories.Web, "Session[\"key\"] → ASP.NET Core session / distributed cache", RuleSeverity.Info, FixKind.Hint, "System.Web"),
-        new("PTK111", Categories.Web, "Server.MapPath / HostingEnvironment.MapPath → IWebHostEnvironment", RuleSeverity.Info, FixKind.Hint, "System.Web"),
-        new("PTK112", Categories.Web, "OWIN Startup → ASP.NET Core middleware", RuleSeverity.Info, FixKind.Hint, "OWIN / Katana"),
-        new("PTK113", Categories.Web, "Manual JWT validation → AddAuthentication().AddJwtBearer()", RuleSeverity.Suggestion, FixKind.Hint, "ASP.NET Core"),
-        new("PTK114", Categories.Web, "Swashbuckle on .NET 9+ → built-in OpenAPI", RuleSeverity.Info, FixKind.Hint, ".NET 9+"),
-        new("PTK115", Categories.Web, "Hand-written health check controller → MapHealthChecks", RuleSeverity.Info, FixKind.Hint, "ASP.NET Core"),
-        new("PTK116", Categories.Web, "Hand-written throttling → AddRateLimiter", RuleSeverity.Info, FixKind.Hint, "ASP.NET Core 7+"),
-        new("PTK130", Categories.DependencyInjection, "Unity container → Microsoft.Extensions.DependencyInjection", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK131", Categories.DependencyInjection, "Autofac with basic registrations → Microsoft.Extensions.DependencyInjection", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK132", Categories.DependencyInjection, "Ninject bindings → Microsoft.Extensions.DependencyInjection", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK133", Categories.DependencyInjection, "Service locator → constructor injection", RuleSeverity.Suggestion, FixKind.Hint, "A DI container"),
-        new("PTK134", Categories.DependencyInjection, "Static singleton Instance property → DI singleton registration", RuleSeverity.Info, FixKind.Hint, "Microsoft.Extensions.DependencyInjection"),
-        new("PTK135", Categories.DependencyInjection, "(T)provider.GetService(typeof(T)) → GetService<T>() / GetRequiredService<T>()", RuleSeverity.Suggestion, FixKind.Automatic, "Microsoft.Extensions.DependencyInjection.Abstractions"),
-        new("PTK140", Categories.Caching, "System.Runtime.Caching.MemoryCache → IMemoryCache", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework 4.7.2+ or .NET"),
-        new("PTK141", Categories.Caching, "HttpRuntime.Cache / HttpContext.Cache → IMemoryCache", RuleSeverity.Suggestion, FixKind.Hint, "System.Web"),
-        new("PTK142", Categories.Caching, "Hand-made memory + Redis cache → HybridCache", RuleSeverity.Info, FixKind.Hint, "Microsoft.Extensions.Caching.Hybrid"),
-        new("PTK143", Categories.Caching, "ConnectionMultiplexer.Connect per call → shared multiplexer", RuleSeverity.Suggestion, FixKind.Hint, "StackExchange.Redis"),
-        new("PTK144", Categories.Caching, "Synchronous Redis calls in async methods → async overloads", RuleSeverity.Suggestion, FixKind.Automatic, "StackExchange.Redis"),
-        new("PTK145", Categories.Caching, "Check-then-set cache code → GetOrCreateAsync / HybridCache", RuleSeverity.Info, FixKind.Hint, "Microsoft.Extensions.Caching.Abstractions"),
-        new("PTK150", Categories.Data, "Entity Framework 6 context → EF Core migration marker", RuleSeverity.Info, FixKind.Hint, "EntityFramework 6"),
-        new("PTK151", Categories.Data, "EF6 Database.SqlQuery<T> → EF Core SqlQuery / FromSql", RuleSeverity.Suggestion, FixKind.Hint, "EntityFramework 6"),
-        new("PTK152", Categories.Data, "ToList() before Where / Count / Any → query on IQueryable", RuleSeverity.Suggestion, FixKind.BehaviourNote, "EF6 or EF Core"),
-        new("PTK153", Categories.Data, "Include(\"Nav\") → Include(x => x.Nav)", RuleSeverity.Suggestion, FixKind.Automatic, "EF6 or EF Core"),
-        new("PTK154", Categories.Data, "Tracking queries in read-only code → AsNoTracking()", RuleSeverity.Info, FixKind.Hint, "EF6 or EF Core"),
-        new("PTK155", Categories.Data, "SaveChanges() inside a loop → once after the loop", RuleSeverity.Suggestion, FixKind.Hint, "EF6 or EF Core"),
-        new("PTK156", Categories.Data, "ExecuteSqlCommand → ExecuteSqlRaw / ExecuteSqlInterpolated", RuleSeverity.Suggestion, FixKind.Automatic, "EF Core 3.0+"),
-        new("PTK157", Categories.Data, "Load, change and save loops → ExecuteUpdate / ExecuteDelete", RuleSeverity.Info, FixKind.Hint, "EF Core 7+"),
-        new("PTK158", Categories.Data, "new MyDbContext() in services → injected context / IDbContextFactory", RuleSeverity.Suggestion, FixKind.Hint, "EF6 or EF Core with Microsoft.Extensions.DependencyInjection"),
-        new("PTK170", Categories.Performance, "string += in loops → StringBuilder", RuleSeverity.Info, FixKind.Automatic, "Any"),
-        new("PTK171", Categories.Performance, "ArrayList / Hashtable → List<T> / Dictionary<TKey, TValue>", RuleSeverity.Suggestion, FixKind.Hint, "Any"),
-        new("PTK172", Categories.Performance, "Static lookup tables → FrozenDictionary / FrozenSet", RuleSeverity.Info, FixKind.Hint, ".NET 8+"),
-        new("PTK174", Categories.Language, "Small IComparer<T> classes → Comparer<T>.Create", RuleSeverity.Info, FixKind.Hint, ".NET Framework 4.5+ or .NET"),
-        new("PTK175", Categories.Performance, "Hand-made URL-safe Base64 → Base64Url", RuleSeverity.Info, FixKind.Automatic, ".NET 9+"),
-        new("PTK176", Categories.Performance, "Skip/Take in a loop → Enumerable.Chunk", RuleSeverity.Info, FixKind.Hint, ".NET 6+"),
-        new("PTK177", Categories.Performance, "OrderBy().First() / GroupBy().Select(First) → MinBy / MaxBy / DistinctBy", RuleSeverity.Info, FixKind.Automatic, ".NET 6+"),
-        new("PTK190", Categories.Testing, "[ExpectedException] → Assert.ThrowsExactly / Assert.ThrowsException", RuleSeverity.Info, FixKind.Automatic, "MSTest"),
-        new("PTK191", Categories.Testing, "MSTest asserts → xUnit asserts", RuleSeverity.Info, FixKind.Automatic, "xUnit and MSTest in one project"),
-        new("PTK192", Categories.Testing, "Thread.Sleep / Task.Delay in tests → FakeTimeProvider", RuleSeverity.Info, FixKind.Hint, ".NET 8+ or Microsoft.Bcl.TimeProvider"),
-        new("PTK210", Categories.Upgrade, "BinaryFormatter → System.Text.Json or another serializer", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework"),
-        new("PTK211", Categories.Upgrade, "AppDomain.CreateDomain → AssemblyLoadContext or a separate process", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework"),
-        new("PTK212", Categories.Upgrade, ".NET Remoting → gRPC or HTTP", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework"),
-        new("PTK213", Categories.Upgrade, "WCF ServiceHost → CoreWCF or gRPC", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework"),
-        new("PTK214", Categories.Upgrade, "WCF client proxies → dotnet-svcutil proxy or HTTP client", RuleSeverity.Info, FixKind.Hint, "WCF"),
-        new("PTK215", Categories.Upgrade, "System.Web in class libraries → abstractions", RuleSeverity.Suggestion, FixKind.Hint, "System.Web"),
-        new("PTK216", Categories.Upgrade, "Code Access Security → remove", RuleSeverity.Info, FixKind.Hint, ".NET Framework"),
-        new("PTK217", Categories.Upgrade, "Thread.Abort → cancellation tokens", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework"),
-        new("PTK218", Categories.Upgrade, "Windows-only APIs → guard with an OS check", RuleSeverity.Info, FixKind.Hint, ".NET Framework"),
-        new("PTK219", Categories.Upgrade, "System.Drawing in server code → ImageSharp / SkiaSharp", RuleSeverity.Info, FixKind.Hint, "ASP.NET or worker service"),
-        new("PTK220", Categories.Upgrade, "Enterprise Library → modern equivalents", RuleSeverity.Info, FixKind.Hint, "Enterprise Library"),
-        new("PTK221", Categories.Upgrade, "Assembly.LoadFrom → AssemblyLoadContext", RuleSeverity.Info, FixKind.Hint, "Any"),
-        new("PTK222", Categories.Upgrade, "HostingEnvironment.QueueBackgroundWorkItem → BackgroundService", RuleSeverity.Suggestion, FixKind.Hint, "System.Web"),
-        new("PTK223", Categories.Upgrade, "Delegate.BeginInvoke → Task.Run", RuleSeverity.Suggestion, FixKind.Automatic, ".NET Framework 4.5+ or .NET"),
-        new("PTK240", Categories.Security, "Fast hashes for passwords → PBKDF2 / Identity password hasher", RuleSeverity.Suggestion, FixKind.Hint, "Any"),
-        new("PTK241", Categories.Security, "Rfc2898DeriveBytes with SHA-1 → explicit SHA-256", RuleSeverity.Suggestion, FixKind.Hint, ".NET Framework 4.7.2+"),
-        new("PTK242", Categories.Security, "RNGCryptoServiceProvider → RandomNumberGenerator", RuleSeverity.Info, FixKind.Automatic, ".NET Framework"),
-        new("PTK243", Categories.Security, "Certificate file with a password in code → Key Vault / managed identity", RuleSeverity.Suggestion, FixKind.Hint, "Any"),
-        new("PTK244", Categories.Security, "ClientSecretCredential / ClientCertificateCredential → ManagedIdentityCredential", RuleSeverity.Suggestion, FixKind.Hint, "Azure.Identity"),
-        new("PTK280", Categories.IO, "StreamReader + ReadToEnd → File.ReadAllText", RuleSeverity.Info, FixKind.Automatic, ".NET Framework or .NET"),
-        new("PTK281", Categories.IO, "Hand-made temp folders → Directory.CreateTempSubdirectory", RuleSeverity.Info, FixKind.Hint, ".NET 7+"),
-        new("PTK282", Categories.IO, "Directory.GetFiles in loops → EnumerateFiles", RuleSeverity.Info, FixKind.Automatic, ".NET Framework 4.0+ or .NET"),
-        new("PTK300", Categories.Exceptions, "Empty catch-all blocks → log, handle or rethrow", RuleSeverity.Suggestion, FixKind.Hint, "Any"),
-        new("PTK301", Categories.Exceptions, "logger.LogError(ex.Message) → logger.LogError(ex, \"message\")", RuleSeverity.Suggestion, FixKind.Automatic, "Microsoft.Extensions.Logging"),
-        new("PTK302", Categories.Exceptions, "Exception serialization constructors → remove", RuleSeverity.Info, FixKind.BehaviourNote, ".NET before 8"),
-        new("PTK303", Categories.Exceptions, "Parse in try/catch → TryParse", RuleSeverity.Suggestion, FixKind.Automatic, ".NET Framework or .NET"));
+    public static readonly ImmutableArray<RuleMetadata> All = Load();
 
     private static readonly ImmutableDictionary<string, RuleMetadata> ById = All.ToImmutableDictionary(r => r.Id);
 
     /// <summary>Finds a rule by ID, or returns null.</summary>
     public static RuleMetadata? Find(string id) => ById.TryGetValue(id, out var rule) ? rule : null;
+
+    private static ImmutableArray<RuleMetadata> Load()
+    {
+        using var stream = typeof(RuleCatalog).Assembly.GetManifestResourceStream("Puthukkon.Core.rules.json")
+            ?? throw new InvalidOperationException("rules.json is not embedded in Puthukkon.Core.");
+        using var reader = new StreamReader(stream);
+        return RulesFile.Parse(reader.ReadToEnd());
+    }
+}
+
+/// <summary>Reads <c>rules.json</c>. Strict: unknown keys or values are errors, so a typo cannot silently drop a rule.</summary>
+public static class RulesFile
+{
+    private static readonly string[] RuleKeys =
+        [
+            "id", "category", "title", "severity", "fix", "requires", "tier", "implementation", "enabledByDefault", "usages",
+            "skipObsolete", "onlyIfTypeExists", "addPackage",
+        ];
+
+    private static readonly string[] UsageKeys = ["kind", "type", "members"];
+
+    private static readonly string[] PackageKeys = ["package", "unlessTypeExists"];
+
+    /// <summary>Parses the file.</summary>
+    /// <exception cref="FormatException">The file is not valid; the message names the rule and the key.</exception>
+    public static ImmutableArray<RuleMetadata> Parse(string json)
+    {
+        if (MiniJson.Parse(json) is not Dictionary<string, object?> root || root.Keys.Any(k => k is not ("$schema" or "rules")))
+            throw new FormatException("rules.json: expected an object with \"rules\".");
+        if (!root.TryGetValue("rules", out var list) || list is not List<object?> rules)
+            throw new FormatException("rules.json: \"rules\" must be a list.");
+
+        var builder = ImmutableArray.CreateBuilder<RuleMetadata>(rules.Count);
+        foreach (var item in rules)
+            builder.Add(ReadRule(item as Dictionary<string, object?> ?? throw new FormatException("rules.json: every rule must be an object.")));
+
+        return builder.MoveToImmutable();
+    }
+
+    private static RuleMetadata ReadRule(Dictionary<string, object?> rule)
+    {
+        var id = rule.TryGetValue("id", out var value) && value is string text ? text : throw new FormatException("rules.json: a rule has no \"id\".");
+        string Where(string key) => $"rules.json, {id}, \"{key}\"";
+
+        foreach (var key in rule.Keys.Where(k => Array.IndexOf(RuleKeys, k) < 0))
+            throw new FormatException($"{Where(key)}: unknown key. Allowed: {string.Join(", ", RuleKeys)}.");
+
+        string Text(string key, bool required = true)
+        {
+            if (rule.TryGetValue(key, out var v) && v is string s && s.Length > 0)
+                return s;
+            if (!required && !rule.ContainsKey(key))
+                return "";
+            throw new FormatException($"{Where(key)}: must be a non-empty string.");
+        }
+
+        T Choice<T>(string key, params (string Name, T Value)[] choices)
+        {
+            var name = Text(key);
+            foreach (var choice in choices)
+            {
+                if (choice.Name == name)
+                    return choice.Value;
+            }
+
+            throw new FormatException($"{Where(key)}: \"{name}\" is not one of {string.Join(", ", choices.Select(c => c.Name))}.");
+        }
+
+        bool Flag(string key, bool fallback) => !rule.TryGetValue(key, out var flag)
+            ? fallback
+            : flag as bool? ?? throw new FormatException($"{Where(key)}: must be true or false.");
+
+        var enabled = Flag("enabledByDefault", true);
+
+        var implementation = Choice(
+            "implementation", ("json", RuleImplementation.Json), ("checks", RuleImplementation.Checks), ("class", RuleImplementation.Class));
+        var usages = ReadUsages(rule, Where("usages"));
+        if (implementation == RuleImplementation.Json && usages.IsEmpty)
+            throw new FormatException($"{Where("usages")}: a rule with \"implementation\": \"json\" must list the APIs it looks for.");
+        if (implementation != RuleImplementation.Json && !usages.IsEmpty)
+            throw new FormatException($"{Where("usages")}: only rules with \"implementation\": \"json\" list usages.");
+
+        var skipObsolete = Flag("skipObsolete", false);
+        var onlyIfTypeExists = Text("onlyIfTypeExists", required: false);
+        var addPackage = ReadPackageNote(rule, Where("addPackage"));
+        var tier = Choice(
+            "tier", ("usage", RuleTier.Usage), ("usage-filter", RuleTier.UsageFilter), ("checks", RuleTier.Checks), ("complex", RuleTier.Complex));
+
+        // The filters are what makes a json rule Tier 1b, so the two must agree.
+        var hasFilters = skipObsolete || onlyIfTypeExists.Length > 0 || addPackage is not null;
+        if (hasFilters && implementation != RuleImplementation.Json)
+            throw new FormatException($"{Where("implementation")}: only rules with \"implementation\": \"json\" use skipObsolete, onlyIfTypeExists or addPackage.");
+        if (implementation == RuleImplementation.Json && tier != (hasFilters ? RuleTier.UsageFilter : RuleTier.Usage))
+        {
+            throw new FormatException(hasFilters
+                ? $"{Where("tier")}: a json rule with skipObsolete, onlyIfTypeExists or addPackage is \"usage-filter\"."
+                : $"{Where("tier")}: a json rule without skipObsolete, onlyIfTypeExists or addPackage is \"usage\".");
+        }
+
+        return new RuleMetadata(
+            id,
+            Text("category"),
+            Text("title"),
+            Choice("severity", ("info", RuleSeverity.Info), ("suggestion", RuleSeverity.Suggestion), ("warning", RuleSeverity.Warning)),
+            Choice("fix", ("hint", FixKind.Hint), ("automatic", FixKind.Automatic), ("behaviour-note", FixKind.BehaviourNote)),
+            Text("requires", required: false))
+        {
+            Tier = tier,
+            Implementation = implementation,
+            EnabledByDefault = enabled,
+            Usages = usages,
+            SkipObsolete = skipObsolete,
+            OnlyIfTypeExists = onlyIfTypeExists,
+            AddPackage = addPackage,
+        };
+    }
+
+    private static PackageNote? ReadPackageNote(Dictionary<string, object?> rule, string where)
+    {
+        if (!rule.TryGetValue("addPackage", out var value))
+            return null;
+        if (value is not Dictionary<string, object?> note || note.Keys.Any(k => Array.IndexOf(PackageKeys, k) < 0)
+            || !note.TryGetValue("package", out var package) || package is not string { Length: > 0 } name
+            || !note.TryGetValue("unlessTypeExists", out var type) || type is not string { Length: > 0 } unless)
+        {
+            throw new FormatException($"{where}: must be an object with \"package\" (the NuGet package) and \"unlessTypeExists\" (a type from it).");
+        }
+
+        return new PackageNote(name, unless);
+    }
+
+    private static ImmutableArray<Usage> ReadUsages(Dictionary<string, object?> rule, string where)
+    {
+        if (!rule.TryGetValue("usages", out var value))
+            return ImmutableArray<Usage>.Empty;
+        if (value is not List<object?> list)
+            throw new FormatException($"{where}: must be a list.");
+
+        var builder = ImmutableArray.CreateBuilder<Usage>();
+        foreach (var item in list)
+        {
+            if (item is not Dictionary<string, object?> usage || usage.Keys.Any(k => Array.IndexOf(UsageKeys, k) < 0))
+                throw new FormatException($"{where}: every usage is an object with {string.Join(", ", UsageKeys)}.");
+
+            var kind = (usage.TryGetValue("kind", out var k) ? k as string : null) switch
+            {
+                "new" => UsageKind.New,
+                "call" => UsageKind.Call,
+                "member" => UsageKind.Member,
+                "derive" => UsageKind.Derive,
+                "attribute" => UsageKind.Attribute,
+                _ => throw new FormatException($"{where}: \"kind\" must be one of new, call, member, derive, attribute."),
+            };
+            var type = usage.TryGetValue("type", out var t) && t is string name && name.Length > 0
+                ? name
+                : throw new FormatException($"{where}: \"type\" must be the metadata name of a type, e.g. System.Collections.ArrayList.");
+
+            var members = ImmutableArray<string>.Empty;
+            if (usage.TryGetValue("members", out var m))
+            {
+                if (kind is not (UsageKind.Call or UsageKind.Member))
+                    throw new FormatException($"{where}: only \"call\" and \"member\" usages name members.");
+                if (m is not List<object?> names || names.Count == 0 || names.Any(n => n is not string { Length: > 0 }))
+                    throw new FormatException($"{where}: \"members\" must be a list of names.");
+
+                members = names.Cast<string>().ToImmutableArray();
+            }
+
+            builder.Add(new Usage(kind, type, members));
+        }
+
+        return builder.ToImmutable();
+    }
 }

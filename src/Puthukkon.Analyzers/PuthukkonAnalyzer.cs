@@ -9,8 +9,8 @@ using Puthukkon.Core;
 namespace Puthukkon.Analyzers;
 
 /// <summary>
-/// Base class of all rules: one descriptor, concurrent execution, no generated code, and capabilities resolved once
-/// per compilation.
+/// Base class of the rules with their own class: one descriptor, concurrent execution, no generated code, capabilities
+/// resolved once per compilation, and silent when <c>puthukkon.json</c> turns the rule off.
 /// </summary>
 public abstract class PuthukkonAnalyzer(DiagnosticDescriptor rule) : DiagnosticAnalyzer
 {
@@ -25,7 +25,11 @@ public abstract class PuthukkonAnalyzer(DiagnosticDescriptor rule) : DiagnosticA
     {
         context.EnableConcurrentExecution();
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.RegisterCompilationStartAction(start => Start(start, CompilationCapabilities.Create(start.Compilation)));
+        context.RegisterCompilationStartAction(start =>
+        {
+            if (RuleSwitches.For(start.Options, start.CancellationToken).IsEnabled(Rule.Id))
+                Start(start, CompilationCapabilities.Create(start.Compilation));
+        });
     }
 
     /// <summary>Resolves symbols and registers actions. Registering nothing keeps the rule silent for this project.</summary>
@@ -62,7 +66,10 @@ public abstract class PuthukkonAnalyzer(DiagnosticDescriptor rule) : DiagnosticA
     }
 
     /// <summary>From <c>new</c> to the closing parenthesis, without a possibly long initializer.</summary>
-    protected static Location CreationLocation(SyntaxNode creation)
+    protected static Location CreationLocation(SyntaxNode creation) => CreationSpan(creation);
+
+    /// <summary>From <c>new</c> to the closing parenthesis, without a possibly long initializer.</summary>
+    internal static Location CreationSpan(SyntaxNode creation)
     {
         var end = creation switch
         {

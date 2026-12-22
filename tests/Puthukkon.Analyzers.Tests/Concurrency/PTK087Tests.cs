@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Concurrency;
 
 namespace Puthukkon.Analyzers.Tests.Concurrency;
 
-public class PTK087Tests : HintTests<PTK087_BlockingCollectionAnalyzer>
+public class PTK087Tests : TableRuleTests
 {
     protected override string Positive =>
         """

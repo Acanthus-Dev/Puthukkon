@@ -1,0 +1,1611 @@
+{
+  "$schema": "../../docs/schemas/rules.schema.json",
+  "rules": [
+    {
+      "id": "PTK001",
+      "category": "Http",
+      "title": "Manual JSON read and deserialize → GetFromJsonAsync / ReadFromJsonAsync",
+      "severity": "warning",
+      "fix": "automatic",
+      "requires": "System.Net.Http.Json (built in on .NET 5+, NuGet on .NET Framework)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK002",
+      "category": "Http",
+      "title": "Manual JSON serialize + StringContent → PostAsJsonAsync / PutAsJsonAsync",
+      "severity": "warning",
+      "fix": "automatic",
+      "requires": "System.Net.Http.Json (built in on .NET 5+, NuGet on .NET Framework)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK003",
+      "category": "Http",
+      "title": "new HttpClient() per call → IHttpClientFactory or a shared client",
+      "severity": "warning",
+      "fix": "hint",
+      "requires": "System.Net.Http",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK004",
+      "category": "Http",
+      "title": "WebClient / HttpWebRequest → HttpClient",
+      "severity": "warning",
+      "fix": "hint",
+      "requires": "A framework where these types are not marked obsolete",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK005",
+      "category": "Http",
+      "title": "Hand-written HTTP retry loop → resilience handler",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Microsoft.Extensions.Http.Resilience (suggested package)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK006",
+      "category": "Http",
+      "title": "ServicePointManager settings → SocketsHttpHandler / OS defaults",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "member", "type": "System.Net.ServicePointManager"}
+      ]
+    },
+    {
+      "id": "PTK007",
+      "category": "Http",
+      "title": "Query strings built by concatenation → escaped query strings",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Framework or .NET",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK008",
+      "category": "Http",
+      "title": "Authorization header as a string → AuthenticationHeaderValue",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET Framework or .NET",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK009",
+      "category": "Http",
+      "title": "Changing HttpClient.DefaultRequestHeaders per request → headers on HttpRequestMessage",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework or .NET",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK010",
+      "category": "Async",
+      "title": "Sync-over-async .Result / .Wait() / GetAwaiter().GetResult() → await",
+      "severity": "warning",
+      "fix": "behaviour-note",
+      "requires": "–",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK011",
+      "category": "Async",
+      "title": "async void method → async Task",
+      "severity": "warning",
+      "fix": "automatic",
+      "requires": "–",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK012",
+      "category": "Async",
+      "title": "Thread.Sleep in async method → await Task.Delay",
+      "severity": "warning",
+      "fix": "automatic",
+      "requires": "–",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK013",
+      "category": "Async",
+      "title": "Task.Factory.StartNew → Task.Run",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "–",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK014",
+      "category": "Async",
+      "title": "Task.WaitAll / WaitAny in async methods → await Task.WhenAll / WhenAny",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": ".NET Framework or .NET",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK015",
+      "category": "Async",
+      "title": "ContinueWith chains → await",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework or .NET",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK016",
+      "category": "Async",
+      "title": "BeginX / EndX → built-in async methods",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Framework 4.5+ or .NET",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK017",
+      "category": "Async",
+      "title": "Synchronous I/O in async methods → async overload",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "An async overload in the target framework",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK018",
+      "category": "Async",
+      "title": "Polling loop with Task.Delay → PeriodicTimer",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 6+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK019",
+      "category": "Async",
+      "title": "Paged results collected in a list → IAsyncEnumerable<T>",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Core 3.0+ or Microsoft.Bcl.AsyncInterfaces",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK020",
+      "category": "Guards",
+      "title": "Manual null guard → ArgumentNullException.ThrowIfNull",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "ArgumentNullException.ThrowIfNull (.NET 6+)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK021",
+      "category": "Guards",
+      "title": "Manual empty-string guard → ThrowIfNullOrEmpty / ThrowIfNullOrWhiteSpace",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "ArgumentException.ThrowIfNullOrEmpty (.NET 7+) / ThrowIfNullOrWhiteSpace (.NET 8+)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK022",
+      "category": "Guards",
+      "title": "Manual range guard → ArgumentOutOfRangeException helpers",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "ArgumentOutOfRangeException.ThrowIf... (.NET 8+)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK023",
+      "category": "Guards",
+      "title": "Custom Guard.NotNull helpers → built-in throw helpers",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": ".NET 6+ (ThrowIfNull), .NET 7+ (ThrowIfNullOrEmpty), .NET 8+ (ThrowIfNullOrWhiteSpace)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK024",
+      "category": "Guards",
+      "title": "Code Contracts → built-in throw helpers",
+      "severity": "suggestion",
+      "fix": "behaviour-note",
+      "requires": "Fix: .NET 6+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK030",
+      "category": "Config",
+      "title": "ConfigurationManager.AppSettings → Options pattern",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "–",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK031",
+      "category": "Config",
+      "title": "ConfigurationManager.ConnectionStrings → GetConnectionString",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "–",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK032",
+      "category": "Config",
+      "title": "Environment.GetEnvironmentVariable → IConfiguration",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Microsoft.Extensions.Configuration",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK033",
+      "category": "Config",
+      "title": "Hard-coded connection strings and secrets → configuration / Key Vault",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK034",
+      "category": "Config",
+      "title": "Custom ConfigurationSection → options binding",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "derive", "type": "System.Configuration.ConfigurationSection"},
+        {"kind": "derive", "type": "System.Configuration.IConfigurationSectionHandler"}
+      ]
+    },
+    {
+      "id": "PTK035",
+      "category": "Config",
+      "title": "Properties.Settings.Default → options / user settings service",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK040",
+      "category": "Mvvm",
+      "title": "INotifyPropertyChanged boilerplate → [ObservableProperty]",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "CommunityToolkit.Mvvm 8+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK041",
+      "category": "Mvvm",
+      "title": "Hand-written command property → [RelayCommand]",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "CommunityToolkit.Mvvm 8+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK042",
+      "category": "Mvvm",
+      "title": "Custom ViewModelBase → ObservableObject",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "CommunityToolkit.Mvvm (suggested package)",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK043",
+      "category": "Mvvm",
+      "title": "Dispatcher.Invoke(new Action(...)) → await Dispatcher.InvokeAsync(...)",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "WPF, .NET Framework 4.5+ or .NET",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK044",
+      "category": "Mvvm",
+      "title": "Click handler that calls the view model → command binding",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "WPF",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK045",
+      "category": "Mvvm",
+      "title": "Custom bool to Visibility converter → BooleanToVisibilityConverter",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "WPF",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK046",
+      "category": "Mvvm",
+      "title": "Hand-written INotifyDataErrorInfo → ObservableValidator",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "CommunityToolkit.Mvvm",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "addPackage": {"package": "CommunityToolkit.Mvvm", "unlessTypeExists": "CommunityToolkit.Mvvm.ComponentModel.ObservableValidator"},
+      "usages": [
+        {"kind": "derive", "type": "System.ComponentModel.INotifyDataErrorInfo"}
+      ]
+    },
+    {
+      "id": "PTK047",
+      "category": "Mvvm",
+      "title": "Custom messenger / event aggregator → WeakReferenceMessenger",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "CommunityToolkit.Mvvm",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK050",
+      "category": "Json",
+      "title": "Newtonsoft.Json JsonConvert → System.Text.Json",
+      "severity": "info",
+      "fix": "behaviour-note",
+      "requires": "System.Text.Json (built in on .NET Core 3+, NuGet on .NET Framework)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK051",
+      "category": "Json",
+      "title": "JObject.Parse with fixed property names → typed model",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Newtonsoft.Json",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK052",
+      "category": "Json",
+      "title": "JavaScriptSerializer / DataContractJsonSerializer → System.Text.Json",
+      "severity": "suggestion",
+      "fix": "behaviour-note",
+      "requires": "System.Text.Json",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK053",
+      "category": "Json",
+      "title": "Reflection-based System.Text.Json in loops → source-generated context",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 6+",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK054",
+      "category": "Performance",
+      "title": "new XmlSerializer(type, extraTypes) per call → cached instance",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK060",
+      "category": "Data",
+      "title": "ADO.NET reader mapping loop → Dapper / EF Core",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "–",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK061",
+      "category": "Data",
+      "title": "Concatenated SQL → parameterized query",
+      "severity": "warning",
+      "fix": "hint",
+      "requires": "–",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK062",
+      "category": "Data",
+      "title": "System.Data.SqlClient → Microsoft.Data.SqlClient",
+      "severity": "info",
+      "fix": "behaviour-note",
+      "requires": "Microsoft.Data.SqlClient",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK063",
+      "category": "Data",
+      "title": "Synchronous ADO.NET calls in async methods → async overloads",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": ".NET Framework 4.5+ or .NET",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK064",
+      "category": "Data",
+      "title": "DataSet / DataTable as return type → typed models",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK065",
+      "category": "Data",
+      "title": "Parameters.AddWithValue → typed parameters",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "SqlClient",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "call", "type": "System.Data.SqlClient.SqlParameterCollection", "members": ["AddWithValue"]},
+        {"kind": "call", "type": "Microsoft.Data.SqlClient.SqlParameterCollection", "members": ["AddWithValue"]}
+      ]
+    },
+    {
+      "id": "PTK066",
+      "category": "Data",
+      "title": "Manual rollback in catch → using for transactions",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK070",
+      "category": "Logging",
+      "title": "Console / Debug / Trace output → ILogger",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Microsoft.Extensions.Logging",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK071",
+      "category": "Logging",
+      "title": "Interpolated log message → structured message template",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "Microsoft.Extensions.Logging",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK072",
+      "category": "Logging",
+      "title": "log4net → ILogger<T>",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "call", "type": "log4net.LogManager", "members": ["GetLogger"]}
+      ]
+    },
+    {
+      "id": "PTK073",
+      "category": "Logging",
+      "title": "NLog loggers → ILogger<T>",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "call", "type": "NLog.LogManager", "members": ["GetCurrentClassLogger", "GetLogger"]}
+      ]
+    },
+    {
+      "id": "PTK074",
+      "category": "Logging",
+      "title": "Static Serilog Log in libraries → ILogger<T>",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Serilog",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK075",
+      "category": "Logging",
+      "title": "Logging in loops → [LoggerMessage] methods",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 6+, C# 9",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK080",
+      "category": "Concurrency",
+      "title": "lock + Dictionary cache → ConcurrentDictionary / IMemoryCache",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "–",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK081",
+      "category": "Concurrency",
+      "title": "BackgroundWorker → async/await and IProgress",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework 4.5+ or .NET",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "new", "type": "System.ComponentModel.BackgroundWorker"}
+      ]
+    },
+    {
+      "id": "PTK082",
+      "category": "Concurrency",
+      "title": "new Thread / ThreadPool.QueueUserWorkItem → Task.Run",
+      "severity": "suggestion",
+      "fix": "behaviour-note",
+      "requires": ".NET Framework 4.5+ or .NET",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK083",
+      "category": "Concurrency",
+      "title": "Timer in a service → BackgroundService + PeriodicTimer",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 6+ with Microsoft.Extensions.Hosting",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK085",
+      "category": "Concurrency",
+      "title": "ManualResetEvent / AutoResetEvent in async code → SemaphoreSlim / TaskCompletionSource",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Framework 4.6+ or .NET",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK086",
+      "category": "Concurrency",
+      "title": "Lock around async work → SemaphoreSlim.WaitAsync",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework 4.5+ or .NET",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK087",
+      "category": "Concurrency",
+      "title": "BlockingCollection → Channel<T>",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Core 3.0+ or System.Threading.Channels",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "addPackage": {"package": "System.Threading.Channels", "unlessTypeExists": "System.Threading.Channels.Channel`1"},
+      "usages": [
+        {"kind": "new", "type": "System.Collections.Concurrent.BlockingCollection`1"}
+      ]
+    },
+    {
+      "id": "PTK090",
+      "category": "Language",
+      "title": "Immutable DTO class → record",
+      "severity": "info",
+      "fix": "behaviour-note",
+      "requires": "C# 9 and IsExternalInit (.NET 5+)",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK091",
+      "category": "Language",
+      "title": "DateTime.Now in services → TimeProvider",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "System.TimeProvider (.NET 8+, or Microsoft.Bcl.TimeProvider)",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK092",
+      "category": "Language",
+      "title": "Tuple<T1, T2> → value tuples",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": "C# 7",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK093",
+      "category": "Language",
+      "title": "string.Format → interpolated string",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": "C# 6",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK094",
+      "category": "Language",
+      "title": "Full dispose pattern without unmanaged resources → simple Dispose",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK095",
+      "category": "Language",
+      "title": "ICloneable on data classes → record with with-expressions",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "C# 9",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK096",
+      "category": "Language",
+      "title": "DateTime for pure dates → DateOnly",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 6+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK097",
+      "category": "Performance",
+      "title": "Stopwatch object for one measurement → GetTimestamp / GetElapsedTime",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET 7+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK098",
+      "category": "Performance",
+      "title": "new Random() → Random.Shared",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET 6+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK099",
+      "category": "Data",
+      "title": "Guid.NewGuid() for database keys → Guid.CreateVersion7()",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 9+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK100",
+      "category": "Web",
+      "title": "HttpContext.Current → injected HttpContext / IHttpContextAccessor",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "System.Web",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "member", "type": "System.Web.HttpContext", "members": ["Current"]}
+      ]
+    },
+    {
+      "id": "PTK101",
+      "category": "Web",
+      "title": "Web API 2 ApiController → ControllerBase with [ApiController]",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET Web API 2",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "derive", "type": "System.Web.Http.ApiController"}
+      ]
+    },
+    {
+      "id": "PTK102",
+      "category": "Web",
+      "title": "IHttpActionResult / HttpResponseMessage returns → IActionResult / ActionResult<T>",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET Web API 2",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK103",
+      "category": "Web",
+      "title": "Request.CreateResponse(HttpStatusCode.OK, x) → Ok(x)",
+      "severity": "suggestion",
+      "fix": "behaviour-note",
+      "requires": "ASP.NET Web API 2",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK104",
+      "category": "Web",
+      "title": "Manual ModelState check → automatic validation by [ApiController]",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "ASP.NET Core 2.1+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK105",
+      "category": "Web",
+      "title": "Global.asax setup → Program.cs",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "System.Web",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "derive", "type": "System.Web.HttpApplication"}
+      ]
+    },
+    {
+      "id": "PTK106",
+      "category": "Web",
+      "title": "[RoutePrefix] → [Route] on the controller",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET Web API 2 or MVC 5",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "attribute", "type": "System.Web.Http.RoutePrefixAttribute"},
+        {"kind": "attribute", "type": "System.Web.Mvc.RoutePrefixAttribute"}
+      ]
+    },
+    {
+      "id": "PTK107",
+      "category": "Web",
+      "title": "try/catch in every action → IExceptionHandler + ProblemDetails",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "ASP.NET Core 8+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK108",
+      "category": "Web",
+      "title": "Manual CORS headers → CORS middleware",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET Core or ASP.NET",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK109",
+      "category": "Web",
+      "title": "Simple controllers → Minimal APIs",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET Core 7+",
+      "tier": "complex",
+      "implementation": "class",
+      "enabledByDefault": false
+    },
+    {
+      "id": "PTK110",
+      "category": "Web",
+      "title": "Session[\"key\"] → ASP.NET Core session / distributed cache",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "System.Web",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "member", "type": "System.Web.SessionState.HttpSessionState", "members": ["this[]"]},
+        {"kind": "member", "type": "System.Web.HttpSessionStateBase", "members": ["this[]"]}
+      ]
+    },
+    {
+      "id": "PTK111",
+      "category": "Web",
+      "title": "Server.MapPath / HostingEnvironment.MapPath → IWebHostEnvironment",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "System.Web",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "call", "type": "System.Web.HttpServerUtility", "members": ["MapPath"]},
+        {"kind": "call", "type": "System.Web.HttpServerUtilityBase", "members": ["MapPath"]},
+        {"kind": "call", "type": "System.Web.Hosting.HostingEnvironment", "members": ["MapPath"]}
+      ]
+    },
+    {
+      "id": "PTK112",
+      "category": "Web",
+      "title": "OWIN Startup → ASP.NET Core middleware",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "OWIN / Katana",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK113",
+      "category": "Web",
+      "title": "Manual JWT validation → AddAuthentication().AddJwtBearer()",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "ASP.NET Core",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK114",
+      "category": "Web",
+      "title": "Swashbuckle on .NET 9+ → built-in OpenAPI",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 9+",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "onlyIfTypeExists": "System.Threading.Lock",
+      "addPackage": {"package": "Microsoft.AspNetCore.OpenApi", "unlessTypeExists": "Microsoft.Extensions.DependencyInjection.OpenApiServiceCollectionExtensions"},
+      "usages": [
+        {"kind": "call", "type": "Microsoft.Extensions.DependencyInjection.SwaggerGenServiceCollectionExtensions", "members": ["AddSwaggerGen"]}
+      ]
+    },
+    {
+      "id": "PTK115",
+      "category": "Web",
+      "title": "Hand-written health check controller → MapHealthChecks",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET Core",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK116",
+      "category": "Web",
+      "title": "Hand-written throttling → AddRateLimiter",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET Core 7+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK130",
+      "category": "DependencyInjection",
+      "title": "Unity container → Microsoft.Extensions.DependencyInjection",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "new", "type": "Unity.UnityContainer"},
+        {"kind": "new", "type": "Microsoft.Practices.Unity.UnityContainer"}
+      ]
+    },
+    {
+      "id": "PTK131",
+      "category": "DependencyInjection",
+      "title": "Autofac with basic registrations → Microsoft.Extensions.DependencyInjection",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK132",
+      "category": "DependencyInjection",
+      "title": "Ninject bindings → Microsoft.Extensions.DependencyInjection",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "new", "type": "Ninject.StandardKernel"},
+        {"kind": "derive", "type": "Ninject.Modules.NinjectModule"}
+      ]
+    },
+    {
+      "id": "PTK133",
+      "category": "DependencyInjection",
+      "title": "Service locator → constructor injection",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "A DI container",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK134",
+      "category": "DependencyInjection",
+      "title": "Static singleton Instance property → DI singleton registration",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Microsoft.Extensions.DependencyInjection",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK135",
+      "category": "DependencyInjection",
+      "title": "(T)provider.GetService(typeof(T)) → GetService<T>() / GetRequiredService<T>()",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK140",
+      "category": "Caching",
+      "title": "System.Runtime.Caching.MemoryCache → IMemoryCache",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework 4.7.2+ or .NET",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "addPackage": {"package": "Microsoft.Extensions.Caching.Memory", "unlessTypeExists": "Microsoft.Extensions.Caching.Memory.IMemoryCache"},
+      "usages": [
+        {"kind": "new", "type": "System.Runtime.Caching.MemoryCache"},
+        {"kind": "member", "type": "System.Runtime.Caching.MemoryCache", "members": ["Default"]}
+      ]
+    },
+    {
+      "id": "PTK141",
+      "category": "Caching",
+      "title": "HttpRuntime.Cache / HttpContext.Cache → IMemoryCache",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "System.Web",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "addPackage": {"package": "Microsoft.Extensions.Caching.Memory", "unlessTypeExists": "Microsoft.Extensions.Caching.Memory.IMemoryCache"},
+      "usages": [
+        {"kind": "member", "type": "System.Web.HttpRuntime", "members": ["Cache"]},
+        {"kind": "member", "type": "System.Web.HttpContext", "members": ["Cache"]},
+        {"kind": "member", "type": "System.Web.HttpContextBase", "members": ["Cache"]}
+      ]
+    },
+    {
+      "id": "PTK142",
+      "category": "Caching",
+      "title": "Hand-made memory + Redis cache → HybridCache",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Microsoft.Extensions.Caching.Hybrid",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK143",
+      "category": "Caching",
+      "title": "ConnectionMultiplexer.Connect per call → shared multiplexer",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "StackExchange.Redis",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK144",
+      "category": "Caching",
+      "title": "Synchronous Redis calls in async methods → async overloads",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "StackExchange.Redis",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK145",
+      "category": "Caching",
+      "title": "Check-then-set cache code → GetOrCreateAsync / HybridCache",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Microsoft.Extensions.Caching.Abstractions",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK150",
+      "category": "Data",
+      "title": "Entity Framework 6 context → EF Core migration marker",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "EntityFramework 6",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "derive", "type": "System.Data.Entity.DbContext"}
+      ]
+    },
+    {
+      "id": "PTK151",
+      "category": "Data",
+      "title": "EF6 Database.SqlQuery<T> → EF Core SqlQuery / FromSql",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "EntityFramework 6",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "call", "type": "System.Data.Entity.Database", "members": ["SqlQuery"]}
+      ]
+    },
+    {
+      "id": "PTK152",
+      "category": "Data",
+      "title": "ToList() before Where / Count / Any → query on IQueryable",
+      "severity": "suggestion",
+      "fix": "behaviour-note",
+      "requires": "EF6 or EF Core",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK153",
+      "category": "Data",
+      "title": "Include(\"Nav\") → Include(x => x.Nav)",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "EF6 or EF Core",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK154",
+      "category": "Data",
+      "title": "Tracking queries in read-only code → AsNoTracking()",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "EF6 or EF Core",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK155",
+      "category": "Data",
+      "title": "SaveChanges() inside a loop → once after the loop",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "EF6 or EF Core",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK156",
+      "category": "Data",
+      "title": "ExecuteSqlCommand → ExecuteSqlRaw / ExecuteSqlInterpolated",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "EF Core 3.0+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK157",
+      "category": "Data",
+      "title": "Load, change and save loops → ExecuteUpdate / ExecuteDelete",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "EF Core 7+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK158",
+      "category": "Data",
+      "title": "new MyDbContext() in services → injected context / IDbContextFactory",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "EF6 or EF Core with Microsoft.Extensions.DependencyInjection",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK170",
+      "category": "Performance",
+      "title": "string += in loops → StringBuilder",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": "Any",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK171",
+      "category": "Performance",
+      "title": "ArrayList / Hashtable → List<T> / Dictionary<TKey, TValue>",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "new", "type": "System.Collections.ArrayList"},
+        {"kind": "new", "type": "System.Collections.Hashtable"}
+      ]
+    },
+    {
+      "id": "PTK172",
+      "category": "Performance",
+      "title": "Static lookup tables → FrozenDictionary / FrozenSet",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 8+",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK174",
+      "category": "Language",
+      "title": "Small IComparer<T> classes → Comparer<T>.Create",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Framework 4.5+ or .NET",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK175",
+      "category": "Performance",
+      "title": "Hand-made URL-safe Base64 → Base64Url",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET 9+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK176",
+      "category": "Performance",
+      "title": "Skip/Take in a loop → Enumerable.Chunk",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 6+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK177",
+      "category": "Performance",
+      "title": "OrderBy().First() / GroupBy().Select(First) → MinBy / MaxBy / DistinctBy",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET 6+",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK190",
+      "category": "Testing",
+      "title": "[ExpectedException] → Assert.ThrowsExactly / Assert.ThrowsException",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": "MSTest",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK191",
+      "category": "Testing",
+      "title": "MSTest asserts → xUnit asserts",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": "xUnit and MSTest in one project",
+      "tier": "checks",
+      "implementation": "class",
+      "enabledByDefault": false
+    },
+    {
+      "id": "PTK192",
+      "category": "Testing",
+      "title": "Thread.Sleep / Task.Delay in tests → FakeTimeProvider",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 8+ or Microsoft.Bcl.TimeProvider",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK210",
+      "category": "Upgrade",
+      "title": "BinaryFormatter → System.Text.Json or another serializer",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "new", "type": "System.Runtime.Serialization.Formatters.Binary.BinaryFormatter"},
+        {"kind": "new", "type": "System.Runtime.Serialization.Formatters.Soap.SoapFormatter"}
+      ]
+    },
+    {
+      "id": "PTK211",
+      "category": "Upgrade",
+      "title": "AppDomain.CreateDomain → AssemblyLoadContext or a separate process",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "call", "type": "System.AppDomain", "members": ["CreateDomain"]}
+      ]
+    },
+    {
+      "id": "PTK212",
+      "category": "Upgrade",
+      "title": ".NET Remoting → gRPC or HTTP",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "onlyIfTypeExists": "System.Runtime.Remoting.RemotingServices",
+      "usages": [
+        {"kind": "call", "type": "System.Runtime.Remoting.RemotingServices"},
+        {"kind": "call", "type": "System.Runtime.Remoting.RemotingConfiguration"},
+        {"kind": "call", "type": "System.Runtime.Remoting.Channels.ChannelServices"},
+        {"kind": "derive", "type": "System.MarshalByRefObject"}
+      ]
+    },
+    {
+      "id": "PTK213",
+      "category": "Upgrade",
+      "title": "WCF ServiceHost → CoreWCF or gRPC",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "new", "type": "System.ServiceModel.ServiceHost"},
+        {"kind": "new", "type": "System.ServiceModel.Web.WebServiceHost"}
+      ]
+    },
+    {
+      "id": "PTK214",
+      "category": "Upgrade",
+      "title": "WCF client proxies → dotnet-svcutil proxy or HTTP client",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "WCF",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "derive", "type": "System.ServiceModel.ClientBase`1"},
+        {"kind": "new", "type": "System.ServiceModel.ChannelFactory`1"}
+      ]
+    },
+    {
+      "id": "PTK215",
+      "category": "Upgrade",
+      "title": "System.Web in class libraries → abstractions",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "System.Web",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK216",
+      "category": "Upgrade",
+      "title": "Code Access Security → remove",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "attribute", "type": "System.Security.Permissions.SecurityPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.PermissionSetAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.FileIOPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.ReflectionPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.EnvironmentPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.RegistryPermissionAttribute"},
+        {"kind": "attribute", "type": "System.Security.Permissions.UIPermissionAttribute"},
+        {"kind": "new", "type": "System.Security.PermissionSet"}
+      ]
+    },
+    {
+      "id": "PTK217",
+      "category": "Upgrade",
+      "title": "Thread.Abort → cancellation tokens",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage-filter",
+      "implementation": "json",
+      "skipObsolete": true,
+      "usages": [
+        {"kind": "call", "type": "System.Threading.Thread", "members": ["Abort", "ResetAbort"]}
+      ]
+    },
+    {
+      "id": "PTK218",
+      "category": "Upgrade",
+      "title": "Windows-only APIs → guard with an OS check",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET Framework",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK219",
+      "category": "Upgrade",
+      "title": "System.Drawing in server code → ImageSharp / SkiaSharp",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "ASP.NET or worker service",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK220",
+      "category": "Upgrade",
+      "title": "Enterprise Library → modern equivalents",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Enterprise Library",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK221",
+      "category": "Upgrade",
+      "title": "Assembly.LoadFrom → AssemblyLoadContext",
+      "severity": "info",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "call", "type": "System.Reflection.Assembly", "members": ["LoadFrom", "LoadFile", "UnsafeLoadFrom", "LoadWithPartialName"]}
+      ]
+    },
+    {
+      "id": "PTK222",
+      "category": "Upgrade",
+      "title": "HostingEnvironment.QueueBackgroundWorkItem → BackgroundService",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "System.Web",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "call", "type": "System.Web.Hosting.HostingEnvironment", "members": ["QueueBackgroundWorkItem"]}
+      ]
+    },
+    {
+      "id": "PTK223",
+      "category": "Upgrade",
+      "title": "Delegate.BeginInvoke → Task.Run",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": ".NET Framework 4.5+ or .NET",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK240",
+      "category": "Security",
+      "title": "Fast hashes for passwords → PBKDF2 / Identity password hasher",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK241",
+      "category": "Security",
+      "title": "Rfc2898DeriveBytes with SHA-1 → explicit SHA-256",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": ".NET Framework 4.7.2+",
+      "tier": "checks",
+      "implementation": "checks"
+    },
+    {
+      "id": "PTK242",
+      "category": "Security",
+      "title": "RNGCryptoServiceProvider → RandomNumberGenerator",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET Framework",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK243",
+      "category": "Security",
+      "title": "Certificate file with a password in code → Key Vault / managed identity",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK244",
+      "category": "Security",
+      "title": "ClientSecretCredential / ClientCertificateCredential → ManagedIdentityCredential",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Azure.Identity",
+      "tier": "usage",
+      "implementation": "json",
+      "usages": [
+        {"kind": "new", "type": "Azure.Identity.ClientSecretCredential"},
+        {"kind": "new", "type": "Azure.Identity.ClientCertificateCredential"}
+      ]
+    },
+    {
+      "id": "PTK280",
+      "category": "IO",
+      "title": "StreamReader + ReadToEnd → File.ReadAllText",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET Framework or .NET",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK281",
+      "category": "IO",
+      "title": "Hand-made temp folders → Directory.CreateTempSubdirectory",
+      "severity": "info",
+      "fix": "hint",
+      "requires": ".NET 7+",
+      "tier": "usage-filter",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK282",
+      "category": "IO",
+      "title": "Directory.GetFiles in loops → EnumerateFiles",
+      "severity": "info",
+      "fix": "automatic",
+      "requires": ".NET Framework 4.0+ or .NET",
+      "tier": "checks",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK300",
+      "category": "Exceptions",
+      "title": "Empty catch-all blocks → log, handle or rethrow",
+      "severity": "suggestion",
+      "fix": "hint",
+      "requires": "Any",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK301",
+      "category": "Exceptions",
+      "title": "logger.LogError(ex.Message) → logger.LogError(ex, \"message\")",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": "Microsoft.Extensions.Logging",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK302",
+      "category": "Exceptions",
+      "title": "Exception serialization constructors → remove",
+      "severity": "info",
+      "fix": "behaviour-note",
+      "requires": ".NET before 8",
+      "tier": "complex",
+      "implementation": "class"
+    },
+    {
+      "id": "PTK303",
+      "category": "Exceptions",
+      "title": "Parse in try/catch → TryParse",
+      "severity": "suggestion",
+      "fix": "automatic",
+      "requires": ".NET Framework or .NET",
+      "tier": "complex",
+      "implementation": "class"
+    }
+  ]
+}

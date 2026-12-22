@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Web;
 
 namespace Puthukkon.Analyzers.Tests.Web;
 
-public class PTK112Tests : HintTests<PTK112_OwinStartupAnalyzer>
+public class PTK112Tests : TableRuleTests
 {
     protected override string Positive =>
         """

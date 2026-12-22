@@ -10,4 +10,8 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="PolySharp" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The list of all rules: see docs/11-rule-table.md. -->
+    <EmbeddedResource Include="rules.json" LogicalName="Puthukkon.Core.rules.json" />
+  </ItemGroup>
 </Project>

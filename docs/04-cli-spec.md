@@ -84,12 +84,14 @@ Create `.editorconfig` section with Puthukkon defaults and (optionally) add the 
 
 CLI flags → `puthukkon.json` (optional; next to the solution or in a parent folder up to the repository root) → `.editorconfig`/`.globalconfig` → rule defaults.
 
+`rules` and `excludeRules` in `puthukkon.json` also work in Visual Studio and `dotnet build`: the NuGet package passes the nearest `puthukkon.json` above each project to the analyzers. The other keys are CLI only. Schema: [`docs/schemas/puthukkon.schema.json`](schemas/puthukkon.schema.json). Details: [11-rule-table.md](11-rule-table.md#for-users-turning-rules-on-and-off).
+
 ```jsonc
 {
   "mode": "standard",                     // conservative | standard | aggressive
   "severity": "suggestion",               // info | suggestion | warning
-  "rules": ["http", "PTK010"],            // default: all
-  "excludeRules": ["PTK030"],
+  "rules": ["http", "PTK010"],            // default: all; also in the IDE and build
+  "excludeRules": ["PTK030"],             // also in the IDE and build
   "project": "src/*",
   "exclude": ["**/Migrations/**"],
   "baseline": ".puthukkon-baseline.json", // relative to this file

@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Puthukkon.Analyzers.Table;
 using Puthukkon.CodeFixes;
 using Puthukkon.Core;
 using Puthukkon.Core.Json;
@@ -156,8 +157,31 @@ public class RuleConsistencyTests
     {
         var rule = RuleCatalog.Find(id)!;
         var analyzer = Assert.Single(Analyzers, a => a.SupportedDiagnostics.Any(d => d.Id == id));
-        var descriptor = Assert.Single(analyzer.SupportedDiagnostics);
-        Assert.StartsWith(id + "_", analyzer.GetType().Name);
+        var descriptor = analyzer.SupportedDiagnostics.Single(d => d.Id == id);
+
+        // "implementation" in rules.json says where the code is; it must be there and nowhere else.
+        switch (rule.Implementation)
+        {
+            case RuleImplementation.Class:
+                Assert.Single(analyzer.SupportedDiagnostics);
+                Assert.StartsWith(id + "_", analyzer.GetType().Name);
+                Assert.Empty(rule.Usages);
+                Assert.False(rule.HasFilters);
+                break;
+            case RuleImplementation.Json:
+                Assert.IsType<TableRulesAnalyzer>(analyzer);
+                Assert.NotEmpty(rule.Usages);
+                Assert.Equal(rule.HasFilters ? RuleTier.UsageFilter : RuleTier.Usage, rule.Tier);
+                Assert.DoesNotContain(CheckRules.All, r => r.Descriptor.Id == id);
+                break;
+            case RuleImplementation.Checks:
+                Assert.IsType<TableRulesAnalyzer>(analyzer);
+                Assert.Single(CheckRules.All, r => r.Descriptor.Id == id);
+                Assert.Equal(RuleTier.Checks, rule.Tier);
+                break;
+        }
+
+        Assert.Equal(rule.EnabledByDefault, descriptor.IsEnabledByDefault);
         Assert.Equal(rule.Category, descriptor.Category);
         Assert.Equal(rule.Title, descriptor.Title.ToString());
         Assert.Equal(rule.HelpLink, descriptor.HelpLinkUri);
@@ -185,8 +209,16 @@ public class RuleConsistencyTests
         var ids = RuleCatalog.All.Select(r => r.Id).ToList();
         Assert.Equal(ids.Distinct().Order(StringComparer.Ordinal), ids);
         Assert.All(ids, id => Assert.Matches(new Regex(@"^PTK\d{3}$"), id));
-        Assert.Equal(ids.Count, Analyzers.Length);
+        Assert.Equal(ids.Order(StringComparer.Ordinal), Analyzers.SelectMany(a => a.SupportedDiagnostics).Select(d => d.Id).Order(StringComparer.Ordinal));
         Assert.Null(RuleCatalog.Find("PTK999"));
+    }
+
+    [Fact]
+    public void Tests_of_table_rules_use_the_table_analyzer()
+    {
+        var tests = typeof(RuleConsistencyTests).Assembly.GetTypes().Where(t => !t.IsAbstract && t.IsSubclassOf(typeof(TableRuleTests))).Select(t => t.Name[..6]);
+        var table = RuleCatalog.All.Where(r => r.Implementation != RuleImplementation.Class).Select(r => r.Id);
+        Assert.Equal(table.Order(StringComparer.Ordinal), tests.Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -224,5 +256,115 @@ public class RuleConsistencyTests
         while (!File.Exists(Path.Combine(directory!.FullName, "Puthukkon.slnx")))
             directory = directory.Parent;
         return directory.FullName;
+    }
+}
+
+/// <summary>Reading <c>rules.json</c> (maintainers) and <c>puthukkon.json</c> (users).</summary>
+public class RuleTableTests
+{
+    private const string Valid = """
+        {
+          // comments and trailing commas are fine
+          "rules": [
+            {
+              "id": "PTK081", "category": "Concurrency", "title": "T", "severity": "suggestion", "fix": "hint", "tier": "usage",
+              "implementation": "json",
+              "usages": [ { "kind": "call", "type": "A.B", "members": ["M", "N"] }, { "kind": "new", "type": "A.\u0043" }, ],
+            },
+          ],
+        }
+        """;
+
+    [Fact]
+    public void Reads_a_rule()
+    {
+        var rule = Assert.Single(RulesFile.Parse(Valid));
+        Assert.Equal(("PTK081", "Concurrency", RuleSeverity.Suggestion, FixKind.Hint, RuleTier.Usage, RuleImplementation.Json, true, ""),
+            (rule.Id, rule.Category, rule.Severity, rule.Fix, rule.Tier, rule.Implementation, rule.EnabledByDefault, rule.Requires));
+        Assert.Equal([Usage.Call("A.B", "M", "N"), Usage.New("A.C")], rule.Usages.ToArray(), new UsageComparer());
+    }
+
+    [Theory]
+    [InlineData("\"tier\": \"usage\"", "\"tier\": \"easy\"", "PTK081, \"tier\": \"easy\" is not one of usage, usage-filter, checks, complex")]
+    [InlineData("\"fix\": \"hint\",", "\"fix\": \"hint\", \"colour\": 1,", "PTK081, \"colour\": unknown key")]
+    [InlineData("\"implementation\": \"json\"", "\"implementation\": \"class\"", "only rules with \"implementation\": \"json\" list usages")]
+    [InlineData("\"kind\": \"new\"", "\"kind\": \"make\"", "\"kind\" must be one of new, call, member, derive, attribute")]
+    [InlineData("\"kind\": \"new\", \"type\": \"A.\\u0043\"", "\"kind\": \"new\", \"type\": \"A.C\", \"members\": [\"X\"]", "only \"call\" and \"member\" usages name members")]
+    [InlineData("\"severity\": \"suggestion\", ", "", "PTK081, \"severity\": must be a non-empty string")]
+    [InlineData("\"title\": \"T\"", "\"title\": \"T\" \"x\"", "Expected ',' or '}' (line 5")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"skipObsolete\": true,", "a json rule with skipObsolete, onlyIfTypeExists or addPackage is \"usage-filter\"")]
+    [InlineData("\"tier\": \"usage\"", "\"tier\": \"usage-filter\"", "a json rule without skipObsolete, onlyIfTypeExists or addPackage is \"usage\"")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"skipObsolete\": \"yes\",", "PTK081, \"skipObsolete\": must be true or false")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"addPackage\": \"X\",", "\"addPackage\": must be an object with \"package\"")]
+    [InlineData("\"implementation\": \"json\",", "\"implementation\": \"json\", \"addPackage\": {\"package\": \"P\"},", "\"addPackage\": must be an object with \"package\"")]
+    public void Explains_mistakes(string find, string replace, string message)
+    {
+        var error = Assert.Throws<FormatException>(() => RulesFile.Parse(Valid.Replace(find, replace)));
+        Assert.Contains(message, error.Message);
+    }
+
+    [Fact]
+    public void Reads_the_filters_of_a_usage_filter_rule()
+    {
+        var json = Valid
+            .Replace("\"tier\": \"usage\"", "\"tier\": \"usage-filter\"")
+            .Replace(
+                "\"implementation\": \"json\",",
+                "\"implementation\": \"json\", \"skipObsolete\": true, \"onlyIfTypeExists\": \"A.New\", \"addPackage\": {\"package\": \"P\", \"unlessTypeExists\": \"P.T\"},");
+        var rule = Assert.Single(RulesFile.Parse(json));
+
+        Assert.Equal((RuleTier.UsageFilter, true, "A.New", new PackageNote("P", "P.T")), (rule.Tier, rule.SkipObsolete, rule.OnlyIfTypeExists, rule.AddPackage));
+        Assert.True(rule.HasFilters);
+    }
+
+    [Fact]
+    public void Only_json_rules_have_filters()
+    {
+        var json = Valid[..Valid.IndexOf("\"implementation\"", StringComparison.Ordinal)]
+            + "\"implementation\": \"class\", \"tier\": \"usage-filter\", \"skipObsolete\": true }]}";
+        json = json.Replace("\"tier\": \"usage\",", "");
+        Assert.Contains("only rules with \"implementation\": \"json\" use skipObsolete", Assert.Throws<FormatException>(() => RulesFile.Parse(json)).Message);
+    }
+
+    [Fact]
+    public void A_json_rule_must_list_usages()
+    {
+        var json = Valid[..Valid.IndexOf("\"usages\"", StringComparison.Ordinal)] + "}]}";
+        Assert.Contains("must list the APIs it looks for", Assert.Throws<FormatException>(() => RulesFile.Parse(json)).Message);
+    }
+
+    [Fact]
+    public void Shipped_rules_json_is_valid() => Assert.NotEmpty(RuleCatalog.All);
+
+    [Theory]
+    [InlineData("{}", "PTK081", true)]
+    [InlineData("""{ "mode": "aggressive" }""", "PTK081", true)]
+    [InlineData("""{ "excludeRules": ["ptk081"] }""", "PTK081", false)]
+    [InlineData("""{ "excludeRules": ["concurrency"] }""", "PTK081", false)]
+    [InlineData("""{ "excludeRules": ["concurrency"] }""", "PTK010", true)]
+    [InlineData("""{ "rules": ["Async"] }""", "PTK010", true)]
+    [InlineData("""{ "rules": ["Async"] }""", "PTK081", false)]
+    [InlineData("""{ "rules": ["Async", "PTK081"], "excludeRules": ["PTK010"] }""", "PTK010", false)]
+    [InlineData("""{ "rules": ["Async", "PTK081"], /* comment */ "excludeRules": ["PTK010",], }""", "PTK081", true)]
+    [InlineData("""{ "rules": ["NoSuchThing"] }""", "PTK081", false)]
+    [InlineData("""{ "excludeRules": ["PTK081" """, "PTK081", true)]
+    [InlineData("not json", "PTK081", true)]
+    public void Puthukkon_json_turns_rules_on_and_off(string json, string id, bool enabled) =>
+        Assert.Equal(enabled, RuleSwitches.Read(json).IsEnabled(id));
+
+    [Theory]
+    [InlineData("/repo/puthukkon.json", true)]
+    [InlineData(@"C:\repo\Puthukkon.JSON", true)]
+    [InlineData("puthukkon.json", true)]
+    [InlineData("/repo/my-puthukkon.json", false)]
+    [InlineData("/repo/puthukkon.json.bak", false)]
+    [InlineData(null, false)]
+    public void Finds_the_config_file(string? path, bool expected) => Assert.Equal(expected, RuleSwitches.IsConfigFile(path));
+
+    private sealed class UsageComparer : IEqualityComparer<Usage>
+    {
+        public bool Equals(Usage? x, Usage? y) => x!.Kind == y!.Kind && x.Type == y.Type && x.Members.SequenceEqual(y.Members);
+
+        public int GetHashCode(Usage obj) => obj.Type.GetHashCode(StringComparison.Ordinal);
     }
 }

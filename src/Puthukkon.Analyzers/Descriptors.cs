@@ -1,3 +1,6 @@
+using System.Collections.Immutable;
+using System.Linq;
+using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Puthukkon.Core;
 
@@ -1625,5 +1628,18 @@ public static class Descriptors
         helpLinkUri: HelpLinks.For("PTK303"),
         customTags: Tags);
 
+    /// <summary>Finds a descriptor by rule ID, or returns null.</summary>
+    internal static DiagnosticDescriptor? Find(string id) => Lookup.ById.TryGetValue(id, out var descriptor) ? descriptor : null;
+
     private static LocalizableResourceString Text(string name) => new(name, Resources.ResourceManager, typeof(Resources));
+
+    /// <summary>Built on first use, after every field above is set.</summary>
+    private static class Lookup
+    {
+        public static readonly ImmutableDictionary<string, DiagnosticDescriptor> ById = typeof(Descriptors)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Select(f => f.GetValue(null))
+            .OfType<DiagnosticDescriptor>()
+            .ToImmutableDictionary(d => d.Id);
+    }
 }

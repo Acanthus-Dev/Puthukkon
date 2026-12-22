@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/schemas/rules.schema.json",
+  "title": "Puthukkon rules.json",
+  "description": "The list of all Puthukkon rules (src/Puthukkon.Core/rules.json). Maintainers edit it; users turn rules on and off in puthukkon.json. See docs/11-rule-table.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/rule" }
+    }
+  },
+  "definitions": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "category", "title", "severity", "fix", "tier", "implementation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^PTK[0-9]{3}$", "description": "Permanent rule ID. Never reused." },
+        "category": {
+          "enum": [
+            "Http", "Async", "Guards", "Config", "Mvvm", "Json", "Data", "Logging", "Concurrency", "Language", "Web",
+            "DependencyInjection", "Caching", "Exceptions", "Upgrade", "Performance", "Testing", "Security", "IO"
+          ],
+          "description": "Also the name users write in puthukkon.json or --rules (any case)."
+        },
+        "title": { "type": "string", "minLength": 1, "description": "Same text as <id>_Title in Resources.resx." },
+        "severity": { "enum": ["info", "suggestion", "warning"] },
+        "fix": {
+          "enum": ["hint", "automatic", "behaviour-note"],
+          "description": "hint: no code fix. automatic: behaviour-preserving fix. behaviour-note: fix only in aggressive mode or with an option."
+        },
+        "requires": { "type": "string", "description": "Framework or package the rule needs, for the docs and the CLI." },
+        "tier": {
+          "enum": ["usage", "usage-filter", "checks", "complex"],
+          "description": "usage (Tier 1): API X is used. usage-filter (Tier 1b): API X is used, unless... checks (Tier 2): one starting point plus shared checks. complex (Tier 3): keeps state, several starting points or data flow."
+        },
+        "implementation": {
+          "enum": ["json", "checks", "class"],
+          "description": "Where the code is. json: the usages below, nothing else. checks: a declaration in CheckRules.cs. class: its own PTKnnn_NameAnalyzer class."
+        },
+        "enabledByDefault": { "type": "boolean", "default": true, "description": "false for rules users turn on themselves." },
+        "usages": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Only for \"implementation\": \"json\": the APIs the rule reports.",
+          "items": { "$ref": "#/definitions/usage" }
+        },
+        "skipObsolete": {
+          "type": "boolean",
+          "default": false,
+          "description": "Filter (json rules only): ignore APIs marked [Obsolete], because the compiler already reports them on that framework."
+        },
+        "onlyIfTypeExists": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Filter (json rules only): the rule stays silent unless the project has this type, e.g. the replacement. Metadata name."
+        },
+        "addPackage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package", "unlessTypeExists"],
+          "description": "Filter (json rules only): adds \"(add package X to enable this)\" to the message unless the project already has a type from that package.",
+          "properties": {
+            "package": { "type": "string", "minLength": 1, "description": "The NuGet package that brings the replacement." },
+            "unlessTypeExists": { "type": "string", "minLength": 1, "description": "Metadata name of a type from that package." }
+          }
+        }
+      },
+      "if": { "properties": { "implementation": { "const": "json" } } },
+      "then": {
+        "required": ["usages"],
+        "anyOf": [
+          {
+            "properties": { "tier": { "const": "usage-filter" } },
+            "anyOf": [
+              { "required": ["skipObsolete"], "properties": { "skipObsolete": { "const": true } } },
+              { "required": ["onlyIfTypeExists"] },
+              { "required": ["addPackage"] }
+            ]
+          },
+          {
+            "properties": { "tier": { "const": "usage" }, "skipObsolete": { "const": false } },
+            "not": { "anyOf": [{ "required": ["onlyIfTypeExists"] }, { "required": ["addPackage"] }] }
+          }
+        ]
+      },
+      "else": {
+        "not": { "anyOf": [{ "required": ["usages"] }, { "required": ["skipObsolete"] }, { "required": ["onlyIfTypeExists"] }, { "required": ["addPackage"] }] }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "type"],
+      "properties": {
+        "kind": {
+          "enum": ["new", "call", "member", "derive", "attribute"],
+          "description": "new: new T(). call: a method call. member: a property or field. derive: a class deriving from or implementing the type. attribute: the attribute."
+        },
+        "type": { "type": "string", "minLength": 1, "description": "Metadata name, e.g. System.Collections.ArrayList or System.ServiceModel.ClientBase`1." },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "For call and member: the names that count (this[] for an indexer). All members when left out."
+        }
+      },
+      "if": { "properties": { "kind": { "enum": ["new", "derive", "attribute"] } } },
+      "then": { "not": { "required": ["members"] } }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/schemas/puthukkon.schema.json",
+  "title": "puthukkon.json",
+  "description": "Optional settings for Puthukkon, next to your solution or in a parent folder. \"rules\" and \"excludeRules\" work in the CLI, Visual Studio and dotnet build; the other keys are read by the CLI.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "rules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Only run these rules: IDs such as \"PTK010\" or categories such as \"http\" (any case). Default: all rules."
+    },
+    "excludeRules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Turn these rules off: IDs such as \"PTK030\" or categories such as \"config\" (any case)."
+    },
+    "mode": { "enum": ["conservative", "standard", "aggressive"], "description": "CLI only. How willing the fixes are to change behaviour." },
+    "severity": { "enum": ["info", "suggestion", "warning"], "description": "CLI only. Lowest severity shown in reports." },
+    "project": { "type": "string", "description": "CLI only. Only scan projects matching this name or glob." },
+    "exclude": { "type": "array", "items": { "type": "string" }, "description": "CLI only. Files to skip, e.g. \"**/Migrations/**\"." },
+    "baseline": { "type": "string", "description": "CLI only. Baseline file, relative to this file." },
+    "failOn": { "enum": ["none", "new", "any"], "description": "CLI only. Which findings fail the scan." },
+    "options": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "CLI only. Other puthukkon.* keys without the prefix, e.g. \"json.target\": \"system_text_json\"."
+    }
+  }
+}

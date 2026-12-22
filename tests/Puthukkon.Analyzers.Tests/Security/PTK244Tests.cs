@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Security;
 
 namespace Puthukkon.Analyzers.Tests.Security;
 
-public class PTK244Tests : HintTests<PTK244_AzureSecretCredentialAnalyzer>
+public class PTK244Tests : TableRuleTests
 {
     protected override string Positive =>
         """

@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Upgrade;
 
 namespace Puthukkon.Analyzers.Tests.Upgrade;
 
-public class PTK217Tests : HintTests<PTK217_ThreadAbortAnalyzer>
+public class PTK217Tests : TableRuleTests
 {
     protected override string Positive =>
         """

@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.DependencyInjection;
 
 namespace Puthukkon.Analyzers.Tests.DependencyInjection;
 
-public class PTK130Tests : HintTests<PTK130_UnityAnalyzer>
+public class PTK130Tests : TableRuleTests
 {
     protected override string Positive =>
         """

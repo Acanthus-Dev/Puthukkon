@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Data;
 
 namespace Puthukkon.Analyzers.Tests.Data;
 
-public class PTK065Tests : HintTests<PTK065_AddWithValueAnalyzer>
+public class PTK065Tests : TableRuleTests
 {
     protected override string Positive =>
         """
