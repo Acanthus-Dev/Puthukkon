@@ -26,13 +26,44 @@ Teams lose hours writing and maintaining boilerplate that modern .NET already so
 | `Puthukkon.Analyzers` (NuGet) | Roslyn analyzers + code fixes. Squiggles, light-bulb fixes, build warnings. Works in **.NET Framework 4.7.2 → .NET 10** projects. |
 | `Puthukkon.Cli` (`dotnet tool`) | `puthukkon scan` / `fix` / `report` across a solution. HTML + SARIF output, CI gate. |
 
-## Quick start (planned)
+## Quick start
+
+The packages are not published yet (see *Status*). Build them from source:
 
 ```bash
-dotnet add package Puthukkon.Analyzers
-dotnet tool install -g Puthukkon.Cli
-puthukkon scan MySolution.sln --report html
+dotnet pack src/Puthukkon.Package -c Release -o artifacts
+dotnet pack src/Puthukkon.Cli -c Release -o artifacts
 ```
+
+In the IDE and at build time:
+
+```bash
+dotnet add package Puthukkon.Analyzers --prerelease --source ./artifacts
+```
+
+```xml
+<!-- optional, in the project or Directory.Build.props: conservative | standard (default) | aggressive -->
+<PuthukkonMode>aggressive</PuthukkonMode>
+```
+
+On the command line:
+
+```bash
+dotnet tool install -g Puthukkon.Cli --prerelease --add-source ./artifacts
+
+puthukkon scan MySolution.sln --report console,html     # findings and modernization score
+puthukkon fix MySolution.sln --rules guards --dry-run   # show the diff
+puthukkon fix MySolution.sln --rules guards             # fix, build, roll back what does not build
+```
+
+As a CI gate that only stops *new* legacy code:
+
+```bash
+puthukkon baseline MySolution.sln
+puthukkon scan MySolution.sln --baseline .puthukkon-baseline.json --fail-on new
+```
+
+Ready-made pipelines: [GitHub Actions](docs/ci/github-actions.yml), [Azure Pipelines](docs/ci/azure-pipelines.yml).
 
 ## Documentation
 
@@ -49,8 +80,10 @@ puthukkon scan MySolution.sln --report html
 | [docs/06-packaging-and-release.md](docs/06-packaging-and-release.md) | NuGet layout, versioning, CI/CD |
 | [docs/07-roadmap.md](docs/07-roadmap.md) | Milestones with acceptance criteria |
 | [docs/08-backlog.md](docs/08-backlog.md) | Ordered implementation tasks for Claude Code |
+| [docs/rules/](docs/rules/) | One page per rule: why, what is flagged, limits of the fix |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Building, testing and adding rules |
 | [docs/adr/](docs/adr/) | Architecture decision records |
 
 ## Status
 
-📐 Planning. No code yet — see the roadmap.
+The v1.0 rules and the CLI are implemented and tested. Nothing is published yet: the publishing target and the licence are [open questions](docs/open-questions.md), and the pilot on real solutions is still to do. Progress: [backlog](docs/08-backlog.md).

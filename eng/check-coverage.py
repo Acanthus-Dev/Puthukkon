@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Fails when the line coverage of an assembly is below the limit.
 
-usage: check-coverage.py <percent> <assembly>...   (reads coverage/**/coverage.cobertura.xml)
+usage: check-coverage.py <percent> <assembly>...   (reads coverage/**/*cobertura*.xml)
 """
 import glob
 import sys
 import xml.etree.ElementTree as ET
 
 limit = float(sys.argv[1])
-files = glob.glob("coverage/**/coverage.cobertura.xml", recursive=True)
+files = glob.glob("coverage/**/*cobertura*.xml", recursive=True)
 if not files:
     sys.exit("error: no coverage file found")
 

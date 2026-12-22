@@ -65,7 +65,7 @@ internal sealed class LoadedSolution(MSBuildWorkspace workspace, Solution soluti
     public void Dispose() => workspace.Dispose();
 }
 
-/// <summary>Loads solutions through MSBuild. Roslyn runs MSBuild in its own process, so no locator is needed (ADR-0005).</summary>
+/// <summary>Loads solutions through MSBuild. Roslyn runs MSBuild in its own process, so no locator is needed (ADR-0006).</summary>
 internal static class Workspaces
 {
     public static async Task<LoadedSolution> LoadAsync(

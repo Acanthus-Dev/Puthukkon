@@ -48,6 +48,8 @@ Numbering leaves gaps per category so related rules stay together.
 
 ## Detailed specs
 
+These are the design notes. The rule pages in [rules/](rules/) describe the shipped behaviour; where the two differ, the rule page is right and gives the reason.
+
 ### PTK001 — Manual JSON read/deserialize → `GetFromJsonAsync` / `ReadFromJsonAsync`
 
 **Detects** (within one method body, consecutive or data-flow-linked statements):

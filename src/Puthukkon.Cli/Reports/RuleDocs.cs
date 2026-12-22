@@ -11,7 +11,7 @@ internal static class RuleDocs
             return null;
 
         var lines = new StreamReader(stream).ReadToEnd().ReplaceLineEndings("\n").Split('\n');
-        var section = lines.SkipWhile(l => l != "## How to fix").SkipWhile(l => !l.StartsWith("```", StringComparison.Ordinal)).Skip(1);
+        var section = lines.SkipWhile(l => l is not ("## How to fix" or "## Suggested replacement")).SkipWhile(l => !l.StartsWith("```", StringComparison.Ordinal)).Skip(1);
         var code = string.Join('\n', section.TakeWhile(l => !l.StartsWith("```", StringComparison.Ordinal)));
         return code.Length == 0 ? null : code;
     }
