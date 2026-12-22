@@ -1,0 +1,117 @@
+# 01 — Architecture
+
+## Overview
+
+```
+                ┌──────────────────────────────┐
+                │   Puthukkon.Core (ns2.0)     │  capabilities, syntax helpers,
+                │                              │  config reader, rule metadata
+                └──────────────┬───────────────┘
+                     ┌─────────┴──────────┐
+        ┌────────────▼──────────┐  ┌──────▼─────────────────┐
+        │ Puthukkon.Analyzers   │  │ Puthukkon.CodeFixes    │
+        │ (ns2.0)               │  │ (ns2.0)                │
+        │ DiagnosticAnalyzer x N│  │ CodeFixProvider x N    │
+        └────────────┬──────────┘  └──────┬─────────────────┘
+                     └─────────┬──────────┘
+              ┌────────────────┴─────────────────┐
+   ┌──────────▼───────────┐          ┌───────────▼────────────┐
+   │ Puthukkon.Package    │          │ Puthukkon.Cli (net10)  │
+   │ NuGet: analyzers/    │          │ MSBuildWorkspace →     │
+   │ dotnet/cs/*.dll      │          │ run analyzers → apply  │
+   │ (IDE + build)        │          │ fixes → reports        │
+   └──────────────────────┘          └────────────────────────┘
+```
+
+One rules engine, two front ends. The CLI loads the **same analyzer and code-fix assemblies** as the NuGet package, so IDE, build and CLI always agree.
+
+## Components
+
+### Puthukkon.Core (netstandard2.0)
+
+Shared, dependency-light helpers. Packed inside the analyzer NuGet (not a separate package).
+
+- **`CompilationCapabilities`** — computed once per compilation in `RegisterCompilationStartAction`. Answers questions like:
+  - `HasType("System.Net.Http.Json.HttpClientJsonExtensions")`
+  - `HasMember("System.ArgumentNullException", "ThrowIfNull")`
+  - `HasType("CommunityToolkit.Mvvm.ComponentModel.ObservablePropertyAttribute")`
+  - `LanguageVersion >= CSharp9` (records), etc.
+  
+  Rules declare their requirements; if unmet, the rule either stays silent or reports its "prerequisite missing" info variant (see catalog column *If unavailable*).
+- **`PuthukkonOptions`** — reads `.editorconfig` / `.globalconfig` keys via `AnalyzerConfigOptionsProvider`:
+  - `dotnet_diagnostic.PTK001.severity = warning` (standard Roslyn)
+  - `puthukkon.http.prefer_factory = true`
+  - `puthukkon.json.target = system_text_json | keep_newtonsoft`
+  - `puthukkon.mode = conservative | standard | aggressive` (controls which "behaviour-note" rules are enabled)
+- **Pattern helpers** — matching common shapes: "await X.GetAsync → EnsureSuccess → ReadAsStringAsync → Deserialize" chains across consecutive statements; null-guard `if` statements; property-with-backing-field-and-OnPropertyChanged.
+- **`RuleMetadata`** — ID, category, default severity, min capabilities, help URL, behaviour-note flag. Single source of truth used by analyzers, fixes and the CLI report.
+
+### Puthukkon.Analyzers (netstandard2.0)
+
+- One `DiagnosticAnalyzer` per rule (some may share a class when they share expensive setup, e.g. the MVVM rules).
+- Prefer `RegisterOperationAction` (semantic) over syntax-only matching to avoid false positives from same-named methods.
+- Diagnostics carry `Properties` (an `ImmutableDictionary<string,string>`) with data the fix needs, e.g. the captured variable names, so the fix doesn't re-analyze.
+- Ships `AnalyzerReleases.Shipped.md` / `Unshipped.md` (required by RS2008).
+
+### Puthukkon.CodeFixes (netstandard2.0)
+
+- One `CodeFixProvider` per fixable rule.
+- Uses `SyntaxGenerator` where possible (language-agnostic, future-proof), `SyntaxFactory` where needed.
+- Annotates new nodes with `Simplifier.Annotation` and `Formatter.Annotation`; adds `using`s via `ImportAdder`.
+- Fix-all: `WellKnownFixAllProviders.BatchFixer` by default; custom `FixAllProvider` for multi-statement rewrites (PTK001) where batch merge conflicts.
+- Equivalence keys: `"PTK001"`, plus variants (`"PTK001.Post"`), so "Fix all" applies one consistent choice.
+
+### Puthukkon.Package
+
+- `IncludeBuildOutput=false`, `DevelopmentDependency=true`, `SuppressDependenciesWhenPacking=true`.
+- Places `Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll` under `analyzers/dotnet/cs/`.
+- Includes `build/Puthukkon.Analyzers.props` that sets default `.globalconfig` (severities per mode).
+- Includes `tools/install.ps1`-free design (modern PackageReference only).
+
+### Puthukkon.Cli (net10.0, `dotnet tool`)
+
+```
+puthukkon scan | fix | report | rules | score
+```
+
+Pipeline:
+
+1. `MSBuildLocator.RegisterDefaults()` → `MSBuildWorkspace.OpenSolutionAsync`.
+2. For each project: `compilation.WithAnalyzers(puthukkonAnalyzers, options)` → `GetAnalyzerDiagnosticsAsync`.
+3. `scan` → aggregate → `IReportWriter` (Console, JSON, SARIF 2.1.0, HTML).
+4. `fix` → for each diagnostic group, get `CodeFixProvider` + `FixAllProvider` → apply → `workspace.TryApplyChanges` (or `--dry-run` → unified diff).
+5. `score` → modernization score (see below).
+
+Full spec: `docs/04-cli-spec.md`.
+
+## Modernization score
+
+Per project: `100 × (1 − weightedFindings / (KLOC × baseline))`, clamped 0–100, where each rule has a weight (warning = 3, suggestion = 1, info = 0.5). Baseline constant tuned against sample solutions in milestone M2. Reported per project, per category, and solution-wide, with trend when a previous JSON report is passed (`--compare`).
+
+## Roslyn version policy
+
+Analyzer projects reference the **lowest** `Microsoft.CodeAnalysis.CSharp(.Workspaces)` version that supports every VS/SDK we target, so the package loads everywhere. Starting point: Roslyn 4.8 (VS 2022 17.8 / .NET 8 SDK). Bump only through an ADR. The CLI can use the latest Roslyn because it hosts its own.
+
+## Supported environments
+
+| Host | Support |
+|---|---|
+| Visual Studio 2022 17.8+ / VS 2026 | ✅ |
+| JetBrains Rider | ✅ (Roslyn analyzers supported) |
+| VS Code + C# Dev Kit | ✅ |
+| `dotnet build` / MSBuild (SDK-style projects) | ✅ |
+| Legacy non-SDK `.csproj` (packages.config) | ⚠️ Analyzer works via PackageReference migration or `<Analyzer Include>`; documented workaround |
+| CLI on Windows | ✅ all project types |
+| CLI on Linux/macOS | ✅ SDK-style projects only |
+
+## Performance budget
+
+- No analyzer may allocate per-node closures in hot paths; cache symbols at compilation start.
+- Each analyzer < 2% of total analysis time on the benchmark solution (BenchmarkDotNet + `/reportanalyzer`).
+- Multi-statement pattern rules (PTK001, PTK007) run on `OperationBlock` scope, not per-node.
+
+## Security
+
+- No network, no telemetry in analyzers.
+- CLI telemetry: none in v1. If ever added — opt-in only, documented, ADR.
+- Package signed; CLI and analyzer assemblies strong-named.
