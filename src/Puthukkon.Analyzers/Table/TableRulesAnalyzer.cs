@@ -49,14 +49,14 @@ public sealed class TableRulesAnalyzer : DiagnosticAnalyzer
         {
             var switches = RuleSwitches.For(start.Options, start.CancellationToken);
             var suppressed = start.Compilation.Options.SpecificDiagnosticOptions;
-            var capabilities = CompilationCapabilities.Create(start.Compilation);
+            var setup = new RuleSetup(start.Compilation, start.CancellationToken);
             foreach (var rule in _rules)
             {
                 var id = rule.Descriptor.Id;
 
                 // Rules turned off cost nothing: in puthukkon.json, or with /nowarn and rule sets.
                 if (switches.IsEnabled(id) && !(suppressed.TryGetValue(id, out var level) && level == ReportDiagnostic.Suppress))
-                    rule.Register(start, capabilities);
+                    rule.Register(start, setup);
             }
         });
     }

@@ -303,7 +303,7 @@
       "fix": "hint",
       "requires": "Any",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK040",
@@ -483,7 +483,7 @@
       "fix": "hint",
       "requires": "Any",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK065",
@@ -517,7 +517,7 @@
       "fix": "hint",
       "requires": "Microsoft.Extensions.Logging",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK071",
@@ -635,7 +635,7 @@
       "severity": "suggestion",
       "fix": "hint",
       "requires": ".NET Framework 4.5+ or .NET",
-      "tier": "checks",
+      "tier": "complex",
       "implementation": "class"
     },
     {
@@ -899,7 +899,7 @@
       "fix": "hint",
       "requires": "OWIN / Katana",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK113",
@@ -1037,7 +1037,7 @@
       "fix": "hint",
       "requires": "Microsoft.Extensions.Caching.Hybrid",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK143",
@@ -1133,7 +1133,7 @@
       "fix": "hint",
       "requires": "EF6 or EF Core",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK156",
@@ -1163,7 +1163,7 @@
       "fix": "hint",
       "requires": "EF6 or EF Core with Microsoft.Extensions.DependencyInjection",
       "tier": "checks",
-      "implementation": "class"
+      "implementation": "checks"
     },
     {
       "id": "PTK170",

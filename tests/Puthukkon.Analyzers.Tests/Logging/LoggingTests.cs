@@ -5,7 +5,7 @@ using Puthukkon.CodeFixes.Logging;
 
 namespace Puthukkon.Analyzers.Tests.Logging;
 
-public class PTK070Tests : HintTests<PTK070_ConsoleLoggingAnalyzer>
+public class PTK070Tests : TableRuleTests
 {
     protected override string Positive => """
         using System;

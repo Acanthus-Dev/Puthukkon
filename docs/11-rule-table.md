@@ -94,8 +94,8 @@ The tier says **how much logic a rule needs**. It decides where the code goes.
 |---|---|---|---|---|---|
 | 1 | `usage` | "API X is used" | Only types and member names | `rules.json` (`"implementation": "json"`) | 21 |
 | 1b | `usage-filter` | "API X is used, unless…" | Like Tier 1, plus a small filter: replacement exists, not in a constructor, not where the SDK already warns, add a package, … | a `UsageAnalyzer` / `AsyncCounterpartAnalyzer` class | 35 |
-| 2 | `checks` | "This code shape, with these conditions" | **One** starting point, no state between callbacks, a chain of `if (…) return;` | `CheckRules.cs` (`"implementation": "checks"`) when shared checks carry it, otherwise its class | 47 |
-| 3 | `complex` | Anything more | Keeps state (start/end actions, collections), several starting points, data flow, or long and unlike any other rule | its own class | 44 |
+| 2 | `checks` | "This code shape, with these conditions" | **One** starting point, no state between callbacks, a chain of `if (…) return;` | `CheckRules.cs` (`"implementation": "checks"`) when shared checks carry it, otherwise its class | 46 |
+| 3 | `complex` | Anything more | Keeps state (start/end actions, collections), several starting points, data flow, or long and unlike any other rule | its own class | 45 |
 
 Deciding for a new rule:
 
@@ -141,8 +141,11 @@ The usual steps from the [authoring guide](03-rule-authoring-guide.md) stay: cat
 
    | Builder | Use |
    |---|---|
-   | `Rule.On<T>(descriptor, kinds)` | The starting point: an operation type and its `OperationKind`s |
+   | `Rule.On<T>(descriptor, kinds)` | Starts from an operation type and its `OperationKind`s. Reports the operation's code by default |
+   | `Rule.OnSymbol<T>(descriptor, kind)` | Starts from declared symbols (methods, types, properties). Reports the symbol's name at its declaration by default |
    | `.Requires("Type")` | Silent in projects without the type (golden rule 3). Checks see it as `context.RequiredType` |
+   | `.OnlyIf(capabilities => …)` | Silent unless the project passes the test, e.g. has the replacement API |
+   | `.RequiresEntityFramework()` | Silent without EF6 / EF Core; needed by the `Ef` checks. The EF lookup is shared by all rules of a compilation |
    | `.Where(check)` | A condition; checks run in order, cheap ones first. A small lambda is fine for a condition only this rule has |
    | `.Report(op => [...])` / `.Report((op, context) => [...])` | Message arguments; the default is the code that was found. The second form sees the options and capabilities |
    | `.At(Locations.X)` | Where to report; the default is the whole operation |
@@ -153,15 +156,24 @@ The usual steps from the [authoring guide](03-rule-authoring-guide.md) stay: cat
    | `When.CreatedPerCall` | the created object lives only as long as the method (not stored, returned, or created in a static constructor or `Main`) |
    | `When.NotInside(check)` | no enclosing operation passes `check`, up to the nearest lambda: reports a chain once |
    | `When.NoParameterOfType("Type")` | the containing method has no parameter of that type |
+   | `When.NotInEntryPoint` / `When.NotInTopLevelStatements` | not in `Main` (or its local functions) / not in top-level statements |
+   | `When.NotInLambda` | not inside a lambda |
+   | `When.NotInTypeEndingWith("Tests", …)` | in a type whose name has none of the endings |
+   | `When.InLoopUnconditionally` | in a loop, on every pass (no `if`, `?:` or `try` in between) |
    | `When.Mutated("Add", …)` | the value is assigned, or one of the methods is called on it |
+   | `Call.Named("M", …)` | a call to one of the methods, on any type: pair it with a check on the instance |
    | `Call.To("M", …)` / `Call.ToOrDerived("M", …)` | a call to one of the methods on the required type (or a type derived from it) |
+   | `Call.ToAnyOf(["T1", "T2"], "M", …)` | a call to one of the methods on one of the types |
    | `Call.WrittenOnAnInstance` | written as `x.M(...)` |
    | `Creation.OfRequiredType` / `Creation.ConstructorNotObsolete` | `new` of the required type / with a constructor the SDK does not mark obsolete |
-   | `Property.Named("P")` | a property of the required type with that name |
+   | `Property.Named("P")` / `Property.NamedOnDerived("P")` / `Property.IsStatic` | a property with that name on the required type (or a derived type) / a static property |
+   | `Method.Ordinary` / `Method.PublicApi` / `Method.Returns("T", …)` / `Method.TakesRequiredType` | symbol rules: an ordinary method / public method of a public type, not an override / returns one of the types, also as `Task<T>` / has a parameter of the required type |
+   | `Class.HasFieldOfRequiredType` / `Class.HasFieldOfAnyType("T", …)` | symbol rules: a field of the required type / of one of the types |
+   | `Ef.CalledOnContext` / `Ef.CreatesContext` | a call on a `DbContext` / `new` of a `DbContext` |
    | `SameInstance.AlsoCalls(m => …)` | used on a field or property that the same method also calls a matching method on |
    | `Locations.CreationSpan` / `Locations.MethodName` | report on `new T(...)` without the initializer / on the method name |
 
-   Rules with a code fix or several findings per operation are not supported by the builder yet; they keep their class.
+   Rules with a code fix, several findings per operation, or a syntax node as starting point are not supported by the builder; they keep their class.
 
    **Tier 1b and 3**: a class, as described in the authoring guide; `"implementation": "class"`.
 
@@ -207,9 +219,19 @@ Why some things are **not** in `rules.json`:
 |---|---|
 | Rules in `rules.json` | 147 |
 | `"implementation": "json"` (Tier 1, no class) | 21: PTK034, PTK065, PTK072, PTK073, PTK081, PTK100, PTK101, PTK105, PTK106, PTK110, PTK111, PTK130, PTK132, PTK150, PTK151, PTK171, PTK213, PTK214, PTK221, PTK222, PTK244 |
-| `"implementation": "checks"` (Tier 2) | 5: PTK003, PTK009, PTK015, PTK143, PTK241 |
-| `"implementation": "class"` | 121 |
+| `"implementation": "checks"` (Tier 2) | 12: PTK003, PTK009, PTK015, PTK035, PTK064, PTK070, PTK112, PTK142, PTK143, PTK155, PTK158, PTK241 |
+| `"implementation": "class"` | 114 |
 
-Tier 2 rules reviewed so far and kept as classes, because their logic is their own: PTK007, PTK008, PTK019, PTK051, PTK176. PTK004 was moved to Tier 1b ("WebClient is used, unless the SDK already marks it obsolete"). The Entity Framework rules (PTK099, PTK154, PTK155, PTK158) wait until checks can share the per-compilation `EntityFramework` helper.
+Every Tier 2 rule has been reviewed. These 34 keep their class, for the reason given:
+
+| Reason | Rules |
+|---|---|
+| Has a code fix (the builder carries no fixes) | PTK008, PTK043, PTK052, PTK062, PTK098, PTK156, PTK175, PTK177, PTK191, PTK223, PTK242, PTK282 |
+| Logic of its own, no shared check would carry it | PTK007, PTK016, PTK019, PTK033, PTK051, PTK060, PTK066, PTK091, PTK094, PTK096, PTK099, PTK102, PTK108, PTK134, PTK154, PTK157, PTK176 |
+| One action over several operation kinds, with logic of its own | PTK116, PTK240, PTK243 |
+| Starts from syntax; `Rule.OnSyntax` would serve only this rule | PTK220 |
+| Borderline: mostly MVVM-specific checks | PTK042 |
+
+Re-tiered during the review: PTK004 to Tier 1b (WebClient is used, unless the SDK already marks it obsolete) and PTK086 to Tier 3 (two separate actions: `lock` statements and `Monitor.Enter`).
 
 Next steps are in the [backlog](08-backlog.md) (T-901 onwards).

@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Caching;
 
 namespace Puthukkon.Analyzers.Tests.Caching;
 
-public class PTK142Tests : HintTests<PTK142_TwoLevelCacheAnalyzer>
+public class PTK142Tests : TableRuleTests
 {
     protected override string Positive =>
         """
