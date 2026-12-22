@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Puthukkon.Core;
 
 /// <summary>Severity as documented in the rules catalog.</summary>
@@ -25,7 +27,36 @@ public enum FixKind
     BehaviourNote,
 }
 
-/// <summary>Static description of a rule: the single source of truth for analyzers, fixes, CLI and docs tests.</summary>
+/// <summary>How much logic a rule needs. See <c>docs/11-rule-table.md</c>.</summary>
+public enum RuleTier
+{
+    /// <summary>Tier 1: "API X is used". The APIs are listed in <c>rules.json</c>.</summary>
+    Usage,
+
+    /// <summary>Tier 1b: "API X is used, unless…", e.g. only when the replacement exists.</summary>
+    UsageFilter,
+
+    /// <summary>Tier 2: one starting point and a chain of conditions, built from shared checks.</summary>
+    Checks,
+
+    /// <summary>Tier 3: keeps state, combines several starting points or follows data flow. Has its own class.</summary>
+    Complex,
+}
+
+/// <summary>Where the code of a rule lives.</summary>
+public enum RuleImplementation
+{
+    /// <summary>Nothing but data: the <see cref="RuleMetadata.Usages"/> in <c>rules.json</c>.</summary>
+    Json,
+
+    /// <summary>A declaration in <c>CheckRules.cs</c>, built from shared checks.</summary>
+    Checks,
+
+    /// <summary>Its own analyzer class, <c>PTKnnn_NameAnalyzer</c>.</summary>
+    Class,
+}
+
+/// <summary>Static description of a rule, read from <c>rules.json</c>: the single source of truth for analyzers, fixes, CLI and docs tests.</summary>
 public sealed record RuleMetadata(
     string Id,
     string Category,
@@ -34,6 +65,18 @@ public sealed record RuleMetadata(
     FixKind Fix,
     string Requires)
 {
+    /// <summary>How much logic the rule needs.</summary>
+    public RuleTier Tier { get; init; } = RuleTier.Complex;
+
+    /// <summary>Where the code of the rule lives.</summary>
+    public RuleImplementation Implementation { get; init; } = RuleImplementation.Class;
+
+    /// <summary>False for rules users have to turn on themselves.</summary>
+    public bool EnabledByDefault { get; init; } = true;
+
+    /// <summary>The APIs a <see cref="RuleImplementation.Json"/> rule looks for; empty for the others.</summary>
+    public ImmutableArray<Usage> Usages { get; init; } = ImmutableArray<Usage>.Empty;
+
     /// <summary>True when the rule has a code fix (possibly only in some modes).</summary>
     public bool HasFix => Fix != FixKind.Hint;
 

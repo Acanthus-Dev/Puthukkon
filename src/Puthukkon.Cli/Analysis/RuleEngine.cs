@@ -13,11 +13,12 @@ namespace Puthukkon.Cli.Analysis;
 /// </summary>
 internal static class RuleEngine
 {
-    private static readonly ImmutableDictionary<string, DiagnosticAnalyzer> Analyzers =
-        Instances<PuthukkonAnalyzer>().ToImmutableDictionary(a => a.SupportedDiagnostics[0].Id, a => (DiagnosticAnalyzer)a);
+    /// <summary>Every analyzer: one per rule with its own class, plus the table analyzer that runs the others.</summary>
+    private static readonly ImmutableArray<DiagnosticAnalyzer> Analyzers =
+        [.. Instances<DiagnosticAnalyzer>(typeof(PuthukkonAnalyzer).Assembly).OrderBy(a => a.GetType().Name, StringComparer.Ordinal)];
 
     private static readonly ImmutableDictionary<string, PuthukkonCodeFixProvider> Fixes =
-        Instances<PuthukkonCodeFixProvider>().ToImmutableDictionary(f => f.RuleId);
+        Instances<PuthukkonCodeFixProvider>(typeof(PuthukkonCodeFixProvider).Assembly).ToImmutableDictionary(f => f.RuleId);
 
     public static PuthukkonCodeFixProvider? FixFor(string ruleId) => Fixes.GetValueOrDefault(ruleId);
 
@@ -33,10 +34,11 @@ internal static class RuleEngine
         var ids = rules.Select(r => r.Id).ToHashSet();
         var crashes = new List<string>();
         var withAnalyzers = compilation.WithAnalyzers(
-            [.. Analyzers.Where(a => ids.Contains(a.Key)).OrderBy(a => a.Key, StringComparer.Ordinal).Select(a => a.Value)],
+            [.. Analyzers.Where(a => a.SupportedDiagnostics.Any(d => ids.Contains(d.Id)))],
             new CompilationWithAnalyzersOptions(
                 new AnalyzerOptions(
-                    project.AnalyzerOptions.AdditionalFiles,
+                    // The CLI has already merged puthukkon.json with the command line; the copy the package adds would undo --rules.
+                    [.. project.AnalyzerOptions.AdditionalFiles.Where(f => !RuleSwitches.IsConfigFile(f.Path))],
                     new OverridingOptionsProvider(project.AnalyzerOptions.AnalyzerConfigOptionsProvider, options)),
                 onAnalyzerException: (e, analyzer, _) =>
                 {
@@ -57,8 +59,8 @@ internal static class RuleEngine
             .ThenBy(d => d.Id, StringComparer.Ordinal)];
     }
 
-    private static IEnumerable<T> Instances<T>() =>
-        typeof(T).Assembly
+    private static IEnumerable<T> Instances<T>(System.Reflection.Assembly assembly) =>
+        assembly
             .GetTypes()
             .Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(T)))
             .Select(t => (T)Activator.CreateInstance(t)!);

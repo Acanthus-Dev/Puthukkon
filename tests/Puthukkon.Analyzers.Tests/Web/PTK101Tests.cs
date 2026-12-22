@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Web;
 
 namespace Puthukkon.Analyzers.Tests.Web;
 
-public class PTK101Tests : HintTests<PTK101_WebApiControllerAnalyzer>
+public class PTK101Tests : TableRuleTests
 {
     protected override string Positive =>
         """

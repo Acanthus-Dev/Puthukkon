@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Upgrade;
 
 namespace Puthukkon.Analyzers.Tests.Upgrade;
 
-public class PTK221Tests : HintTests<PTK221_AssemblyLoadAnalyzer>
+public class PTK221Tests : TableRuleTests
 {
     protected override string Positive =>
         """

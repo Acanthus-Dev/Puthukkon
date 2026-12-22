@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Http;
 
 namespace Puthukkon.Analyzers.Tests.Http;
 
-public class PTK009Tests : HintTests<PTK009_DefaultHeadersAnalyzer>
+public class PTK009Tests : TableRuleTests
 {
     protected override string Positive =>
         """

@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Web;
 
 namespace Puthukkon.Analyzers.Tests.Web;
 
-public class PTK111Tests : HintTests<PTK111_MapPathAnalyzer>
+public class PTK111Tests : TableRuleTests
 {
     protected override string Positive =>
         """

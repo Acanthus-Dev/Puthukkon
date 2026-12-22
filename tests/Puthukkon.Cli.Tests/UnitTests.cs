@@ -179,3 +179,53 @@ public class ScanTargetTests
         Assert.Equal(ExitCodes.InvalidArguments, Assert.Throws<CliException>(() => ScanTarget.Resolve(folder.Path)).ExitCode);
     }
 }
+
+public class RuleEngineTests
+{
+    private static Microsoft.CodeAnalysis.Project Project(string? puthukkonJson)
+    {
+        var workspace = new Microsoft.CodeAnalysis.AdhocWorkspace();
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Where(p => !Path.GetFileName(p).StartsWith("Puthukkon.", StringComparison.Ordinal))
+            .Select(p => Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(p));
+        var project = workspace.AddProject("App", Microsoft.CodeAnalysis.LanguageNames.CSharp)
+            .WithCompilationOptions(new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary))
+            .WithMetadataReferences(references)
+            .AddDocument("C.cs", "public class C { object M() => new System.Collections.ArrayList(); }", filePath: "/app/C.cs").Project;
+        return puthukkonJson is null ? project : project.AddAdditionalDocument("puthukkon.json", puthukkonJson, filePath: "/app/puthukkon.json").Project;
+    }
+
+    [Fact]
+    public async Task Runs_rules_from_the_table()
+    {
+        var diagnostics = await RuleEngine.AnalyzeAsync(Project(null), [Puthukkon.Core.RuleCatalog.Find("PTK171")!], new Dictionary<string, string>(), default);
+        Assert.Equal("PTK171", Assert.Single(diagnostics).Id);
+    }
+
+    [Fact]
+    public async Task The_command_line_selection_wins_over_the_projects_puthukkon_json()
+    {
+        // The CLI reads puthukkon.json itself and merges it with --rules; the copy the package adds must not undo that.
+        var diagnostics = await RuleEngine.AnalyzeAsync(
+            Project("""{ "excludeRules": ["PTK171"] }"""), [Puthukkon.Core.RuleCatalog.Find("PTK171")!], new Dictionary<string, string>(), default);
+        Assert.Equal("PTK171", Assert.Single(diagnostics).Id);
+    }
+}
+
+public class ConfigSchemaTests
+{
+    private static readonly string Root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
+
+    [Fact]
+    public void Rules_json_matches_its_schema() =>
+        ReportTests.AssertValid("rules.schema.json", File.ReadAllText(Path.Combine(Root, "src", "Puthukkon.Core", "rules.json")));
+
+    [Fact]
+    public void A_full_puthukkon_json_matches_its_schema() => ReportTests.AssertValid("puthukkon.schema.json", """
+        {
+          "$schema": "https://raw.githubusercontent.com/SamuraiKenshin/Puthukkon/main/docs/schemas/puthukkon.schema.json",
+          "mode": "standard", "severity": "suggestion", "rules": ["http", "PTK010"], "excludeRules": ["PTK030"], "project": "src/*",
+          "exclude": ["**/Migrations/**"], "baseline": ".puthukkon-baseline.json", "failOn": "new", "options": { "json.target": "system_text_json" }
+        }
+        """);
+}

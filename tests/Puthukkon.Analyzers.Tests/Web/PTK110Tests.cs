@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
-using Puthukkon.Analyzers.Web;
 
 namespace Puthukkon.Analyzers.Tests.Web;
 
-public class PTK110Tests : HintTests<PTK110_SessionStateAnalyzer>
+public class PTK110Tests : TableRuleTests
 {
     protected override string Positive =>
         """

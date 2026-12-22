@@ -124,7 +124,7 @@ public class ReportTests
         Assert.Equal(ExitCodes.InvalidArguments, await new TestHost(folder.Path).RunAsync("report", "r.json"));
     }
 
-    private static void AssertValid(string schemaFile, string json)
+    internal static void AssertValid(string schemaFile, string json)
     {
         // Parsing registers the schema globally, which works only once.
         // The SARIF schema is draft 4, which the library does not know; it only uses keywords that draft 7 has too.

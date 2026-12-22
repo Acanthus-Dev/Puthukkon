@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Puthukkon.Core;
 
 namespace Puthukkon.Analyzers.Upgrade;
 
