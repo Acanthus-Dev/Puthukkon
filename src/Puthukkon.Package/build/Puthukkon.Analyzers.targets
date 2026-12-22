@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Imported after the project file, so <PuthukkonMode> can be set in the project or in Directory.Build.props.
+    Anything in .editorconfig wins over these defaults.
+  -->
+  <PropertyGroup>
+    <PuthukkonMode Condition="'$(PuthukkonMode)' == ''">standard</PuthukkonMode>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)config/puthukkon.$(PuthukkonMode.ToLowerInvariant()).globalconfig')">
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)config/puthukkon.$(PuthukkonMode.ToLowerInvariant()).globalconfig" />
+  </ItemGroup>
+</Project>

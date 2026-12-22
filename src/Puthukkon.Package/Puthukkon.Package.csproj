@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>Puthukkon.Analyzers</PackageId>
+    <Description>Roslyn analyzers and code fixes that find legacy C# patterns and rewrite them with modern .NET APIs. Works in .NET Framework 4.7.2 to .NET 10 projects.</Description>
+    <PackageTags>roslyn;analyzer;codefix;modernization;refactoring;dotnet</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoPackageAnalysis>true</NoPackageAnalysis>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddAnalyzersToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Puthukkon.Analyzers/Puthukkon.Analyzers.csproj" />
+    <ProjectReference Include="../Puthukkon.CodeFixes/Puthukkon.CodeFixes.csproj" />
+    <ProjectReference Include="../Puthukkon.Core/Puthukkon.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md;../../eng/icon.png" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="build/**" Pack="true" PackagePath="build/;buildTransitive/" />
+  </ItemGroup>
+  <Target Name="AddAnalyzersToPackage" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(OutputPath)Puthukkon.Analyzers.dll;$(OutputPath)Puthukkon.CodeFixes.dll;$(OutputPath)Puthukkon.Core.dll" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
+</Project>

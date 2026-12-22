@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- The public id belongs to Puthukkon.Package; NuGet refuses two projects with the same one. -->
+    <PackageId>Puthukkon.Analyzers.Assembly</PackageId>
     <TargetFramework>netstandard2.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
