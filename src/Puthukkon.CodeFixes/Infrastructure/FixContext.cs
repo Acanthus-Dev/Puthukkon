@@ -15,6 +15,11 @@ public sealed class FixContext(Document document, SyntaxNode root, SemanticModel
     private readonly SortedSet<string> _usingsToAdd = new(System.StringComparer.Ordinal);
     private readonly SortedSet<string> _usingsToTrim = new(System.StringComparer.Ordinal);
 
+    private readonly HashSet<SyntaxNode> _done = [];
+
+    /// <summary>True the first time it is called for a node; keeps fix-all from editing shared nodes twice.</summary>
+    public bool Once(SyntaxNode node) => _done.Add(node);
+
     public Document Document { get; } = document;
 
     public SyntaxNode Root { get; } = root;
