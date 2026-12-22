@@ -1,0 +1,28 @@
+﻿Legacy472.WebApi/PortClient.cs:25 PTK001 Warning fixable
+Legacy472.WebApi/PortClient.cs:25 PTK050 Info
+Legacy472.WebApi/PortClient.cs:32 PTK050 Info
+Legacy472.WebApi/PortClient.cs:34 PTK002 Warning fixable
+Legacy472.WebApi/PortClient.cs:40 PTK010 Warning
+Legacy472.WebApi/PortClient.cs:45 PTK005 Info
+Legacy472.WebApi/PortClient.cs:52 PTK001 Warning fixable
+Legacy472.WebApi/PortClient.cs:52 PTK050 Info
+Legacy472.WebApi/PortClient.cs:57 PTK012 Warning fixable
+Legacy472.WebApi/PortClient.cs:66 PTK003 Warning
+Legacy472.WebApi/PortClient.cs:74 PTK004 Warning
+Legacy472.WebApi/PortRepository.cs:3 PTK062 Info
+Legacy472.WebApi/PortRepository.cs:14 PTK080 Info
+Legacy472.WebApi/PortRepository.cs:30 PTK031 Info
+Legacy472.WebApi/PortRepository.cs:32 PTK061 Warning
+Legacy472.WebApi/PortRepository.cs:37 PTK060 Info
+Legacy472.WebApi/PortRepository.cs:53 PTK030 Info
+Legacy472.WebApi/PortsController.cs:9 PTK101 Info
+Legacy472.WebApi/PortsController.cs:24 PTK071 Suggestion fixable
+Legacy472.WebApi/PortsController.cs:30 PTK070 Suggestion
+Legacy472.WebApi/PortsController.cs:36 PTK011 Warning fixable
+Legacy472.WebApi/PortsController.cs:38 PTK030 Info
+Legacy472.WebApi/PortsController.cs:39 PTK071 Suggestion fixable
+Legacy472.Wpf/PortViewModel.cs:19 PTK040 Suggestion fixable
+Legacy472.Wpf/PortViewModel.cs:25 PTK040 Suggestion fixable
+Legacy472.Wpf/PortViewModel.cs:40 PTK041 Suggestion fixable
+Legacy472.Wpf/PortViewModel.cs:42 PTK041 Suggestion fixable
+Legacy472.Wpf/ViewModelBase.cs:7 PTK042 Info

@@ -22,6 +22,7 @@ Analyze a `.sln`, `.slnx`, `.csproj` or folder and report findings.
 | `--fail-on <none\|new\|any>` | `none` | CI gate (see exit codes) |
 | `--baseline <file>` | – | Baseline file; findings in it are ignored (`--fail-on new`) |
 | `--configuration`, `--framework` | – | Passed to MSBuild |
+| `--verbose` | false | Show all messages from MSBuild while loading |
 
 ### `puthukkon fix <path>`
 
@@ -31,9 +32,10 @@ Apply code fixes.
 |---|---|---|
 | `--rules <ids>` | **required** | Fixes are opt-in per rule — never "fix everything" by default |
 | `--dry-run` | false | Print unified diff, change nothing |
-| `--mode` | `standard` | Behaviour-note fixes only run in `aggressive` |
+| `--mode` | from config, else `standard` | Behaviour-note fixes only run in `aggressive` |
+| `--project`, `--exclude`, `--configuration`, `--framework`, `--verbose` | – | Same as for `scan` |
 | `--interactive` | false | Confirm each file |
-| `--max-files <n>` | – | Safety limit |
+| `--max-files <n>` | – | Change only the first *n* files |
 | `--verify-build` | true | Build after fixing; roll back files of any project that fails |
 
 Refuses to run on a dirty git working tree unless `--allow-dirty`.
@@ -48,11 +50,13 @@ Print modernization score per project + solution (shortcut for scan with score-o
 
 ### `puthukkon rules`
 
-List rules: ID, category, severity, fixable, requires, status. `--format markdown` regenerates the catalog summary table.
+List rules: ID, category, title, fix, severity. `--format markdown` and `--format json` print the same with requirements and links.
 
 ### `puthukkon baseline <path>`
 
-Write a baseline file of current findings so a legacy codebase can adopt the CI gate without fixing everything first.
+Write a baseline file (default `.puthukkon-baseline.json` next to the solution) of current findings so a legacy codebase can adopt the CI gate without fixing everything first. Entries are fingerprints of rule, file and flagged code: moving code within a file does not make it new, a second copy does.
+
+`--fail-on new` needs `--baseline` or `--compare`.
 
 ### `puthukkon init`
 
@@ -78,7 +82,23 @@ Create `.editorconfig` section with Puthukkon defaults and (optionally) add the 
 
 ## Configuration precedence
 
-CLI flags → `puthukkon.json` (repo root, optional) → `.editorconfig`/`.globalconfig` → rule defaults.
+CLI flags → `puthukkon.json` (optional; next to the solution or in a parent folder up to the repository root) → `.editorconfig`/`.globalconfig` → rule defaults.
+
+```jsonc
+{
+  "mode": "standard",                     // conservative | standard | aggressive
+  "severity": "suggestion",               // info | suggestion | warning
+  "rules": ["http", "PTK010"],            // default: all
+  "excludeRules": ["PTK030"],
+  "project": "src/*",
+  "exclude": ["**/Migrations/**"],
+  "baseline": ".puthukkon-baseline.json", // relative to this file
+  "failOn": "new",                        // none | new | any
+  "options": { "json.target": "system_text_json" } // other puthukkon.* keys
+}
+```
+
+Unknown keys are an error, so typos do not go unnoticed.
 
 ## CI examples
 
@@ -99,6 +119,8 @@ CLI flags → `puthukkon.json` (repo root, optional) → `.editorconfig`/`.globa
 ## Implementation notes
 
 - `System.CommandLine` for parsing; `Spectre.Console` for console output.
-- `Microsoft.Build.Locator` must be registered before any MSBuild type loads (separate method, `[MethodImpl(NoInlining)]`).
+- MSBuild runs in Roslyn's build host process; no locator is needed (ADR-0006).
 - Load analyzers/fixes from the CLI's own copy of `Puthukkon.Analyzers.dll` / `CodeFixes.dll` (same build as NuGet) — not from the project's package reference — so CLI behaviour is version-pinned.
-- Workspace diagnostics (`workspace.WorkspaceFailed`) collected and shown with `--verbose`.
+- Workspace diagnostics are collected and shown with `--verbose`. A project that is missing, has no references or is not restored ends with exit code 3 instead of a partial result.
+- A multi-targeted project is reported once. A finding is only fixable when every target framework offers the fix.
+- A file linked into several projects is reported for the project it lies in.

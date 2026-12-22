@@ -1,0 +1,33 @@
+# Fails a pull request that adds legacy patterns and shows them in the "Security" tab and on the changed lines.
+# Create the baseline once with: puthukkon baseline .
+name: puthukkon
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest # use windows-latest for .NET Framework projects in the old project format
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet tool install -g Puthukkon.Cli --prerelease
+      - run: dotnet restore
+      - run: puthukkon scan . --report console,sarif,html --output out --baseline .puthukkon-baseline.json --fail-on new
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: out/puthukkon.sarif
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: puthukkon-report
+          path: out/

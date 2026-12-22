@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>puthukkon</ToolCommandName>
+    <PackageId>Puthukkon.Cli</PackageId>
+    <Description>Command line front end of Puthukkon: scan, fix and report legacy C# patterns across a solution.</Description>
+    <PackageTags>dotnet-tool;roslyn;modernization;refactoring;cli</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" VersionOverride="$(RoslynHostVersion)" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+    <PackageReference Include="Spectre.Console" />
+    <PackageReference Include="System.CommandLine" />
+    <ProjectReference Include="../Puthukkon.Analyzers/Puthukkon.Analyzers.csproj" />
+    <ProjectReference Include="../Puthukkon.CodeFixes/Puthukkon.CodeFixes.csproj" />
+    <ProjectReference Include="../Puthukkon.Core/Puthukkon.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Reports/report.css;Reports/report.js" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../docs/rules/PTK*.md" LogicalName="rules/%(Filename).md" Visible="false" />
+    <None Include="../../README.md;../../eng/icon.png" Pack="true" PackagePath="/" Visible="false" />
+    <InternalsVisibleTo Include="Puthukkon.Cli.Tests" Key="0024000004800000140100000602000000240000525341310008000001000100f3c1301e5cb646da9818ce44186826be89deee63a8f3c81bb534109967110089798448a96ecfee3e648642d40a9b1f9d8b0383fc0e76ee7caeb1b6c1f97c72c5c4ade4dffe70fc51cc5d79095709104c328b6cce6733515294ff571e5296db3cb56ee07c0b259445ce1dfd291a98aedc73680fcf089d23df76e207c4aa511bc386cb161d63185e0fab34b30951780518098c197c3544a8018fae44b89c0c86928ced14ba097101ce56891d48e22eb521ebb6e8b6d8f75c0ee4fc7630a1b79fdeead98ce53c6c7f4bafe89f8000f8d9a3452c60d8f7dea5106c1597592d56bab8872532e671240eea860eb1f02d38438259c4640c942eb2b3e3e763be7bd9d7c2" />
+  </ItemGroup>
+</Project>

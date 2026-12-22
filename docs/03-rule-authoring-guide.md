@@ -25,67 +25,86 @@ public static readonly DiagnosticDescriptor PTK001 = new(
     customTags: ["Puthukkon", "Modernization"]);
 ```
 
-Add the rule to `RuleMetadata` (ID, category, weight, behaviour-note flag, required capabilities) and to `AnalyzerReleases.Unshipped.md`.
+Add the rule to `RuleCatalog` in Core (ID, category, weight, behaviour-note flag, required capabilities) and to `AnalyzerReleases.Unshipped.md`.
 
 ## 3. Analyzer skeleton
 
 ```csharp
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class PTK001_ManualJsonDeserializationAnalyzer : DiagnosticAnalyzer
+public sealed class PTK012_ThreadSleepAnalyzer() : PuthukkonAnalyzer(Descriptors.PTK012)
 {
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Descriptors.PTK001];
-
-    public override void Initialize(AnalysisContext context)
+    protected override void Start(CompilationStartAnalysisContext context, CompilationCapabilities capabilities)
     {
-        context.EnableConcurrentExecution();
-        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        if (capabilities.GetType("System.Threading.Thread") is not { } thread)   // type not present → rule silent
+            return;
 
-        context.RegisterCompilationStartAction(start =>
-        {
-            var caps = CompilationCapabilities.Create(start.Compilation);
-            var symbols = Ptk001Symbols.TryCreate(start.Compilation);   // cache well-known symbols once
-            if (symbols is null) return;                                // types not present → rule silent
-
-            start.RegisterOperationBlockAction(block => Analyze(block, symbols, caps));
-        });
+        context.RegisterOperationAction(c => { /* ... */ c.ReportDiagnostic(Finding(location, fix: "Delay", args: [name])); },
+            OperationKind.Invocation);
     }
 }
 ```
 
+The base class sets concurrency, skips generated code and resolves capabilities once per compilation.
+
 Rules:
-- Cache symbols at compilation start; compare with `SymbolEqualityComparer.Default`.
+- Cache symbols at compilation start; compare with `SymbolEqualityComparer.Default` (`symbol.Is(other)`).
 - Match on **symbols**, not names (`JsonConvert.DeserializeObject` must resolve to `Newtonsoft.Json.JsonConvert`).
-- Put everything the fix needs into `Diagnostic.Properties` (variant name, variable names to remove).
-- Report on the narrowest meaningful location; put extra statements in `additionalLocations`.
+- An operation kind can have several types (`OperationKind.Loop` covers `for`, `foreach` and `while`): test, do not cast.
+- `Finding(..., fix: null)` means "no fix for this occurrence"; say why in the message with `Suffix.NoFix(...)`. The IDE, fix-all and the CLI all read this.
+- Put everything the fix needs into `Diagnostic.Properties`.
+- Put patterns that analyzer and fix both match into Core.
+- Report on the narrowest meaningful location.
 - Read options via `PuthukkonOptions.For(context.Options, tree)`.
+
+Rules that only recognise the use of a type or member do not need their own class; see *Usage rules* below.
+
+### Usage rules
+
+Many hints only depend on the use of a type or member. They derive from `UsageAnalyzer`, name the APIs and override what narrows the match:
+
+```csharp
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class PTK087_BlockingCollectionAnalyzer() : UsageAnalyzer(
+    Descriptors.PTK087, Usage.New("System.Collections.Concurrent.BlockingCollection`1"))
+{
+    protected override string Note(CompilationCapabilities capabilities) =>
+        capabilities.HasType("System.Threading.Channels.Channel`1") ? Suffix.None : Suffix.AddPackage("System.Threading.Channels");
+}
+```
+
+| Member | Use |
+|---|---|
+| `Usage.New` / `Call` / `Member` / `Derive` / `Attribute` | What counts as a use: constructor, method, property or field, base type, attribute |
+| `AppliesTo` | Whether the rule makes sense in this project, e.g. because the replacement exists |
+| `Accepts` | Looks at one match, e.g. only in loops or async functions |
+| `SkipObsolete` | Silent where the SDK marks the API `[Obsolete]`, so nothing is reported twice |
+| `Note` | Message argument 1, e.g. the missing package. Argument 0 is the API |
+
+Calls with an async counterpart derive from `AsyncCounterpartAnalyzer`; the fix is `AwaitCounterpartCodeFix`.
 
 ## 4. Code fix skeleton
 
 ```csharp
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(PTK001_ManualJsonDeserializationCodeFix)), Shared]
-public sealed class PTK001_ManualJsonDeserializationCodeFix : CodeFixProvider
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(PTK013_StartNewCodeFix)), Shared]
+public sealed class PTK013_StartNewCodeFix() : PuthukkonCodeFixProvider("PTK013", FixResources.PTK013_Fix)
 {
-    public override ImmutableArray<string> FixableDiagnosticIds => ["PTK001"];
-    public override FixAllProvider GetFixAllProvider() => WellKnownFixAllProviders.BatchFixer;
-
-    public override async Task RegisterCodeFixesAsync(CodeFixContext context)
+    protected override void Apply(FixContext context, Diagnostic diagnostic, SyntaxNode node)
     {
-        var diagnostic = context.Diagnostics[0];
-        var variant = diagnostic.Properties["Variant"];
-        context.RegisterCodeFix(
-            CodeAction.Create(
-                title: Resources.PTK001_FixTitle,
-                createChangedDocument: ct => ApplyAsync(context.Document, diagnostic, ct),
-                equivalenceKey: $"PTK001.{variant}"),
-            diagnostic);
+        context.Editor.ReplaceNode(node, /* new node */);
+        context.AddUsing("System.Threading.Tasks");
     }
 }
 ```
 
+`Apply` is called once per finding, always with nodes of the original tree (ADR-0005).
+
 Rules:
 - Preserve leading/trailing trivia of replaced statements (comments must survive).
-- Add usings with `ImportAdder.AddImportsAsync` after annotating new nodes with `Simplifier.AddImportsAnnotation`.
-- Remove usings that became unused only if the fix introduced the removal (e.g. `Newtonsoft.Json` no longer referenced in the file).
+- Use `context.TypeName` / `context.ImportedMember` for type references: they add the using and shorten the name.
+- Call `context.TrimUsing` for namespaces the fix may have made unnecessary; it only removes them if they are unused.
+- When several findings can share a node, guard with `context.Once(node)`.
+- A call or `new` can stand alone as a statement, most other expressions cannot. Skip those with `operation.IsDiscarded()` if the fix returns another kind of expression.
+- Making something lazy or eager changes when it runs. Check what happens in between.
 - Never produce code that fails to compile — the test harness verifies this.
 
 ## 5. Tests (mandatory matrix)
@@ -103,6 +122,8 @@ File: `tests/Puthukkon.Analyzers.Tests/Http/PTK001Tests.cs`
 | 7 | Capability via package on net472 → full fix | net472 + package |
 | 8 | Options: severity/mode/config keys honoured | net10 |
 | 9 | Generated code (`.g.cs`, `[GeneratedCode]`) not flagged | net10 |
+
+Libraries that are too large or too old for the tests are declared in `Stubs.cs`. `RobustnessTests` runs all rules on unusual, broken and unfinished code; a new rule is included automatically.
 
 Use markup syntax: `{|PTK001:...|}` for expected spans, `[|...|]` when only one rule in the test.
 

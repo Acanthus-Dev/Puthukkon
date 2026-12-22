@@ -1,0 +1,114 @@
+﻿{
+  "schemaVersion": 1,
+  "toolVersion": "1.2.3",
+  "timestamp": "2026-01-02T03:04:05+00:00",
+  "solution": "Shop.slnx",
+  "mode": "standard",
+  "score": {
+    "value": 89.5,
+    "weightedFindings": 10.5,
+    "lines": 2000,
+    "categories": {
+      "Async": 99,
+      "Config": 99.5,
+      "Guards": 97,
+      "Http": 94
+    }
+  },
+  "projects": [
+    {
+      "name": "Lib",
+      "path": "Lib/Lib.csproj",
+      "frameworks": [],
+      "score": {
+        "value": 84,
+        "weightedFindings": 4,
+        "lines": 500,
+        "categories": {
+          "Async": 96,
+          "Guards": 88
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "PTK013",
+          "severity": "suggestion",
+          "file": "Lib/A.cs",
+          "line": 1,
+          "column": 5,
+          "endLine": 1,
+          "endColumn": 9,
+          "message": "Message for <PTK013>",
+          "fixable": false,
+          "fingerprint": "c1ee40807fd5514b"
+        },
+        {
+          "ruleId": "PTK020",
+          "severity": "error",
+          "file": "Lib/A.cs",
+          "line": 2,
+          "column": 5,
+          "endLine": 2,
+          "endColumn": 9,
+          "message": "Message for <PTK020>",
+          "fixable": true,
+          "fingerprint": "9b6bd16ce449d76c"
+        }
+      ]
+    },
+    {
+      "name": "Web",
+      "path": "Web/Web.csproj",
+      "frameworks": [],
+      "score": {
+        "value": 91.3,
+        "weightedFindings": 6.5,
+        "lines": 1500,
+        "categories": {
+          "Config": 99.3,
+          "Http": 92
+        }
+      },
+      "findings": [
+        {
+          "ruleId": "PTK001",
+          "severity": "warning",
+          "file": "Web/My File.cs",
+          "line": 10,
+          "column": 5,
+          "endLine": 10,
+          "endColumn": 9,
+          "message": "Message for <PTK001>",
+          "fixable": true,
+          "fingerprint": "8340df23e1c5b8d0"
+        },
+        {
+          "ruleId": "PTK001",
+          "severity": "warning",
+          "file": "Web/My File.cs",
+          "line": 20,
+          "column": 5,
+          "endLine": 20,
+          "endColumn": 9,
+          "message": "Message for <PTK001>",
+          "fixable": true,
+          "fingerprint": "8340df23e1c5b8d0"
+        },
+        {
+          "ruleId": "PTK030",
+          "severity": "info",
+          "file": "Web/Config.cs",
+          "line": 3,
+          "column": 5,
+          "endLine": 3,
+          "endColumn": 9,
+          "message": "Message for <PTK030>",
+          "fixable": false,
+          "fingerprint": "43e2eb7b4fb54310",
+          "key": "Timeout"
+        }
+      ]
+    }
+  ],
+  "suppressed": 0
+}

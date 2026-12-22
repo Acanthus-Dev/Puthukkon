@@ -1,0 +1,24 @@
+# Fails a build that adds legacy patterns. Create the baseline once with: puthukkon baseline .
+# The SARIF file shows up in the "Scans" tab when the "SARIF SAST Scans Tab" extension is installed.
+trigger:
+  - main
+
+pool:
+  vmImage: windows-latest # also loads .NET Framework projects in the old project format
+
+steps:
+  - task: UseDotNet@2
+    inputs:
+      packageType: sdk
+      version: 10.0.x
+  - script: dotnet tool install -g Puthukkon.Cli --prerelease
+    displayName: Install Puthukkon
+  - script: dotnet restore
+    displayName: Restore
+  - script: puthukkon scan . --report console,sarif,html --output $(Build.ArtifactStagingDirectory)/puthukkon --baseline .puthukkon-baseline.json --fail-on new
+    displayName: Scan
+  - task: PublishBuildArtifacts@1
+    condition: always()
+    inputs:
+      pathToPublish: $(Build.ArtifactStagingDirectory)/puthukkon
+      artifactName: CodeAnalysisLogs

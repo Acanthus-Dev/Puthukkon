@@ -1,0 +1,37 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+    <!-- Minimum Roslyn for the shipped analyzers. Changing it needs an ADR (see ADR-0002). -->
+    <RoslynPinnedVersion>4.8.0</RoslynPinnedVersion>
+    <!-- Roslyn that hosts the analyzers in the CLI and in tests. -->
+    <RoslynHostVersion Condition="'$(RoslynHostVersion)' == ''">5.13.0</RoslynHostVersion>
+  </PropertyGroup>
+  <ItemGroup Label="Analyzers">
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynPinnedVersion)" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynPinnedVersion)" />
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+    <PackageVersion Include="PolySharp" Version="1.17.1" />
+  </ItemGroup>
+  <ItemGroup Label="CLI">
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="$(RoslynHostVersion)" />
+    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="System.CommandLine" Version="2.0.16" />
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
+    <!-- JsonSchema.Net 9+ and Verify 33+ need a paid licence or a declared exemption. These are the last MIT versions. -->
+    <PackageVersion Include="JsonSchema.Net" Version="8.0.5" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="Verify.XunitV3" Version="32.0.1" />
+    <!-- Lifts a vulnerable transitive dependency of the Roslyn testing packages. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>

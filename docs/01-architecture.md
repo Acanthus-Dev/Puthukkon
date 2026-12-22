@@ -57,36 +57,36 @@ Shared, dependency-light helpers. Packed inside the analyzer NuGet (not a separa
 
 - One `CodeFixProvider` per fixable rule.
 - Uses `SyntaxGenerator` where possible (language-agnostic, future-proof), `SyntaxFactory` where needed.
-- Annotates new nodes with `Simplifier.Annotation` and `Formatter.Annotation`; adds `using`s via `ImportAdder`.
-- Fix-all: `WellKnownFixAllProviders.BatchFixer` by default; custom `FixAllProvider` for multi-statement rewrites (PTK001) where batch merge conflicts.
-- Equivalence keys: `"PTK001"`, plus variants (`"PTK001.Post"`), so "Fix all" applies one consistent choice.
+- All fixes derive from `PuthukkonCodeFixProvider`, which applies all findings of a rule in one document at once. Single fix, fix-all and the CLI share that path (ADR-0005).
+- Usings are added and trimmed by the base class; new nodes carry `Simplifier.Annotation` and `Formatter.Annotation`.
+- Equivalence key: the rule ID.
 
 ### Puthukkon.Package
 
 - `IncludeBuildOutput=false`, `DevelopmentDependency=true`, `SuppressDependenciesWhenPacking=true`.
 - Places `Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll` under `analyzers/dotnet/cs/`.
-- Includes `build/Puthukkon.Analyzers.props` that sets default `.globalconfig` (severities per mode).
+- Includes `build/Puthukkon.Analyzers.targets`, which passes the `.globalconfig` for the MSBuild property `PuthukkonMode` (default `standard`) to the compiler. `.editorconfig` wins over it.
 - Includes `tools/install.ps1`-free design (modern PackageReference only).
 
 ### Puthukkon.Cli (net10.0, `dotnet tool`)
 
 ```
-puthukkon scan | fix | report | rules | score
+puthukkon scan | fix | report | rules | score | baseline | init
 ```
 
 Pipeline:
 
-1. `MSBuildLocator.RegisterDefaults()` → `MSBuildWorkspace.OpenSolutionAsync`.
+1. `MSBuildWorkspace.OpenSolutionAsync`; Roslyn runs MSBuild in its own process (ADR-0006).
 2. For each project: `compilation.WithAnalyzers(puthukkonAnalyzers, options)` → `GetAnalyzerDiagnosticsAsync`.
 3. `scan` → aggregate → `IReportWriter` (Console, JSON, SARIF 2.1.0, HTML).
-4. `fix` → for each diagnostic group, get `CodeFixProvider` + `FixAllProvider` → apply → `workspace.TryApplyChanges` (or `--dry-run` → unified diff).
+4. `fix` → for each rule and file, `PuthukkonCodeFixProvider.FixDocumentAsync` in memory → write the files (or `--dry-run` → unified diff) → build → roll back what fails.
 5. `score` → modernization score (see below).
 
 Full spec: `docs/04-cli-spec.md`.
 
 ## Modernization score
 
-Per project: `100 × (1 − weightedFindings / (KLOC × baseline))`, clamped 0–100, where each rule has a weight (warning = 3, suggestion = 1, info = 0.5). Baseline constant tuned against sample solutions in milestone M2. Reported per project, per category, and solution-wide, with trend when a previous JSON report is passed (`--compare`).
+Per project: `100 × (1 − weightedFindings / (KLOC × baseline))`, clamped 0–100, where each rule has a weight (warning = 3, suggestion = 1, info = 0.5). KLOC counts lines that are not blank and not generated. Baseline = 50 weighted findings per KLOC, so one warning per 60 lines brings the score to 0. The samples consist of legacy patterns only and score 0 by design; this repository scores 100. The score counts all severities and ignores the baseline file, so it does not move with report filters. Reported per project, per category, and solution-wide, with trend when a previous JSON report is passed (`--compare`).
 
 ## Roslyn version policy
 
@@ -107,7 +107,8 @@ Analyzer projects reference the **lowest** `Microsoft.CodeAnalysis.CSharp(.Works
 ## Performance budget
 
 - No analyzer may allocate per-node closures in hot paths; cache symbols at compilation start.
-- Each analyzer < 2% of total analysis time on the benchmark solution (BenchmarkDotNet + `/reportanalyzer`).
+- Each analyzer < 2% of compile and analysis time on the benchmark input. `dotnet run --project tests/Puthukkon.Benchmarks -c Release -- --budget` checks it, nightly in CI.
+- Whole-project scans run at most once per compilation, and only when there is a finding.
 - Multi-statement pattern rules (PTK001, PTK007) run on `OperationBlock` scope, not per-node.
 
 ## Security

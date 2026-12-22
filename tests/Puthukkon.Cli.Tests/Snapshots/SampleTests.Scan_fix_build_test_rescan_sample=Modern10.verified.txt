@@ -1,0 +1,24 @@
+﻿Modern10.WebApi/Port.cs:12 PTK090 Info
+Modern10.WebApi/PortClient.cs:13 PTK020 Suggestion fixable
+Modern10.WebApi/PortClient.cs:22 PTK001 Warning fixable
+Modern10.WebApi/PortClient.cs:22 PTK050 Info
+Modern10.WebApi/PortClient.cs:27 PTK020 Suggestion fixable
+Modern10.WebApi/PortClient.cs:34 PTK002 Warning fixable
+Modern10.WebApi/PortClient.cs:40 PTK005 Info
+Modern10.WebApi/PortClient.cs:47 PTK001 Warning fixable
+Modern10.WebApi/PortClient.cs:47 PTK050 Info
+Modern10.WebApi/PortClient.cs:52 PTK012 Warning fixable
+Modern10.WebApi/PortService.cs:10 PTK021 Suggestion fixable
+Modern10.WebApi/PortService.cs:15 PTK022 Suggestion fixable
+Modern10.WebApi/PortService.cs:20 PTK080 Info
+Modern10.WebApi/PortService.cs:34 PTK013 Suggestion fixable
+Modern10.WebApi/PortService.cs:39 PTK010 Warning
+Modern10.WebApi/PortService.cs:44 PTK010 Warning fixable
+Modern10.WebApi/PortsController.cs:14 PTK020 Suggestion fixable
+Modern10.WebApi/PortsController.cs:21 PTK071 Suggestion fixable
+Modern10.WebApi/PortsController.cs:26 PTK011 Warning fixable
+Modern10.WebApi/PortsController.cs:29 PTK071 Suggestion fixable
+Modern10.Wpf/PortViewModel.cs:19 PTK040 Suggestion fixable
+Modern10.Wpf/PortViewModel.cs:25 PTK040 Suggestion fixable
+Modern10.Wpf/PortViewModel.cs:40 PTK041 Suggestion fixable
+Modern10.Wpf/PortViewModel.cs:42 PTK041 Suggestion fixable

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Lets design-time builds (IDE, dotnet format) see the class generated from the .resx file. -->
+    <CoreCompileDependsOn>PrepareResources;$(CoreCompileDependsOn)</CoreCompileDependsOn>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <Description>Roslyn code fixes that rewrite legacy C# patterns.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <PackageReference Include="PolySharp" PrivateAssets="all" />
+    <ProjectReference Include="../Puthukkon.Core/Puthukkon.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="FixResources.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Puthukkon.CodeFixes</StronglyTypedNamespace>
+      <StronglyTypedClassName>FixResources</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)FixResources.Designer.cs</StronglyTypedFileName>
+      <LogicalName>Puthukkon.CodeFixes.FixResources.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>
