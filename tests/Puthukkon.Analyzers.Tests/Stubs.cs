@@ -262,4 +262,14 @@ public static class Stubs
         public class Port { public int Id { get; set; } public string Name { get; set; } public bool IsOpen { get; set; } public List<Berth> Berths { get; set; } public Port Parent { get; set; } }
         public class PortContext : Microsoft.EntityFrameworkCore.DbContext { public Microsoft.EntityFrameworkCore.DbSet<Port> Ports => null; }
         """;
+
+    public const string Owin = "namespace Owin { public interface IAppBuilder { } }";
+
+    public const string Wcf = """
+        namespace System.ServiceModel { public class ServiceHost { public ServiceHost(System.Type type) { } } public abstract class ClientBase<T> { } public class ChannelFactory<T> { } }
+        """;
+
+    public const string Drawing = "namespace System.Drawing { public class Bitmap { public Bitmap(string file) { } } }";
+
+    public const string EnterpriseLibrary = "namespace Microsoft.Practices.EnterpriseLibrary.Logging { public class LogWriter { } }";
 }

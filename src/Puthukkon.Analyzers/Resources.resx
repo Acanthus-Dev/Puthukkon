@@ -19,6 +19,9 @@
   <data name="PTK005_Title" xml:space="preserve"><value>Hand-written HTTP retry loop → resilience handler</value></data>
   <data name="PTK005_Message" xml:space="preserve"><value>Replace this hand-written HTTP retry loop with AddStandardResilienceHandler(){0}</value></data>
   <data name="PTK005_Description" xml:space="preserve"><value>Hand-written retry loops rarely handle back-off, jitter, circuit breaking and Retry-After correctly, and they are copied from class to class.</value></data>
+  <data name="PTK006_Title" xml:space="preserve"><value>ServicePointManager settings → SocketsHttpHandler / OS defaults</value></data>
+  <data name="PTK006_Message" xml:space="preserve"><value>'{0}' has no effect on HttpClient in modern .NET; move the setting to the handler or leave it to the operating system</value></data>
+  <data name="PTK006_Description" xml:space="preserve"><value>ServicePointManager is process-wide and only affects the old HTTP stack. A fixed SecurityProtocol also keeps newer TLS versions out.</value></data>
   <data name="PTK009_Title" xml:space="preserve"><value>Changing HttpClient.DefaultRequestHeaders per request → headers on HttpRequestMessage</value></data>
   <data name="PTK009_Message" xml:space="preserve"><value>'{0}' changes headers of a shared HttpClient for every request; put them on an HttpRequestMessage</value></data>
   <data name="PTK009_Description" xml:space="preserve"><value>DefaultRequestHeaders is not thread-safe. When one method sets a header and then sends, two parallel requests can swap headers (for example bearer tokens) or fail with an exception.</value></data>
@@ -58,6 +61,9 @@
   <data name="PTK023_Title" xml:space="preserve"><value>Custom Guard.NotNull helpers → built-in throw helpers</value></data>
   <data name="PTK023_Message" xml:space="preserve"><value>Use '{0}.{1}' instead of the custom helper '{2}'</value></data>
   <data name="PTK023_Description" xml:space="preserve"><value>The framework now has the guard helpers that many projects wrote themselves. The built-in ones fill in the parameter name and are known to the compiler's null analysis.</value></data>
+  <data name="PTK024_Title" xml:space="preserve"><value>Code Contracts → built-in throw helpers</value></data>
+  <data name="PTK024_Message" xml:space="preserve"><value>Code Contracts do nothing without the old rewriter tool; use a guard clause{0}</value></data>
+  <data name="PTK024_Description" xml:space="preserve"><value>Contract.Requires only checks anything when the Code Contracts rewriter runs after the build. That tool ended with Visual Studio 2015, so the checks most likely do nothing today.</value></data>
   <data name="PTK030_Title" xml:space="preserve"><value>ConfigurationManager.AppSettings → Options pattern</value></data>
   <data name="PTK030_Message" xml:space="preserve"><value>Setting '{0}' is read through ConfigurationManager; bind it to an options class instead</value></data>
   <data name="PTK030_Description" xml:space="preserve"><value>Settings read by string key all over the code are untyped, unvalidated and hard to fake in tests. ConfigurationManager also does not read appsettings.json.</value></data>
@@ -67,6 +73,9 @@
   <data name="PTK033_Title" xml:space="preserve"><value>Hard-coded connection strings and secrets → configuration / Key Vault</value></data>
   <data name="PTK033_Message" xml:space="preserve"><value>This string looks like {0}; load it from configuration or a secret store</value></data>
   <data name="PTK033_Description" xml:space="preserve"><value>Anyone who can read the repository or the assembly can read the secret, and it stays in the history after it was removed. Different environments also need different values.</value></data>
+  <data name="PTK034_Title" xml:space="preserve"><value>Custom ConfigurationSection → options binding</value></data>
+  <data name="PTK034_Message" xml:space="preserve"><value>Replace the configuration section '{0}' with a plain options class</value></data>
+  <data name="PTK034_Description" xml:space="preserve"><value>Options classes need no base class, no attributes and no string-based property bag, and they bind from JSON, environment variables and Key Vault alike.</value></data>
   <data name="PTK035_Title" xml:space="preserve"><value>Properties.Settings.Default → options / user settings service</value></data>
   <data name="PTK035_Message" xml:space="preserve"><value>Move '{0}' to an options class or an injected settings service</value></data>
   <data name="PTK035_Description" xml:space="preserve"><value>Generated settings are global, mutable and bound to app.config and user.config. Classes that use them cannot be tested with other values.</value></data>
@@ -97,6 +106,9 @@
   <data name="PTK050_Title" xml:space="preserve"><value>Newtonsoft.Json JsonConvert → System.Text.Json</value></data>
   <data name="PTK050_Message" xml:space="preserve"><value>Use System.Text.Json's '{0}' instead of JsonConvert{1}</value></data>
   <data name="PTK050_Description" xml:space="preserve"><value>System.Text.Json is part of the framework, faster, and supports source generation and trimming.</value></data>
+  <data name="PTK052_Title" xml:space="preserve"><value>JavaScriptSerializer / DataContractJsonSerializer → System.Text.Json</value></data>
+  <data name="PTK052_Message" xml:space="preserve"><value>Use System.Text.Json instead of '{0}'{1}</value></data>
+  <data name="PTK052_Description" xml:space="preserve"><value>JavaScriptSerializer does not exist in modern .NET, is slow and limits the size of the text. DataContractJsonSerializer is only kept for compatibility.</value></data>
   <data name="PTK060_Title" xml:space="preserve"><value>ADO.NET reader mapping loop → Dapper / EF Core</value></data>
   <data name="PTK060_Message" xml:space="preserve"><value>This loop maps '{0}' by hand; Dapper or EF Core can do the mapping</value></data>
   <data name="PTK060_Description" xml:space="preserve"><value>Column-by-column mapping breaks silently when a column is renamed and makes up a large part of classic data-access code. The number of findings is a good size estimate for a migration.</value></data>
@@ -145,15 +157,36 @@
   <data name="PTK100_Title" xml:space="preserve"><value>HttpContext.Current → injected HttpContext / IHttpContextAccessor</value></data>
   <data name="PTK100_Message" xml:space="preserve"><value>HttpContext.Current does not exist in ASP.NET Core; pass the values in or inject an accessor</value></data>
   <data name="PTK100_Description" xml:space="preserve"><value>HttpContext.Current ties code to System.Web, is null after ConfigureAwait(false) or on other threads, and cannot be faked in tests.</value></data>
+  <data name="PTK101_Title" xml:space="preserve"><value>Web API 2 ApiController → ControllerBase with [ApiController]</value></data>
+  <data name="PTK101_Message" xml:space="preserve"><value>'{0}' is a Web API 2 controller; it becomes a ControllerBase with [ApiController] in ASP.NET Core</value></data>
+  <data name="PTK101_Description" xml:space="preserve"><value>Web API 2 only runs on .NET Framework. The list of controllers shows the size of the move.</value></data>
+  <data name="PTK102_Title" xml:space="preserve"><value>IHttpActionResult / HttpResponseMessage returns → IActionResult / ActionResult&lt;T&gt;</value></data>
+  <data name="PTK102_Message" xml:space="preserve"><value>{0} actions of '{1}' return Web API 2 types; ASP.NET Core uses IActionResult or ActionResult&lt;T&gt;</value></data>
+  <data name="PTK102_Description" xml:space="preserve"><value>ASP.NET Core serializes an HttpResponseMessage as an object instead of sending it, without any compiler error.</value></data>
   <data name="PTK103_Title" xml:space="preserve"><value>Request.CreateResponse(HttpStatusCode.OK, x) → Ok(x)</value></data>
   <data name="PTK103_Message" xml:space="preserve"><value>Return '{0}' instead of 'Request.CreateResponse'{1}</value></data>
   <data name="PTK103_Description" xml:space="preserve"><value>Ok(x) says the same with less code, needs no HttpRequestMessage in unit tests, and works unchanged in ASP.NET Core.</value></data>
   <data name="PTK104_Title" xml:space="preserve"><value>Manual ModelState check → automatic validation by [ApiController]</value></data>
   <data name="PTK104_Message" xml:space="preserve"><value>[ApiController] validates the model before the action runs{0}</value></data>
   <data name="PTK104_Description" xml:space="preserve"><value>With [ApiController], ASP.NET Core answers invalid requests with 400 and a problem details body before the action starts. The check never fires.</value></data>
+  <data name="PTK105_Title" xml:space="preserve"><value>Global.asax setup → Program.cs</value></data>
+  <data name="PTK105_Message" xml:space="preserve"><value>Move the startup code of '{0}' to Program.cs when upgrading</value></data>
+  <data name="PTK105_Description" xml:space="preserve"><value>ASP.NET Core has no Global.asax. Startup code goes into Program.cs, request events become middleware.</value></data>
+  <data name="PTK106_Title" xml:space="preserve"><value>[RoutePrefix] → [Route] on the controller</value></data>
+  <data name="PTK106_Message" xml:space="preserve"><value>ASP.NET Core has no [RoutePrefix]; it becomes [Route] on the controller</value></data>
+  <data name="PTK106_Description" xml:space="preserve"><value>In ASP.NET Core [Route] on the controller is the prefix for its actions. A route that starts with / or ~/ ignores it.</value></data>
   <data name="PTK107_Title" xml:space="preserve"><value>try/catch in every action → IExceptionHandler + ProblemDetails</value></data>
   <data name="PTK107_Message" xml:space="preserve"><value>{0} actions of '{1}' are wrapped in the same try/catch; handle exceptions once in an IExceptionHandler</value></data>
   <data name="PTK107_Description" xml:space="preserve"><value>Repeated catch blocks drift apart, hide bugs and are easy to forget in new actions. A single handler logs and answers all of them in the same way.</value></data>
+  <data name="PTK110_Title" xml:space="preserve"><value>Session["key"] → ASP.NET Core session / distributed cache</value></data>
+  <data name="PTK110_Message" xml:space="preserve"><value>Session values become strings or bytes in ASP.NET Core; hide them behind your own interface</value></data>
+  <data name="PTK110_Description" xml:space="preserve"><value>ISession stores bytes, not objects, and needs middleware. Code that reads the session everywhere is expensive to move.</value></data>
+  <data name="PTK111_Title" xml:space="preserve"><value>Server.MapPath / HostingEnvironment.MapPath → IWebHostEnvironment</value></data>
+  <data name="PTK111_Message" xml:space="preserve"><value>'{0}' needs System.Web; pass the root folder in instead</value></data>
+  <data name="PTK111_Description" xml:space="preserve"><value>ASP.NET Core has no virtual paths. A root folder from configuration or IWebHostEnvironment works in web apps, workers and tests.</value></data>
+  <data name="PTK112_Title" xml:space="preserve"><value>OWIN Startup → ASP.NET Core middleware</value></data>
+  <data name="PTK112_Message" xml:space="preserve"><value>OWIN startup code in '{0}' becomes ASP.NET Core middleware in Program.cs</value></data>
+  <data name="PTK112_Description" xml:space="preserve"><value>Katana only gets security fixes. Most app.Use… calls have a counterpart with the same name in ASP.NET Core.</value></data>
   <data name="PTK113_Title" xml:space="preserve"><value>Manual JWT validation → AddAuthentication().AddJwtBearer()</value></data>
   <data name="PTK113_Message" xml:space="preserve"><value>Let the authentication middleware validate the token instead of calling '{0}'</value></data>
   <data name="PTK113_Description" xml:space="preserve"><value>Hand-written token checks are easy to get wrong (audience, clock skew, key rotation) and every action has to remember them.</value></data>
@@ -223,6 +256,51 @@
   <data name="PTK158_Title" xml:space="preserve"><value>new MyDbContext() in services → injected context / IDbContextFactory</value></data>
   <data name="PTK158_Message" xml:space="preserve"><value>Inject '{0}' or an IDbContextFactory instead of creating it</value></data>
   <data name="PTK158_Description" xml:space="preserve"><value>A context that a class creates itself ignores the configured connection, logging and pooling, and cannot be replaced in tests.</value></data>
+  <data name="PTK171_Title" xml:space="preserve"><value>ArrayList / Hashtable → List&lt;T&gt; / Dictionary&lt;TKey, TValue&gt;</value></data>
+  <data name="PTK171_Message" xml:space="preserve"><value>Use a generic collection instead of '{0}'</value></data>
+  <data name="PTK171_Description" xml:space="preserve"><value>The old collections store object: numbers get boxed, every read needs a cast, and wrong types only fail at run time.</value></data>
+  <data name="PTK210_Title" xml:space="preserve"><value>BinaryFormatter → System.Text.Json or another serializer</value></data>
+  <data name="PTK210_Message" xml:space="preserve"><value>'{0}' was removed from .NET 9 and is unsafe with untrusted data; use another serializer</value></data>
+  <data name="PTK210_Description" xml:space="preserve"><value>Reading a manipulated file or message with BinaryFormatter can run any code. There is no safe way to use it.</value></data>
+  <data name="PTK211_Title" xml:space="preserve"><value>AppDomain.CreateDomain → AssemblyLoadContext or a separate process</value></data>
+  <data name="PTK211_Message" xml:space="preserve"><value>Modern .NET has only one AppDomain; use an AssemblyLoadContext or a separate process</value></data>
+  <data name="PTK211_Description" xml:space="preserve"><value>AppDomain.CreateDomain throws PlatformNotSupportedException on modern .NET. For plug-ins an AssemblyLoadContext is enough, for isolation a process is needed.</value></data>
+  <data name="PTK212_Title" xml:space="preserve"><value>.NET Remoting → gRPC or HTTP</value></data>
+  <data name="PTK212_Message" xml:space="preserve"><value>'{0}' uses .NET Remoting, which modern .NET does not have</value></data>
+  <data name="PTK212_Description" xml:space="preserve"><value>Remoting was never ported, and its binary format has the same security problems as BinaryFormatter.</value></data>
+  <data name="PTK213_Title" xml:space="preserve"><value>WCF ServiceHost → CoreWCF or gRPC</value></data>
+  <data name="PTK213_Message" xml:space="preserve"><value>Modern .NET cannot host WCF services with '{0}'; plan for CoreWCF or gRPC</value></data>
+  <data name="PTK213_Description" xml:space="preserve"><value>Only the client side of WCF was ported. CoreWCF keeps existing contracts and clients working, gRPC is the choice for new ones.</value></data>
+  <data name="PTK214_Title" xml:space="preserve"><value>WCF client proxies → dotnet-svcutil proxy or HTTP client</value></data>
+  <data name="PTK214_Message" xml:space="preserve"><value>'{0}' is a WCF client; generate a new proxy with dotnet-svcutil or call the service over HTTP</value></data>
+  <data name="PTK214_Description" xml:space="preserve"><value>Proxies from .NET Framework often use bindings that modern .NET does not have. dotnet-svcutil generates async proxies that work on both.</value></data>
+  <data name="PTK215_Title" xml:space="preserve"><value>System.Web in class libraries → abstractions</value></data>
+  <data name="PTK215_Message" xml:space="preserve"><value>This class library depends on System.Web ('{0}'), which keeps it on .NET Framework</value></data>
+  <data name="PTK215_Description" xml:space="preserve"><value>One use of HttpContext in a shared library stops the whole library, and everything that uses it, from moving to modern .NET.</value></data>
+  <data name="PTK216_Title" xml:space="preserve"><value>Code Access Security → remove</value></data>
+  <data name="PTK216_Message" xml:space="preserve"><value>'{0}' has no effect on modern .NET; remove it</value></data>
+  <data name="PTK216_Description" xml:space="preserve"><value>Code Access Security is no security boundary any more, not even on .NET Framework, and does nothing on modern .NET.</value></data>
+  <data name="PTK217_Title" xml:space="preserve"><value>Thread.Abort → cancellation tokens</value></data>
+  <data name="PTK217_Message" xml:space="preserve"><value>'{0}' throws on modern .NET; stop the work with a CancellationToken</value></data>
+  <data name="PTK217_Description" xml:space="preserve"><value>Aborting can stop a thread in the middle of an update and leave broken state behind. Modern .NET throws PlatformNotSupportedException.</value></data>
+  <data name="PTK218_Title" xml:space="preserve"><value>Windows-only APIs → guard with an OS check</value></data>
+  <data name="PTK218_Message" xml:space="preserve"><value>'{0}' only works on Windows; keep it behind an interface or an OS check</value></data>
+  <data name="PTK218_Description" xml:space="preserve"><value>After the move to modern .NET the same code may run in a Linux container, where these calls throw.</value></data>
+  <data name="PTK219_Title" xml:space="preserve"><value>System.Drawing in server code → ImageSharp / SkiaSharp</value></data>
+  <data name="PTK219_Message" xml:space="preserve"><value>'{0}' is not supported in services and only works on Windows in modern .NET; use another image library</value></data>
+  <data name="PTK219_Description" xml:space="preserve"><value>GDI+ was never supported in services, leaks handles under load, and System.Drawing.Common throws on Linux since .NET 7.</value></data>
+  <data name="PTK220_Title" xml:space="preserve"><value>Enterprise Library → modern equivalents</value></data>
+  <data name="PTK220_Message" xml:space="preserve"><value>Enterprise Library is no longer developed; replace '{0}'</value></data>
+  <data name="PTK220_Description" xml:space="preserve"><value>The last release is from 2013 and only supports .NET Framework. Logging, caching, retries and validation have maintained successors.</value></data>
+  <data name="PTK221_Title" xml:space="preserve"><value>Assembly.LoadFrom → AssemblyLoadContext</value></data>
+  <data name="PTK221_Message" xml:space="preserve"><value>'{0}' behaves differently on modern .NET; load plug-ins with an AssemblyLoadContext</value></data>
+  <data name="PTK221_Description" xml:space="preserve"><value>Modern .NET has no GAC and loads everything from LoadFrom into the default context. Two plug-ins with different versions of a dependency then clash.</value></data>
+  <data name="PTK222_Title" xml:space="preserve"><value>HostingEnvironment.QueueBackgroundWorkItem → BackgroundService</value></data>
+  <data name="PTK222_Message" xml:space="preserve"><value>QueueBackgroundWorkItem does not exist in ASP.NET Core; use a queue with a BackgroundService</value></data>
+  <data name="PTK222_Description" xml:space="preserve"><value>Work items only delay the shutdown by 90 seconds and are lost on a recycle. A BackgroundService that reads from a Channel&lt;T&gt; makes the queue visible and testable.</value></data>
+  <data name="PTK223_Title" xml:space="preserve"><value>Delegate.BeginInvoke → Task.Run</value></data>
+  <data name="PTK223_Message" xml:space="preserve"><value>'{0}' of delegates throws on modern .NET; use Task.Run{1}</value></data>
+  <data name="PTK223_Description" xml:space="preserve"><value>Asynchronous delegates need Remoting. On modern .NET they compile, but throw PlatformNotSupportedException.</value></data>
   <data name="PTK243_Title" xml:space="preserve"><value>Certificate file with a password in code → Key Vault / managed identity</value></data>
   <data name="PTK243_Message" xml:space="preserve"><value>The certificate password is in the source code; load the certificate from a secret store</value></data>
   <data name="PTK243_Description" xml:space="preserve"><value>The password protects the private key only as long as nobody can read it. In source code everybody with repository access can.</value></data>
@@ -235,6 +313,9 @@
   <data name="PTK301_Title" xml:space="preserve"><value>logger.LogError(ex.Message) → logger.LogError(ex, "message")</value></data>
   <data name="PTK301_Message" xml:space="preserve"><value>Pass the exception to '{0}' so the stack trace is logged</value></data>
   <data name="PTK301_Description" xml:space="preserve"><value>ex.Message alone says what went wrong but not where. Loggers write the type, stack trace and inner exceptions when they get the exception itself.</value></data>
+  <data name="PTK302_Title" xml:space="preserve"><value>Exception serialization constructors → remove</value></data>
+  <data name="PTK302_Message" xml:space="preserve"><value>'{0}' only needs this constructor for BinaryFormatter and Remoting{1}</value></data>
+  <data name="PTK302_Description" xml:space="preserve"><value>The constructor exists for BinaryFormatter. Without it an exception class is a few lines shorter and ready for .NET 8, where the base constructor is obsolete.</value></data>
   <data name="PTK303_Title" xml:space="preserve"><value>Parse in try/catch → TryParse</value></data>
   <data name="PTK303_Message" xml:space="preserve"><value>Use '{0}.TryParse' instead of catching the exception{1}</value></data>
   <data name="PTK303_Description" xml:space="preserve"><value>Bad input is expected, not exceptional. Throwing is thousands of times slower than returning false and fills logs and debuggers with noise.</value></data>

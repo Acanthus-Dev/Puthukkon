@@ -63,6 +63,17 @@ public static class Descriptors
         helpLinkUri: HelpLinks.For("PTK005"),
         customTags: Tags);
 
+    public static readonly DiagnosticDescriptor PTK006 = new(
+        id: "PTK006",
+        title: Text(nameof(Resources.PTK006_Title)),
+        messageFormat: Text(nameof(Resources.PTK006_Message)),
+        category: Categories.Http,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK006_Description)),
+        helpLinkUri: HelpLinks.For("PTK006"),
+        customTags: Tags);
+
     public static readonly DiagnosticDescriptor PTK009 = new(
         id: "PTK009",
         title: Text(nameof(Resources.PTK009_Title)),
@@ -206,6 +217,17 @@ public static class Descriptors
         helpLinkUri: HelpLinks.For("PTK023"),
         customTags: Tags);
 
+    public static readonly DiagnosticDescriptor PTK024 = new(
+        id: "PTK024",
+        title: Text(nameof(Resources.PTK024_Title)),
+        messageFormat: Text(nameof(Resources.PTK024_Message)),
+        category: Categories.Guards,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK024_Description)),
+        helpLinkUri: HelpLinks.For("PTK024"),
+        customTags: Tags);
+
     public static readonly DiagnosticDescriptor PTK030 = new(
         id: "PTK030",
         title: Text(nameof(Resources.PTK030_Title)),
@@ -237,6 +259,17 @@ public static class Descriptors
         isEnabledByDefault: true,
         description: Text(nameof(Resources.PTK033_Description)),
         helpLinkUri: HelpLinks.For("PTK033"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK034 = new(
+        id: "PTK034",
+        title: Text(nameof(Resources.PTK034_Title)),
+        messageFormat: Text(nameof(Resources.PTK034_Message)),
+        category: Categories.Config,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK034_Description)),
+        helpLinkUri: HelpLinks.For("PTK034"),
         customTags: Tags);
 
     public static readonly DiagnosticDescriptor PTK035 = new(
@@ -347,6 +380,17 @@ public static class Descriptors
         isEnabledByDefault: true,
         description: Text(nameof(Resources.PTK050_Description)),
         helpLinkUri: HelpLinks.For("PTK050"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK052 = new(
+        id: "PTK052",
+        title: Text(nameof(Resources.PTK052_Title)),
+        messageFormat: Text(nameof(Resources.PTK052_Message)),
+        category: Categories.Json,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK052_Description)),
+        helpLinkUri: HelpLinks.For("PTK052"),
         customTags: Tags);
 
     public static readonly DiagnosticDescriptor PTK060 = new(
@@ -525,6 +569,28 @@ public static class Descriptors
         helpLinkUri: HelpLinks.For("PTK100"),
         customTags: Tags);
 
+    public static readonly DiagnosticDescriptor PTK101 = new(
+        id: "PTK101",
+        title: Text(nameof(Resources.PTK101_Title)),
+        messageFormat: Text(nameof(Resources.PTK101_Message)),
+        category: Categories.Web,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK101_Description)),
+        helpLinkUri: HelpLinks.For("PTK101"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK102 = new(
+        id: "PTK102",
+        title: Text(nameof(Resources.PTK102_Title)),
+        messageFormat: Text(nameof(Resources.PTK102_Message)),
+        category: Categories.Web,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK102_Description)),
+        helpLinkUri: HelpLinks.For("PTK102"),
+        customTags: Tags);
+
     public static readonly DiagnosticDescriptor PTK103 = new(
         id: "PTK103",
         title: Text(nameof(Resources.PTK103_Title)),
@@ -547,6 +613,28 @@ public static class Descriptors
         helpLinkUri: HelpLinks.For("PTK104"),
         customTags: Tags);
 
+    public static readonly DiagnosticDescriptor PTK105 = new(
+        id: "PTK105",
+        title: Text(nameof(Resources.PTK105_Title)),
+        messageFormat: Text(nameof(Resources.PTK105_Message)),
+        category: Categories.Web,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK105_Description)),
+        helpLinkUri: HelpLinks.For("PTK105"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK106 = new(
+        id: "PTK106",
+        title: Text(nameof(Resources.PTK106_Title)),
+        messageFormat: Text(nameof(Resources.PTK106_Message)),
+        category: Categories.Web,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK106_Description)),
+        helpLinkUri: HelpLinks.For("PTK106"),
+        customTags: Tags);
+
     public static readonly DiagnosticDescriptor PTK107 = new(
         id: "PTK107",
         title: Text(nameof(Resources.PTK107_Title)),
@@ -556,6 +644,39 @@ public static class Descriptors
         isEnabledByDefault: true,
         description: Text(nameof(Resources.PTK107_Description)),
         helpLinkUri: HelpLinks.For("PTK107"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK110 = new(
+        id: "PTK110",
+        title: Text(nameof(Resources.PTK110_Title)),
+        messageFormat: Text(nameof(Resources.PTK110_Message)),
+        category: Categories.Web,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK110_Description)),
+        helpLinkUri: HelpLinks.For("PTK110"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK111 = new(
+        id: "PTK111",
+        title: Text(nameof(Resources.PTK111_Title)),
+        messageFormat: Text(nameof(Resources.PTK111_Message)),
+        category: Categories.Web,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK111_Description)),
+        helpLinkUri: HelpLinks.For("PTK111"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK112 = new(
+        id: "PTK112",
+        title: Text(nameof(Resources.PTK112_Title)),
+        messageFormat: Text(nameof(Resources.PTK112_Message)),
+        category: Categories.Web,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK112_Description)),
+        helpLinkUri: HelpLinks.For("PTK112"),
         customTags: Tags);
 
     public static readonly DiagnosticDescriptor PTK113 = new(
@@ -811,6 +932,171 @@ public static class Descriptors
         helpLinkUri: HelpLinks.For("PTK158"),
         customTags: Tags);
 
+    public static readonly DiagnosticDescriptor PTK171 = new(
+        id: "PTK171",
+        title: Text(nameof(Resources.PTK171_Title)),
+        messageFormat: Text(nameof(Resources.PTK171_Message)),
+        category: Categories.Performance,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK171_Description)),
+        helpLinkUri: HelpLinks.For("PTK171"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK210 = new(
+        id: "PTK210",
+        title: Text(nameof(Resources.PTK210_Title)),
+        messageFormat: Text(nameof(Resources.PTK210_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK210_Description)),
+        helpLinkUri: HelpLinks.For("PTK210"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK211 = new(
+        id: "PTK211",
+        title: Text(nameof(Resources.PTK211_Title)),
+        messageFormat: Text(nameof(Resources.PTK211_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK211_Description)),
+        helpLinkUri: HelpLinks.For("PTK211"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK212 = new(
+        id: "PTK212",
+        title: Text(nameof(Resources.PTK212_Title)),
+        messageFormat: Text(nameof(Resources.PTK212_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK212_Description)),
+        helpLinkUri: HelpLinks.For("PTK212"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK213 = new(
+        id: "PTK213",
+        title: Text(nameof(Resources.PTK213_Title)),
+        messageFormat: Text(nameof(Resources.PTK213_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK213_Description)),
+        helpLinkUri: HelpLinks.For("PTK213"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK214 = new(
+        id: "PTK214",
+        title: Text(nameof(Resources.PTK214_Title)),
+        messageFormat: Text(nameof(Resources.PTK214_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK214_Description)),
+        helpLinkUri: HelpLinks.For("PTK214"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK215 = new(
+        id: "PTK215",
+        title: Text(nameof(Resources.PTK215_Title)),
+        messageFormat: Text(nameof(Resources.PTK215_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK215_Description)),
+        helpLinkUri: HelpLinks.For("PTK215"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK216 = new(
+        id: "PTK216",
+        title: Text(nameof(Resources.PTK216_Title)),
+        messageFormat: Text(nameof(Resources.PTK216_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK216_Description)),
+        helpLinkUri: HelpLinks.For("PTK216"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK217 = new(
+        id: "PTK217",
+        title: Text(nameof(Resources.PTK217_Title)),
+        messageFormat: Text(nameof(Resources.PTK217_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK217_Description)),
+        helpLinkUri: HelpLinks.For("PTK217"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK218 = new(
+        id: "PTK218",
+        title: Text(nameof(Resources.PTK218_Title)),
+        messageFormat: Text(nameof(Resources.PTK218_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK218_Description)),
+        helpLinkUri: HelpLinks.For("PTK218"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK219 = new(
+        id: "PTK219",
+        title: Text(nameof(Resources.PTK219_Title)),
+        messageFormat: Text(nameof(Resources.PTK219_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK219_Description)),
+        helpLinkUri: HelpLinks.For("PTK219"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK220 = new(
+        id: "PTK220",
+        title: Text(nameof(Resources.PTK220_Title)),
+        messageFormat: Text(nameof(Resources.PTK220_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK220_Description)),
+        helpLinkUri: HelpLinks.For("PTK220"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK221 = new(
+        id: "PTK221",
+        title: Text(nameof(Resources.PTK221_Title)),
+        messageFormat: Text(nameof(Resources.PTK221_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK221_Description)),
+        helpLinkUri: HelpLinks.For("PTK221"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK222 = new(
+        id: "PTK222",
+        title: Text(nameof(Resources.PTK222_Title)),
+        messageFormat: Text(nameof(Resources.PTK222_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK222_Description)),
+        helpLinkUri: HelpLinks.For("PTK222"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK223 = new(
+        id: "PTK223",
+        title: Text(nameof(Resources.PTK223_Title)),
+        messageFormat: Text(nameof(Resources.PTK223_Message)),
+        category: Categories.Upgrade,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK223_Description)),
+        helpLinkUri: HelpLinks.For("PTK223"),
+        customTags: Tags);
+
     public static readonly DiagnosticDescriptor PTK243 = new(
         id: "PTK243",
         title: Text(nameof(Resources.PTK243_Title)),
@@ -853,6 +1139,17 @@ public static class Descriptors
         isEnabledByDefault: true,
         description: Text(nameof(Resources.PTK301_Description)),
         helpLinkUri: HelpLinks.For("PTK301"),
+        customTags: Tags);
+
+    public static readonly DiagnosticDescriptor PTK302 = new(
+        id: "PTK302",
+        title: Text(nameof(Resources.PTK302_Title)),
+        messageFormat: Text(nameof(Resources.PTK302_Message)),
+        category: Categories.Exceptions,
+        defaultSeverity: DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        description: Text(nameof(Resources.PTK302_Description)),
+        helpLinkUri: HelpLinks.For("PTK302"),
         customTags: Tags);
 
     public static readonly DiagnosticDescriptor PTK303 = new(
