@@ -174,18 +174,6 @@ public abstract class UsageAnalyzer(DiagnosticDescriptor rule, params Usage[] us
         }
     }
 
-    /// <summary>From <c>new</c> to the closing parenthesis, without a possibly long initializer.</summary>
-    protected static Location CreationLocation(SyntaxNode creation)
-    {
-        var end = creation switch
-        {
-            ObjectCreationExpressionSyntax o => o.ArgumentList?.Span.End ?? o.Type.Span.End,
-            ImplicitObjectCreationExpressionSyntax i => i.ArgumentList.Span.End,
-            _ => creation.Span.End,
-        };
-        return Location.Create(creation.SyntaxTree, TextSpan.FromBounds(creation.SpanStart, end));
-    }
-
     /// <summary>True when the symbol is marked <c>[Obsolete]</c>, i.e. the compiler already reports its use.</summary>
     protected static bool IsObsolete(ISymbol symbol) => symbol.HasAttribute("System", "ObsoleteAttribute");
 }

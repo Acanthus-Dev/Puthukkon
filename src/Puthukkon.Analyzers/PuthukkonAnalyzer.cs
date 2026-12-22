@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 using Puthukkon.Core;
 
 namespace Puthukkon.Analyzers;
@@ -57,6 +59,18 @@ public abstract class PuthukkonAnalyzer(DiagnosticDescriptor rule) : DiagnosticA
             additionalLocations: (IEnumerable<Location>?)null,
             builder.ToImmutable(),
             args);
+    }
+
+    /// <summary>From <c>new</c> to the closing parenthesis, without a possibly long initializer.</summary>
+    protected static Location CreationLocation(SyntaxNode creation)
+    {
+        var end = creation switch
+        {
+            ObjectCreationExpressionSyntax o => o.ArgumentList?.Span.End ?? o.Type.Span.End,
+            ImplicitObjectCreationExpressionSyntax i => i.ArgumentList.Span.End,
+            _ => creation.Span.End,
+        };
+        return Location.Create(creation.SyntaxTree, TextSpan.FromBounds(creation.SpanStart, end));
     }
 }
 

@@ -52,6 +52,16 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | PTK018 | Async | Polling loop with Task.Delay → PeriodicTimer | 💡 | I | | ✅ |
 | PTK023 | Guards | Custom Guard.NotNull helpers → built-in throw helpers | ✅ | S | | ✅ |
 | PTK033 | Config | Hard-coded connection strings and secrets → configuration / Key Vault | 💡 | S | | ✅ |
+| PTK035 | Config | Properties.Settings.Default → options / user settings service | 💡 | I | | ✅ |
+| PTK043 | WPF/MVVM | Dispatcher.Invoke(new Action(...)) → await Dispatcher.InvokeAsync(...) | ✅ | S | | ✅ |
+| PTK044 | WPF/MVVM | Click handler that calls the view model → command binding | 💡 | I | | ✅ |
+| PTK045 | WPF/MVVM | Custom bool to Visibility converter → BooleanToVisibilityConverter | 💡 | I | | ✅ |
+| PTK046 | WPF/MVVM | Hand-written INotifyDataErrorInfo → ObservableValidator | 💡 | I | | ✅ |
+| PTK047 | WPF/MVVM | Custom messenger / event aggregator → WeakReferenceMessenger | 💡 | I | | ✅ |
+| PTK062 | Data | System.Data.SqlClient → Microsoft.Data.SqlClient | ⚙️ | I | | ✅ |
+| PTK063 | Data | Synchronous ADO.NET calls in async methods → async overloads | ✅ | S | | ✅ |
+| PTK072 | Logging | log4net → ILogger<T> | 💡 | I | | ✅ |
+| PTK073 | Logging | NLog loggers → ILogger<T> | 💡 | I | | ✅ |
 | PTK081 | Concurrency | BackgroundWorker → async/await and IProgress | 💡 | S | | ✅ |
 | PTK082 | Concurrency | new Thread / ThreadPool.QueueUserWorkItem → Task.Run | ⚙️ | S | | ✅ |
 | PTK083 | Concurrency | Timer in a service → BackgroundService + PeriodicTimer | 💡 | I | | ✅ |
@@ -74,6 +84,15 @@ Rule ID prefix: **PTK** (Puthukkon). IDs are permanent.
 | PTK143 | Caching | ConnectionMultiplexer.Connect per call → shared multiplexer | 💡 | S | | ✅ |
 | PTK144 | Caching | Synchronous Redis calls in async methods → async overloads | ✅ | S | | ✅ |
 | PTK145 | Caching | Check-then-set cache code → GetOrCreateAsync / HybridCache | 💡 | I | | ✅ |
+| PTK150 | Data | Entity Framework 6 context → EF Core migration marker | 💡 | I | | ✅ |
+| PTK151 | Data | EF6 Database.SqlQuery<T> → EF Core SqlQuery / FromSql | 💡 | S | | ✅ |
+| PTK152 | Data | ToList() before Where / Count / Any → query on IQueryable | ⚙️ | S | | ✅ |
+| PTK153 | Data | Include("Nav") → Include(x => x.Nav) | ✅ | S | | ✅ |
+| PTK154 | Data | Tracking queries in read-only code → AsNoTracking() | 💡 | I | | ✅ |
+| PTK155 | Data | SaveChanges() inside a loop → once after the loop | 💡 | S | | ✅ |
+| PTK156 | Data | ExecuteSqlCommand → ExecuteSqlRaw / ExecuteSqlInterpolated | ✅ | S | | ✅ |
+| PTK157 | Data | Load, change and save loops → ExecuteUpdate / ExecuteDelete | 💡 | I | | ✅ |
+| PTK158 | Data | new MyDbContext() in services → injected context / IDbContextFactory | 💡 | S | | ✅ |
 | PTK243 | Security | Certificate file with a password in code → Key Vault / managed identity | 💡 | S | | ✅ |
 | PTK244 | Security | ClientSecretCredential / ClientCertificateCredential → ManagedIdentityCredential | 💡 | S | | ✅ |
 | PTK300 | Exceptions | Empty catch-all blocks → log, handle or rethrow | 💡 | S | | ✅ |

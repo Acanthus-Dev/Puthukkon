@@ -26,6 +26,15 @@ internal static class FixText
         return candidate;
     }
 
+    /// <summary>Same for a lambda parameter, which only must not hide something that is visible at the position.</summary>
+    public static string FreeLambdaName(SemanticModel model, int position, string name)
+    {
+        var candidate = name;
+        for (var i = 2; !model.LookupSymbols(position, name: candidate).IsEmpty; i++)
+            candidate = name + i;
+        return candidate;
+    }
+
     private static SyntaxNode Scope(SemanticModel model, int position) =>
         SyntaxQueries.MemberScope(model.SyntaxTree.GetRoot().FindToken(position).Parent!);
 }

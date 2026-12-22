@@ -67,6 +67,9 @@
   <data name="PTK033_Title" xml:space="preserve"><value>Hard-coded connection strings and secrets → configuration / Key Vault</value></data>
   <data name="PTK033_Message" xml:space="preserve"><value>This string looks like {0}; load it from configuration or a secret store</value></data>
   <data name="PTK033_Description" xml:space="preserve"><value>Anyone who can read the repository or the assembly can read the secret, and it stays in the history after it was removed. Different environments also need different values.</value></data>
+  <data name="PTK035_Title" xml:space="preserve"><value>Properties.Settings.Default → options / user settings service</value></data>
+  <data name="PTK035_Message" xml:space="preserve"><value>Move '{0}' to an options class or an injected settings service</value></data>
+  <data name="PTK035_Description" xml:space="preserve"><value>Generated settings are global, mutable and bound to app.config and user.config. Classes that use them cannot be tested with other values.</value></data>
   <data name="PTK040_Title" xml:space="preserve"><value>INotifyPropertyChanged boilerplate → [ObservableProperty]</value></data>
   <data name="PTK040_Message" xml:space="preserve"><value>Property '{0}' can be generated with [ObservableProperty]{1}</value></data>
   <data name="PTK040_Description" xml:space="preserve"><value>Ten lines per property that only compare, assign and raise an event hide the few properties that do something special.</value></data>
@@ -76,6 +79,21 @@
   <data name="PTK042_Title" xml:space="preserve"><value>Custom ViewModelBase → ObservableObject</value></data>
   <data name="PTK042_Message" xml:space="preserve"><value>'{0}' re-implements ObservableObject; derive from CommunityToolkit.Mvvm's ObservableObject instead{1}</value></data>
   <data name="PTK042_Description" xml:space="preserve"><value>The hand-written base class duplicates what the toolkit ships and blocks its source generators.</value></data>
+  <data name="PTK043_Title" xml:space="preserve"><value>Dispatcher.Invoke(new Action(...)) → await Dispatcher.InvokeAsync(...)</value></data>
+  <data name="PTK043_Message" xml:space="preserve"><value>Await 'InvokeAsync' instead of blocking in 'Dispatcher.Invoke'{0}</value></data>
+  <data name="PTK043_Description" xml:space="preserve"><value>Invoke blocks the calling thread until the UI thread has time, which is a classic deadlock when the UI thread waits for that thread. An async method can simply await the same work.</value></data>
+  <data name="PTK044_Title" xml:space="preserve"><value>Click handler that calls the view model → command binding</value></data>
+  <data name="PTK044_Message" xml:space="preserve"><value>'{0}' only calls the view model; bind the control to a command</value></data>
+  <data name="PTK044_Description" xml:space="preserve"><value>A command keeps the view free of code, disables the control while it cannot run, and can be tested without a window.</value></data>
+  <data name="PTK045_Title" xml:space="preserve"><value>Custom bool to Visibility converter → BooleanToVisibilityConverter</value></data>
+  <data name="PTK045_Message" xml:space="preserve"><value>'{0}' does the same as the built-in BooleanToVisibilityConverter</value></data>
+  <data name="PTK045_Description" xml:space="preserve"><value>WPF has had this converter from the start. One class less to maintain.</value></data>
+  <data name="PTK046_Title" xml:space="preserve"><value>Hand-written INotifyDataErrorInfo → ObservableValidator</value></data>
+  <data name="PTK046_Message" xml:space="preserve"><value>Derive '{0}' from ObservableValidator instead of implementing INotifyDataErrorInfo{1}</value></data>
+  <data name="PTK046_Description" xml:space="preserve"><value>ObservableValidator keeps the error dictionary, raises the events and validates with the usual data annotations.</value></data>
+  <data name="PTK047_Title" xml:space="preserve"><value>Custom messenger / event aggregator → WeakReferenceMessenger</value></data>
+  <data name="PTK047_Message" xml:space="preserve"><value>'{0}' looks like a hand-written messenger; WeakReferenceMessenger does the same{1}</value></data>
+  <data name="PTK047_Description" xml:space="preserve"><value>Hand-written messengers usually keep strong references, so every subscriber that forgets to unsubscribe leaks.</value></data>
   <data name="PTK050_Title" xml:space="preserve"><value>Newtonsoft.Json JsonConvert → System.Text.Json</value></data>
   <data name="PTK050_Message" xml:space="preserve"><value>Use System.Text.Json's '{0}' instead of JsonConvert{1}</value></data>
   <data name="PTK050_Description" xml:space="preserve"><value>System.Text.Json is part of the framework, faster, and supports source generation and trimming.</value></data>
@@ -85,12 +103,24 @@
   <data name="PTK061_Title" xml:space="preserve"><value>Concatenated SQL → parameterized query</value></data>
   <data name="PTK061_Message" xml:space="preserve"><value>SQL text is built from '{0}'; use a parameter to prevent SQL injection</value></data>
   <data name="PTK061_Description" xml:space="preserve"><value>Values pasted into SQL text allow SQL injection, break on quotes, and fill the plan cache.</value></data>
+  <data name="PTK062_Title" xml:space="preserve"><value>System.Data.SqlClient → Microsoft.Data.SqlClient</value></data>
+  <data name="PTK062_Message" xml:space="preserve"><value>System.Data.SqlClient only gets security fixes; use Microsoft.Data.SqlClient{0}</value></data>
+  <data name="PTK062_Description" xml:space="preserve"><value>New SQL Server features, Entra ID sign-in and performance work only go into Microsoft.Data.SqlClient.</value></data>
+  <data name="PTK063_Title" xml:space="preserve"><value>Synchronous ADO.NET calls in async methods → async overloads</value></data>
+  <data name="PTK063_Message" xml:space="preserve"><value>'{0}' blocks an async method; use '{1}'{2}</value></data>
+  <data name="PTK063_Description" xml:space="preserve"><value>A database round trip holds the thread for milliseconds to seconds. Under load the thread pool runs dry and unrelated requests wait too.</value></data>
   <data name="PTK070_Title" xml:space="preserve"><value>Console / Debug / Trace output → ILogger</value></data>
   <data name="PTK070_Message" xml:space="preserve"><value>'{0}' bypasses the logging pipeline; use ILogger</value></data>
   <data name="PTK070_Description" xml:space="preserve"><value>Console and debug output has no level, no category and no structure, and it does not reach the log store in production.</value></data>
   <data name="PTK071_Title" xml:space="preserve"><value>Interpolated log message → structured message template</value></data>
   <data name="PTK071_Message" xml:space="preserve"><value>Use a message template instead of a formatted string in '{0}'{1}</value></data>
   <data name="PTK071_Description" xml:space="preserve"><value>A formatted string is built even when the level is disabled, and the log store sees every message as a unique text without searchable values.</value></data>
+  <data name="PTK072_Title" xml:space="preserve"><value>log4net → ILogger&lt;T&gt;</value></data>
+  <data name="PTK072_Message" xml:space="preserve"><value>Inject ILogger&lt;T&gt; instead of a static log4net logger</value></data>
+  <data name="PTK072_Description" xml:space="preserve"><value>With ILogger&lt;T&gt; the library choice moves to the start of the program, values stay structured, and tests need no log configuration. log4net can stay as the output behind it.</value></data>
+  <data name="PTK073_Title" xml:space="preserve"><value>NLog loggers → ILogger&lt;T&gt;</value></data>
+  <data name="PTK073_Message" xml:space="preserve"><value>Inject ILogger&lt;T&gt; instead of a static NLog logger</value></data>
+  <data name="PTK073_Description" xml:space="preserve"><value>With ILogger&lt;T&gt; the library choice moves to the start of the program and tests need no log configuration. NLog can stay as the output behind it (NLog.Extensions.Logging).</value></data>
   <data name="PTK080_Title" xml:space="preserve"><value>lock + Dictionary cache → ConcurrentDictionary / IMemoryCache</value></data>
   <data name="PTK080_Message" xml:space="preserve"><value>'{0}' is a hand-rolled cache; use ConcurrentDictionary.GetOrAdd or IMemoryCache</value></data>
   <data name="PTK080_Description" xml:space="preserve"><value>The lock serialises all readers, and the cache never expires or shrinks.</value></data>
@@ -166,6 +196,33 @@
   <data name="PTK145_Title" xml:space="preserve"><value>Check-then-set cache code → GetOrCreateAsync / HybridCache</value></data>
   <data name="PTK145_Message" xml:space="preserve"><value>Several callers can load this value at the same time; use GetOrCreateAsync or HybridCache</value></data>
   <data name="PTK145_Description" xml:space="preserve"><value>When a popular entry expires, every waiting request sees a miss and loads it again. HybridCache lets one caller load and the others wait. GetOrCreateAsync of IMemoryCache at least removes the boilerplate.</value></data>
+  <data name="PTK150_Title" xml:space="preserve"><value>Entity Framework 6 context → EF Core migration marker</value></data>
+  <data name="PTK150_Message" xml:space="preserve"><value>'{0}' uses Entity Framework 6; plan the move to EF Core</value></data>
+  <data name="PTK150_Description" xml:space="preserve"><value>EF6 only gets critical fixes. Knowing the contexts of a solution is the first step to plan the move.</value></data>
+  <data name="PTK151_Title" xml:space="preserve"><value>EF6 Database.SqlQuery&lt;T&gt; → EF Core SqlQuery / FromSql</value></data>
+  <data name="PTK151_Message" xml:space="preserve"><value>EF Core has no 'SqlQuery' with a plain string; plan for 'SqlQuery' with an interpolated string or 'FromSql'</value></data>
+  <data name="PTK151_Description" xml:space="preserve"><value>EF Core turns the values of an interpolated string into parameters, so SQL injection is not possible by accident.</value></data>
+  <data name="PTK152_Title" xml:space="preserve"><value>ToList() before Where / Count / Any → query on IQueryable</value></data>
+  <data name="PTK152_Message" xml:space="preserve"><value>'{0}' loads all rows before '{1}' runs in memory{2}</value></data>
+  <data name="PTK152_Description" xml:space="preserve"><value>The whole table travels over the network to count or filter a few rows.</value></data>
+  <data name="PTK153_Title" xml:space="preserve"><value>Include("Nav") → Include(x =&gt; x.Nav)</value></data>
+  <data name="PTK153_Message" xml:space="preserve"><value>Use a lambda instead of the string "{0}"{1}</value></data>
+  <data name="PTK153_Description" xml:space="preserve"><value>The compiler checks the lambda, and renaming the property updates it. A wrong string fails at run time.</value></data>
+  <data name="PTK154_Title" xml:space="preserve"><value>Tracking queries in read-only code → AsNoTracking()</value></data>
+  <data name="PTK154_Message" xml:space="preserve"><value>'{0}' only reads; add AsNoTracking() to the query</value></data>
+  <data name="PTK154_Description" xml:space="preserve"><value>Tracking keeps a snapshot of every row. For data that is only read, that is wasted memory and time.</value></data>
+  <data name="PTK155_Title" xml:space="preserve"><value>SaveChanges() inside a loop → once after the loop</value></data>
+  <data name="PTK155_Message" xml:space="preserve"><value>Call '{0}' once after the loop</value></data>
+  <data name="PTK155_Description" xml:space="preserve"><value>Every call is a round trip and a transaction of its own. One call after the loop sends the changes in batches and either saves all or nothing.</value></data>
+  <data name="PTK156_Title" xml:space="preserve"><value>ExecuteSqlCommand → ExecuteSqlRaw / ExecuteSqlInterpolated</value></data>
+  <data name="PTK156_Message" xml:space="preserve"><value>Use '{0}' instead of the obsolete '{1}'{2}</value></data>
+  <data name="PTK156_Description" xml:space="preserve"><value>ExecuteSqlCommand accepted plain and interpolated strings under one name, so a small change could switch off the parameters. It was removed from EF Core.</value></data>
+  <data name="PTK157_Title" xml:space="preserve"><value>Load, change and save loops → ExecuteUpdate / ExecuteDelete</value></data>
+  <data name="PTK157_Message" xml:space="preserve"><value>This loop loads every row to change it; use {0}</value></data>
+  <data name="PTK157_Description" xml:space="preserve"><value>One SQL statement replaces loading, tracking and updating every row.</value></data>
+  <data name="PTK158_Title" xml:space="preserve"><value>new MyDbContext() in services → injected context / IDbContextFactory</value></data>
+  <data name="PTK158_Message" xml:space="preserve"><value>Inject '{0}' or an IDbContextFactory instead of creating it</value></data>
+  <data name="PTK158_Description" xml:space="preserve"><value>A context that a class creates itself ignores the configured connection, logging and pooling, and cannot be replaced in tests.</value></data>
   <data name="PTK243_Title" xml:space="preserve"><value>Certificate file with a password in code → Key Vault / managed identity</value></data>
   <data name="PTK243_Message" xml:space="preserve"><value>The certificate password is in the source code; load the certificate from a secret store</value></data>
   <data name="PTK243_Description" xml:space="preserve"><value>The password protects the private key only as long as nobody can read it. In source code everybody with repository access can.</value></data>

@@ -18,7 +18,10 @@
   <data name="PTK023_Fix" xml:space="preserve"><value>Use the built-in throw helper</value></data>
   <data name="PTK040_Fix" xml:space="preserve"><value>Use [ObservableProperty]</value></data>
   <data name="PTK041_Fix" xml:space="preserve"><value>Use [RelayCommand]</value></data>
+  <data name="PTK043_Fix" xml:space="preserve"><value>Await Dispatcher.InvokeAsync</value></data>
   <data name="PTK050_Fix" xml:space="preserve"><value>Use System.Text.Json</value></data>
+  <data name="PTK062_Fix" xml:space="preserve"><value>Use Microsoft.Data.SqlClient</value></data>
+  <data name="PTK063_Fix" xml:space="preserve"><value>Await the async overload</value></data>
   <data name="PTK071_Fix" xml:space="preserve"><value>Use a structured message template</value></data>
   <data name="PTK082_Fix" xml:space="preserve"><value>Use Task.Run</value></data>
   <data name="PTK090_Fix" xml:space="preserve"><value>Convert to a record</value></data>
@@ -26,6 +29,9 @@
   <data name="PTK104_Fix" xml:space="preserve"><value>Remove the redundant check</value></data>
   <data name="PTK135_Fix" xml:space="preserve"><value>Use the generic overload</value></data>
   <data name="PTK144_Fix" xml:space="preserve"><value>Await the async overload</value></data>
+  <data name="PTK152_Fix" xml:space="preserve"><value>Run the operator in the database</value></data>
+  <data name="PTK153_Fix" xml:space="preserve"><value>Use a lambda</value></data>
+  <data name="PTK156_Fix" xml:space="preserve"><value>Use the new method</value></data>
   <data name="PTK301_Fix" xml:space="preserve"><value>Pass the exception to the logger</value></data>
   <data name="PTK303_Fix" xml:space="preserve"><value>Use TryParse</value></data>
 </root>

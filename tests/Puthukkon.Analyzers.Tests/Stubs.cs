@@ -150,4 +150,116 @@ public static class Stubs
         """;
 
     public const string Hosting = "namespace Microsoft.Extensions.Hosting { public abstract class BackgroundService { } }";
+
+    public const string Wpf = """
+        #nullable disable
+        using System;
+        using System.Threading.Tasks;
+        namespace System.Windows.Threading
+        {
+            public class Dispatcher
+            {
+                public void Invoke(Action callback) { }
+                public T Invoke<T>(Func<T> callback) => default;
+                public object Invoke(Delegate method, params object[] args) => null;
+                public Task InvokeAsync(Action callback) => null;
+                public Task<T> InvokeAsync<T>(Func<T> callback) => null;
+            }
+        }
+        namespace System.Windows
+        {
+            public class FrameworkElement { public Threading.Dispatcher Dispatcher => null; }
+            public class RoutedEventArgs : EventArgs { }
+            public enum Visibility { Visible, Hidden, Collapsed }
+        }
+        namespace System.Windows.Data { public interface IValueConverter { object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture); } }
+        namespace System.Windows.Controls { public class BooleanToVisibilityConverter { } }
+        """;
+
+    public const string Settings = "namespace System.Configuration { public class ApplicationSettingsBase { } }";
+
+    public const string LogLibraries = """
+        #nullable disable
+        namespace log4net { public interface ILog { } public static class LogManager { public static ILog GetLogger(System.Type type) => null; } }
+        namespace NLog { public class Logger { } public static class LogManager { public static Logger GetCurrentClassLogger() => null; } }
+        """;
+
+    public const string NewSqlClient = "namespace Microsoft.Data.SqlClient { public class SqlConnection { } }";
+
+    public const string EF6 = """
+        #nullable disable
+        using System.Collections.Generic;
+        using System.Linq;
+        namespace System.Data.Entity
+        {
+            public abstract class DbSet<T> : Infrastructure.DbQuery<T> { }
+            public class DbContext { public Database Database => null; public int SaveChanges() => 0; }
+            public class Database { public IEnumerable<T> SqlQuery<T>(string sql, params object[] args) => null; public int ExecuteSqlCommand(string sql, params object[] args) => 0; }
+            public static class QueryableExtensions { public static IQueryable<T> Include<T, P>(this IQueryable<T> q, System.Linq.Expressions.Expression<System.Func<T, P>> path) => q; }
+        }
+        namespace System.Data.Entity.Infrastructure
+        {
+            public abstract class DbQuery<T> : IQueryable<T>
+            {
+                public DbQuery<T> Include(string path) => null;
+                public System.Type ElementType => null;
+                public System.Linq.Expressions.Expression Expression => null;
+                public IQueryProvider Provider => null;
+                public IEnumerator<T> GetEnumerator() => null;
+                System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => null;
+            }
+        }
+        """;
+
+    public const string EFCore = """
+        #nullable disable
+        using System;
+        using System.Collections.Generic;
+        using System.Linq;
+        using System.Linq.Expressions;
+        using System.Threading;
+        using System.Threading.Tasks;
+        namespace Microsoft.EntityFrameworkCore
+        {
+            public abstract class DbSet<T> : IQueryable<T>
+            {
+                public void Add(T item) { }
+                public void Remove(T item) { }
+                public Type ElementType => null;
+                public Expression Expression => null;
+                public IQueryProvider Provider => null;
+                public IEnumerator<T> GetEnumerator() => null;
+                System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => null;
+            }
+            public class DbContext : IDisposable
+            {
+                public DbSet<T> Set<T>() => null;
+                public DatabaseFacade Database => null;
+                public int SaveChanges() => 0;
+                public Task<int> SaveChangesAsync(CancellationToken token = default) => null;
+                public void Dispose() { }
+            }
+            public class DatabaseFacade { }
+            public class RawSqlString { public static implicit operator RawSqlString(FormattableString sql) => null; public static implicit operator RawSqlString(string sql) => null; }
+            public static class RelationalDatabaseFacadeExtensions
+            {
+                public static int ExecuteSqlCommand(this DatabaseFacade d, RawSqlString sql, params object[] args) => 0;
+                public static int ExecuteSqlCommand(this DatabaseFacade d, FormattableString sql) => 0;
+                public static int ExecuteSqlRaw(this DatabaseFacade d, string sql, params object[] args) => 0;
+                public static int ExecuteSqlInterpolated(this DatabaseFacade d, FormattableString sql) => 0;
+            }
+            public interface IIncludableQueryable<T, P> : IQueryable<T> { }
+            public static class EntityFrameworkQueryableExtensions
+            {
+                public static IQueryable<T> Include<T>(this IQueryable<T> q, string path) => q;
+                public static IIncludableQueryable<T, P> Include<T, P>(this IQueryable<T> q, Expression<Func<T, P>> path) => null;
+                public static IQueryable<T> AsNoTracking<T>(this IQueryable<T> q) => q;
+                public static Task<List<T>> ToListAsync<T>(this IQueryable<T> q) => null;
+                public static int ExecuteUpdate<T>(this IQueryable<T> q) => 0;
+            }
+        }
+        public class Berth { public Port Port { get; set; } public int Id { get; set; } }
+        public class Port { public int Id { get; set; } public string Name { get; set; } public bool IsOpen { get; set; } public List<Berth> Berths { get; set; } public Port Parent { get; set; } }
+        public class PortContext : Microsoft.EntityFrameworkCore.DbContext { public Microsoft.EntityFrameworkCore.DbSet<Port> Ports => null; }
+        """;
 }
