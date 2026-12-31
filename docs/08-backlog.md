@@ -26,7 +26,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-108** PTK030 ConfigurationManager.AppSettings (hint, key grouping in properties for CLI)
 - [x] **T-109** PTK040 [ObservableProperty] (field style + partial-property style via option)
 - [x] **T-110** PTK041 [RelayCommand] (sync, async, CanExecute)
-- [ ] **T-111** E2E run on all samples; fix false positives; release `v0.1.0-preview.1`. *(Done except the release, which waits for Q1.)*
+- [ ] **T-111** E2E run on all samples; fix false positives; release `v0.1.0-preview.1`. *(Done except the release, which waits for the nuget.org API key.)*
 
 ## M2 — CLI
 
@@ -39,7 +39,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-207** `fix` with `--dry-run` diff, `--verify-build` rollback, dirty-tree guard.
 - [x] **T-208** `baseline` + `--fail-on new|any` + exit codes.
 - [x] **T-209** `rules`, `report`, `init` commands.
-- [ ] **T-210** CI templates (`docs/ci/azure-pipelines.yml`, `docs/ci/github-actions.yml`); release `v0.2.0-preview.1`. *(Done except the release, which waits for Q1.)*
+- [ ] **T-210** CI templates (`docs/ci/azure-pipelines.yml`, `docs/ci/github-actions.yml`); release `v0.2.0-preview.1`. *(Done except the release, which waits for the nuget.org API key.)*
 
 ## M3 — Rule expansion
 
@@ -53,7 +53,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-308** PTK070 Console/Debug logging
 - [x] **T-309** PTK071 structured log templates
 - [x] **T-310** PTK080 hand-rolled caches
-- [ ] **T-311** Benchmarks project + budget check; release `v0.3.0-preview.1`. *(Done except the release, which waits for Q1.)*
+- [ ] **T-311** Benchmarks project + budget check; release `v0.3.0-preview.1`. *(Done except the release, which waits for the nuget.org API key.)*
 
 ## M4 — 1.0
 
@@ -62,17 +62,17 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-403** PTK061 concatenated SQL
 - [x] **T-404** PTK090 DTO → record
 - [x] **T-405** PTK091 TimeProvider
-- [ ] **T-406** Pilot on real solutions; triage feedback into fixes *(Waits for Q6.)*
-- [ ] **T-407** Docs polish, CONTRIBUTING, SECURITY, signing; release `v1.0.0`. *(Docs, CONTRIBUTING and SECURITY are done. Signing waits for Q10, the release for Q1 and Q2.)*
+- [ ] **T-406** Pilot on real solutions; triage feedback into fixes *(Later, by the project lead.)*
+- [ ] **T-407** Docs polish, CONTRIBUTING, SECURITY, signing; release `v1.0.0`. *(Done except the release, which waits for the nuget.org API key. No own signing certificate: Q10.)*
 
-## Post-1.0 — rule batches 4–7
+## Rule batches 4–7
 
 Rule lists, dropped candidates and differences from the plan: [RULES.md](../RULES.md).
 
-- [x] **T-500** Batch 4 (v1.1) — 34 rules *(PTK084 dropped: IDE0330)*
-- [x] **T-600** Batch 5 (v1.2) — 19 rules *(PTK048 dropped: CA1507)*
-- [x] **T-700** Batch 6 (v1.3) — 27 rules
-- [x] **T-800** Batch 7 (v1.4+) — 42 rules *(PTK173 dropped: CA1846)*
+- [x] **T-500** Batch 4 (v1.0) — 34 rules *(PTK084 dropped: IDE0330)*
+- [x] **T-600** Batch 5 (v1.0) — 19 rules *(PTK048 dropped: CA1507)*
+- [x] **T-700** Batch 6 (v1.0) — 27 rules
+- [x] **T-800** Batch 7 (v1.0) — 42 rules *(PTK173 dropped: CA1846)*
 
 ## Rule table (ADR-0007)
 
@@ -82,7 +82,7 @@ Design and current state: [11-rule-table.md](11-rule-table.md). Each move keeps 
 - [ ] **T-901** Review the script-made tiers of the Tier 2 and Tier 3 rules (first pass: 48 / 44) and correct `rules.json`. *(Tier 2 reviewed during T-903: PTK004 → Tier 1b, PTK086 → Tier 3. Tier 3 still to review.)*
 - [x] **T-902** Tier 1b: add the filters most `UsageAnalyzer` rules use (e.g. "replacement type exists", "add package X" note, `SkipObsolete`) as optional keys in `rules.json`, then move those rules. *(Q13 decided: `skipObsolete`, `onlyIfTypeExists`, `addPackage`. 11 rules moved: PTK006, PTK046, PTK087, PTK114, PTK140, PTK141, PTK210, PTK211, PTK212, PTK216, PTK217. The other 24 Tier 1b rules have a filter in code, a fix or output the engine would change; reasons in 11-rule-table.md.)*
 - [x] **T-903** Tier 2, area by area: move the rules that shared checks carry into `CheckRules.cs`, turning their private helpers into shared checks with their own tests. *(12 rules moved: PTK003, PTK009, PTK015, PTK035, PTK064, PTK070, PTK112, PTK142, PTK143, PTK155, PTK158, PTK241. The other 34 Tier 2 rules were reviewed and keep their class; reasons in 11-rule-table.md. Builder gained `Rule.OnSymbol`, `OnlyIf`, `RequiresEntityFramework`.)*
-- [ ] **T-904** Benchmark the table analyzer against the per-class analyzers before and after T-903 (budget in `01-architecture.md`).
+- [ ] **T-904** Benchmark the table analyzer against the per-class analyzers before and after T-903 (budget in `01-architecture.md`). *(The nightly budget check fails since the rules were merged into one analyzer: `TableRulesAnalyzer` runs 44 rules and takes about 3.6%, the limit is 2% per analyzer.)*
 
 ## Open decisions (owner: project lead)
 
