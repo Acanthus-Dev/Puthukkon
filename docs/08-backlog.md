@@ -26,7 +26,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-108** PTK030 ConfigurationManager.AppSettings (hint, key grouping in properties for CLI)
 - [x] **T-109** PTK040 [ObservableProperty] (field style + partial-property style via option)
 - [x] **T-110** PTK041 [RelayCommand] (sync, async, CanExecute)
-- [ ] **T-111** E2E run on all samples; fix false positives; release `v0.1.0-preview.1`. *(Done except the release, which waits for the trusted publishing policy on nuget.org.)*
+- [ ] **T-111** E2E run on all samples; fix false positives; release `v0.1.0-preview.1`. *(Done except the release: trusted publishing is set up, the tag is still to be pushed.)*
 
 ## M2 — CLI
 

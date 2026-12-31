@@ -4,15 +4,16 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## 0.1.0-preview.1 (2026-12-31)
+
+The first preview of Puthukkon, with 147 rules that find old C# patterns and 47 automatic fixes.
+
 ### Added
-- MIT licence. Releases are published on nuget.org as `Acanthus.Puthukkon.Analyzers` and `Acanthus.Puthukkon.Cli`.
-- `puthukkon.json` now turns rules on and off in Visual Studio and `dotnet build` too, not only in the CLI: `"rules"` and `"excludeRules"` take rule IDs or categories. The package finds the nearest `puthukkon.json` above each project (MSBuild property `PuthukkonConfigFile`, `none` to turn off). JSON schemas for `puthukkon.json` and `rules.json` in `docs/schemas`.
-- Rule table ([docs/11-rule-table.md](docs/11-rule-table.md), ADR-0007): `src/Puthukkon.Core/rules.json` lists every rule with its tier and where its code lives, and replaces the list in `RuleCatalog.cs`. 21 rules that only report the use of an API (PTK034, PTK065, PTK072, PTK073, PTK081, PTK100, PTK101, PTK105, PTK106, PTK110, PTK111, PTK130, PTK132, PTK150, PTK151, PTK171, PTK213, PTK214, PTK221, PTK222, PTK244) are now defined in `rules.json`, and 12 rules (PTK003, PTK009, PTK015, PTK035, PTK064, PTK070, PTK112, PTK142, PTK143, PTK155, PTK158, PTK241) are built from shared, separately tested checks; one `TableRulesAnalyzer` runs them. 11 more rules (PTK006, PTK046, PTK087, PTK114, PTK140, PTK141, PTK210, PTK211, PTK212, PTK216, PTK217) are defined in `rules.json` with the new filters `skipObsolete`, `onlyIfTypeExists` and `addPackage`. Their behaviour is unchanged.
-- 25 rules (PTK001–PTK091) with code fixes for 14 of them; see [docs/rules](docs/rules).
-- 122 more rules at Suggestion or Info severity, 33 of them with a code fix: ASP.NET, dependency injection, caching, exceptions and threading (34), WPF, Entity Framework, data access and logging libraries (19), .NET 10 upgrade readiness (27), modern APIs, performance, testing, security and file I/O (42). PTK109 and PTK191 are off by default.
-- `Acanthus.Puthukkon.Analyzers` package. The MSBuild property `PuthukkonMode` selects `conservative`, `standard` or `aggressive`.
-- `puthukkon` command line tool: `scan`, `fix`, `report`, `score`, `rules`, `baseline` and `init`, with console, JSON, SARIF and HTML reports.
-- CI gate for new findings, with pipeline templates for GitHub Actions and Azure Pipelines.
-- Sample solutions, end-to-end tests, benchmarks and CI workflows.
-- Project plan: vision, architecture, rules catalog (25 rules), rule authoring guide, CLI spec, testing strategy, packaging & release, roadmap, backlog, ADR-0001…0004.
-- RULES.md: full list of rules grouped into 7 delivery batches, plus patterns dropped because built-in analyzers already cover them.
+- `Acanthus.Puthukkon.Analyzers`: analyzers and code fixes for the editor and `dotnet build`, in projects from .NET Framework 4.7.2 to .NET 10.
+- `Acanthus.Puthukkon.Cli`: the command line tool `puthukkon` with `scan`, `fix`, `report`, `score`, `rules`, `baseline` and `init`.
+- Rules for HTTP, async, guards, configuration, WPF/MVVM, JSON, data access, logging, concurrency, dependency injection, caching, ASP.NET, language features, performance, testing, security, file I/O, exceptions and .NET 10 upgrades. Every rule has a page in [docs/rules](docs/rules). [PTK109](docs/rules/PTK109.md) and [PTK191](docs/rules/PTK191.md) are off by default.
+- Three modes, `conservative`, `standard` and `aggressive`, that decide which fixes are offered. See [Modes](docs/guide/modes.md).
+- `puthukkon.json` turns rules on and off in the editor, the build and the command line tool. See [Turn rules on and off](docs/guide/turn-rules-on-and-off.md).
+- Reports for the console and as JSON, SARIF and HTML, with a modernization score.
+- A gate that fails a build only for new findings, with templates for GitHub Actions and Azure Pipelines. See [CI gate](docs/guide/ci-gate.md).
+- A user guide in [docs/guide](docs/guide).

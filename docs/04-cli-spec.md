@@ -1,6 +1,8 @@
 # 04 — CLI Specification
 
-Package: `Acanthus.Puthukkon.Cli` · Command: `puthukkon` · Target: `net10.0` · Install: `dotnet tool install -g Acanthus.Puthukkon.Cli`
+This page lists every command, option and exit code of the `puthukkon` tool. For the common tasks, start with [Command line](guide/command-line.md).
+
+Install it with `dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease`. It needs the .NET 10 SDK.
 
 ## Commands
 
@@ -13,7 +15,7 @@ Analyze a `.sln`, `.slnx`, `.csproj` or folder and report findings.
 | `--rules <ids>` | all enabled | Comma list, e.g. `PTK001,PTK010` or category `http,async` |
 | `--exclude-rules <ids>` | – | |
 | `--mode <conservative\|standard\|aggressive>` | from config, else `standard` | |
-| `--severity <info\|suggestion\|warning>` | `suggestion` | Minimum severity to report |
+| `--severity <info\|suggestion\|warning>` | `suggestion` | Minimum severity to report. Info findings are left out by default |
 | `--project <glob>` | all | Filter projects |
 | `--exclude <glob>` | – | Exclude files/folders (tests, generated) |
 | `--report <console\|json\|sarif\|html>` | `console` | Repeatable |
@@ -32,7 +34,7 @@ Apply code fixes.
 |---|---|---|
 | `--rules <ids>` | **required** | Fixes are opt-in per rule — never "fix everything" by default |
 | `--dry-run` | false | Print unified diff, change nothing |
-| `--mode` | from config, else `standard` | Behaviour-note fixes only run in `aggressive` |
+| `--mode` | from config, else `standard` | Which fixes are offered, see [Modes](guide/modes.md) |
 | `--project`, `--exclude`, `--configuration`, `--framework`, `--verbose` | – | Same as for `scan` |
 | `--interactive` | false | Confirm each file |
 | `--max-files <n>` | – | Change only the first *n* files |
@@ -106,23 +108,23 @@ Unknown keys are an error, so typos do not go unnoticed.
 
 ```yaml
 # Azure DevOps
-- script: dotnet tool install -g Acanthus.Puthukkon.Cli
+- script: dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease
+- script: dotnet restore MySolution.sln
 - script: puthukkon scan MySolution.sln --report sarif --baseline .puthukkon-baseline.json --fail-on new
 ```
 
 ```yaml
 # GitHub Actions
-- run: dotnet tool install -g Acanthus.Puthukkon.Cli
+- run: dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease
+- run: dotnet restore
 - run: puthukkon scan . --report sarif --output out --fail-on new --baseline .puthukkon-baseline.json
 - uses: github/codeql-action/upload-sarif@v3
   with: { sarif_file: out/puthukkon.sarif }
 ```
 
-## Implementation notes
+## Projects and files
 
-- `System.CommandLine` for parsing; `Spectre.Console` for console output.
-- MSBuild runs in Roslyn's build host process; no locator is needed (ADR-0006).
-- Load analyzers/fixes from the CLI's own copy of `Puthukkon.Analyzers.dll` / `CodeFixes.dll` (same build as NuGet) — not from the project's package reference — so CLI behaviour is version-pinned.
-- Workspace diagnostics are collected and shown with `--verbose`. A project that is missing, has no references or is not restored ends with exit code 3 instead of a partial result.
+- A project that is missing, has no references or is not restored ends the run with exit code 3 instead of a partial result. `--verbose` shows the messages from MSBuild.
+- The tool uses its own copy of the rules, not the analyzer package that a project references. Its results depend only on the version of the tool.
 - A multi-targeted project is reported once. A finding is only fixable when every target framework offers the fix.
 - A file linked into several projects is reported for the project it lies in.

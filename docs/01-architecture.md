@@ -85,6 +85,8 @@ Pipeline:
 4. `fix` → for each rule and file, `PuthukkonCodeFixProvider.FixDocumentAsync` in memory → write the files (or `--dry-run` → unified diff) → build → roll back what fails.
 5. `score` → modernization score (see below).
 
+`System.CommandLine` parses the arguments and `Spectre.Console` writes the console output. The analyzers and fixes come from the CLI's own copy of the assemblies, not from the project's package reference, so its behaviour is pinned to its version.
+
 Full spec: `docs/04-cli-spec.md`.
 
 ## Modernization score

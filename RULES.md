@@ -7,7 +7,7 @@ The full list of Puthukkon rules, grouped into delivery batches. Batches 1–3 (
 | Symbol | Meaning |
 |---|---|
 | ✅ | Automatic code fix |
-| ⚙️ | Code fix with a behaviour note — only in `aggressive` mode or behind an option |
+| ⚙️ | Code fix with a behaviour note — most need `aggressive` mode or an option; see the rule page |
 | 💡 | Hint only (no automatic fix) |
 | W / S / I | Default severity: Warning / Suggestion / Info |
 | 🔍 | Partial overlap with a built-in analyzer — Puthukkon adds the fix or covers .NET Framework where the built-in rule doesn't |
