@@ -42,7 +42,7 @@ This page holds the specs. The machine-readable list, with each rule's **tier** 
 | PTK090 | Language | Immutable DTO class (get-only/init props + ctor + equality) → `record` | ⚙️ | I | | ✅ |
 | PTK091 | Language | `DateTime.Now`/`UtcNow` in testable service code → `TimeProvider` | 💡 | I | | ✅ |
 
-### Added after v1.0
+### Added with batches 4–7
 
 <!-- post-1.0 -->
 | ID | Category | Title | Fix | Sev | MVP | Status |
@@ -172,7 +172,7 @@ This page holds the specs. The machine-readable list, with each rule's **tier** 
 
 Numbering leaves gaps per category so related rules stay together.
 
-> This table is the v1.0 scope (Batches 1–3). The table *Added after v1.0* lists the rules of Batches 4–7; their specs are the pages in [rules/](rules/). ID ranges, dropped candidates and differences from the plan are in [RULES.md](../RULES.md).
+> This table is the original v1.0 scope (Batches 1–3). The table *Added with batches 4–7* lists the rules of Batches 4–7; their specs are the pages in [rules/](rules/). ID ranges, dropped candidates and differences from the plan are in [RULES.md](../RULES.md).
 
 ---
 

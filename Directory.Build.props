@@ -10,7 +10,6 @@
     <RepositoryUrl>https://github.com/SamuraiKenshin/Puthukkon</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/SamuraiKenshin/Puthukkon</PackageProjectUrl>
-    <!-- Placeholder until open question Q2 (licence) is decided. -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

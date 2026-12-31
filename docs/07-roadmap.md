@@ -52,20 +52,20 @@ PTK004, PTK005, PTK012, PTK013, PTK022, PTK031, PTK042, PTK070, PTK071, PTK080.
 
 - PTK050 (Newtonsoft → STJ, opt-in fix), PTK060, PTK061, PTK090, PTK091.
 - Pilot on 2 real internal solutions (e.g. port-location API, a WPF app); fix false positives.
-- Docs site (rule pages rendered), CONTRIBUTING, SECURITY, signed packages.
+- Docs site (rule pages rendered), CONTRIBUTING, SECURITY.
 
 **Acceptance:** pilot fix-acceptance ≥ 90%; 0 known false positives at warning severity; v1.0.0 published.
 
-## Post-1.0 rule batches
+## Rule batches 4–7
 
-The rules of Batches 4–7 in [RULES.md](../RULES.md) are implemented; three of the 125 candidates were dropped because the SDK covers them. They are planned as four releases after v1.0. Each rule goes through the same gates as Batches 1–3: spec in the catalog, built-in overlap check, full test matrix.
+The rules of Batches 4–7 in [RULES.md](../RULES.md) are implemented; three of the 125 candidates were dropped because the SDK covers them. They ship with v1.0. Each rule goes through the same gates as Batches 1–3: spec in the catalog, built-in overlap check, full test matrix.
 
 | Batch | Release | Theme | Rules |
 |---|---|---|---|
-| 4 | v1.1 | Web API & services: ASP.NET, DI, caching & Redis, Azure identity, exceptions, threading | 34 |
-| 5 | v1.2 | WPF, Entity Framework, data access, logging libraries | 19 |
-| 6 | v1.3 | .NET 10 upgrade readiness | 27 |
-| 7 | v1.4+ | Modern BCL APIs, performance, testing, security, I/O | 42 |
+| 4 | v1.0 | Web API & services: ASP.NET, DI, caching & Redis, Azure identity, exceptions, threading | 34 |
+| 5 | v1.0 | WPF, Entity Framework, data access, logging libraries | 19 |
+| 6 | v1.0 | .NET 10 upgrade readiness | 27 |
+| 7 | v1.0 | Modern BCL APIs, performance, testing, security, I/O | 42 |
 
 ## Post-1.0 ideas (v2+)
 

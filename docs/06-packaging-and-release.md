@@ -30,7 +30,7 @@ Later (v2+): `Puthukkon.Rules.<Pack>` for optional/team rule packs (see ADR-0004
 </ItemGroup>
 ```
 
-(Exact item paths finalized in backlog task T-004; licence is a placeholder pending decision — see open questions.)
+(Exact item paths finalized in backlog task T-004.)
 
 ## Versioning
 
@@ -42,21 +42,25 @@ Later (v2+): `Puthukkon.Rules.<Pack>` for optional/team rule packs (see ADR-0004
 
 ## Release flow
 
-1. Merge to `main` → CI builds `-alpha.N` packages to the internal feed (feed TBD).
+1. Merge to `main` → CI builds `-alpha.N` packages and keeps them as build artifacts.
 2. Tag `vX.Y.Z-preview.N` → publish preview.
 3. Tag `vX.Y.Z` → publish stable, create GitHub release with CHANGELOG section.
 4. Move `AnalyzerReleases.Unshipped.md` entries to `Shipped.md` in the release PR.
 
 ## Publishing target
 
-**Decision deferred** (internal Azure Artifacts feed vs nuget.org). CI is written with a `NUGET_FEED_URL` + `NUGET_API_KEY` secret so either works.
+nuget.org. `release.yml` publishes when a `v*` tag is pushed. One-time setup:
+
+1. Create an API key on nuget.org with the scope *Push new packages and package versions* and the glob pattern `Puthukkon.*`.
+2. Add it on GitHub as the secret `NUGET_API_KEY` of the environment `release`. Without it, a tag only builds the packages.
+3. Make the repository public. Rule help links and the project page point to it.
 
 ## Signing & trust
 
 - Strong-name assemblies (key in repo is acceptable for strong naming — it is not a security boundary).
-- Package signing with a code-signing certificate when publishing to nuget.org (decision with publishing target).
+- No code-signing certificate of our own. nuget.org signs every package it accepts, which shows where it came from and that it was not changed.
 - Deterministic builds + SourceLink + symbols package (`.snupkg`).
 
 ## Repo hygiene files
 
-`LICENSE` (TBD), `CHANGELOG.md` (Keep a Changelog), `CONTRIBUTING.md`, `SECURITY.md`, `.editorconfig`, `Directory.Build.props` (shared settings), `Directory.Packages.props` (central package management), `global.json` (SDK pin), `.github/workflows/*.yml` or `azure-pipelines.yml`.
+`LICENSE` (MIT), `CHANGELOG.md` (Keep a Changelog), `CONTRIBUTING.md`, `SECURITY.md`, `.editorconfig`, `Directory.Build.props` (shared settings), `Directory.Packages.props` (central package management), `global.json` (SDK pin), `.github/workflows/*.yml` or `azure-pipelines.yml`.

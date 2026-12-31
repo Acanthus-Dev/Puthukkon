@@ -118,4 +118,4 @@ Analyzer projects reference the **lowest** `Microsoft.CodeAnalysis.CSharp(.Works
 
 - No network, no telemetry in analyzers.
 - CLI telemetry: none in v1. If ever added — opt-in only, documented, ADR.
-- Package signed; CLI and analyzer assemblies strong-named.
+- Packages carry the repository signature of nuget.org; CLI and analyzer assemblies strong-named.

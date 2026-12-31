@@ -1,6 +1,6 @@
 # Puthukkon Rules
 
-The full list of Puthukkon rules, grouped into delivery batches. Batches 1–3 (25 rules) are the committed v1.0 scope and have detailed specs in [docs/02-rules-catalog.md](docs/02-rules-catalog.md). Batches 4–7 (122 rules) came after it; their specs are the rule pages in [docs/rules](docs/rules). All 147 rules are implemented. Three candidates were dropped because the SDK covers them (see [below](#considered-and-dropped-already-covered-by-built-in-analyzers)).
+The full list of Puthukkon rules, grouped into delivery batches. Batches 1–3 (25 rules) are the committed v1.0 scope and have detailed specs in [docs/02-rules-catalog.md](docs/02-rules-catalog.md). Batches 4–7 (122 rules) were planned for later but also ship with v1.0; their specs are the rule pages in [docs/rules](docs/rules). All 147 rules are implemented. Three candidates were dropped because the SDK covers them (see [below](#considered-and-dropped-already-covered-by-built-in-analyzers)).
 
 **Legend**
 
@@ -21,10 +21,10 @@ Per ADR-0004, rules introduced after v1.0 ship at Suggestion or Info severity an
 | **1** | v0.1 (M1 – MVP) | Core boilerplate: HTTP JSON, async, guards, config, MVVM | 10 |
 | **2** | v0.3 (M3) | More HTTP, async, guards, config, MVVM, logging, caching | 10 |
 | **3** | v1.0 (M4) | JSON, data, language | 5 |
-| **4** | v1.1 | Web API & services: ASP.NET, DI, caching & Redis, Azure identity, exceptions, threading | 34 |
-| **5** | v1.2 | WPF, Entity Framework, data access, logging libraries | 19 |
-| **6** | v1.3 | .NET 10 upgrade readiness: APIs and patterns blocked or obsolete on modern .NET | 27 |
-| **7** | v1.4+ | Polish: modern BCL APIs, collections, performance, testing, security, I/O | 42 |
+| **4** | v1.0 | Web API & services: ASP.NET, DI, caching & Redis, Azure identity, exceptions, threading | 34 |
+| **5** | v1.0 | WPF, Entity Framework, data access, logging libraries | 19 |
+| **6** | v1.0 | .NET 10 upgrade readiness: APIs and patterns blocked or obsolete on modern .NET | 27 |
+| **7** | v1.0 | Polish: modern BCL APIs, collections, performance, testing, security, I/O | 42 |
 | | | **Total** | **147** |
 
 ## ID ranges
@@ -79,7 +79,7 @@ Batches 1–3: 25 rules · 11 automatic fixes · 3 behaviour-note fixes · 11 hi
 
 ---
 
-# Batch 4 — Web API & services (v1.1)
+# Batch 4 — Web API & services
 
 Focus: the patterns in .NET Framework Web API and modern ASP.NET Core services — controllers, DI, caching, Redis, Azure identity, exceptions, background work.
 
@@ -124,7 +124,7 @@ Focus: the patterns in .NET Framework Web API and modern ASP.NET Core services �
 
 ---
 
-# Batch 5 — WPF, Entity Framework, data access, logging libraries (v1.2)
+# Batch 5 — WPF, Entity Framework, data access, logging libraries
 
 | ID | Rule (old → new) | Fix | Sev | Notes |
 |---|---|---|---|---|
@@ -152,7 +152,7 @@ Focus: the patterns in .NET Framework Web API and modern ASP.NET Core services �
 
 ---
 
-# Batch 6 — .NET 10 upgrade readiness (v1.3)
+# Batch 6 — .NET 10 upgrade readiness
 
 Flags code that is unsupported, obsolete or Windows-only on modern .NET, so a .NET Framework 4.7.2 codebase can be made upgrade-ready before the framework switch. Most rules report only on .NET Framework targets — on modern .NET the SDK or compiler already reports them.
 
@@ -190,7 +190,7 @@ Flags code that is unsupported, obsolete or Windows-only on modern .NET, so a .N
 
 ---
 
-# Batch 7 — Polish: modern APIs, performance, testing, security, I/O (v1.4+)
+# Batch 7 — Polish: modern APIs, performance, testing, security, I/O
 
 | ID | Rule (old → new) | Fix | Sev | Notes |
 |---|---|---|---|---|

@@ -97,4 +97,8 @@ Ready-made pipelines: [GitHub Actions](docs/ci/github-actions.yml), [Azure Pipel
 
 ## Status
 
-All 147 rules in [RULES.md](RULES.md) and the CLI are implemented and tested; 47 rules have a code fix, the others are hints. Nothing is published yet: the publishing target and the licence are [open questions](docs/open-questions.md), and the pilot on real solutions is still to do. Progress: [backlog](docs/08-backlog.md).
+All 147 rules in [RULES.md](RULES.md) and the CLI are implemented and tested; 47 rules have a code fix, the others are hints. Nothing is published yet; the first release on nuget.org is being prepared, and the pilot on real solutions is still to do. Progress: [backlog](docs/08-backlog.md).
+
+## License
+
+[MIT](LICENSE)

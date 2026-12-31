@@ -21,6 +21,8 @@ internal sealed class TestHost(string directory, string input = "", bool interac
             Ansi = AnsiSupport.No,
             ColorSystem = ColorSystemSupport.NoColors,
             Out = new AnsiConsoleOutput(_out),
+            // Otherwise Spectre.Console detects GitHub Actions and writes escape codes.
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
         });
         console.Profile.Width = 1000;
         console.Profile.Capabilities.Unicode = true;
@@ -88,6 +90,7 @@ internal sealed class TempFolder : IDisposable
     {
         Write(".gitignore", "bin/\nobj/\nputhukkon-report/\n");
         await RunAsync("git", "init", "-q");
+        await RunAsync("git", "config", "core.autocrlf", "false"); // Git for Windows changes line endings by default.
         await RunAsync("git", "add", "-A");
         await RunAsync("git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "sample");
     }
