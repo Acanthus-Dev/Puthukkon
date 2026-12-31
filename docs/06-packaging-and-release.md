@@ -52,8 +52,8 @@ Later (v2+): `Acanthus.Puthukkon.Rules.<Pack>` for optional/team rule packs (see
 nuget.org. `release.yml` publishes when a `v*` tag is pushed. One-time setup:
 
 1. Make the repository public. Rule help links and the project page point to it.
-2. On GitHub, create the environment `release` and give it the variable `NUGET_USER`: the nuget.org user name (not the email address) of the person who creates the policy. Without it, a tag only builds the packages.
-3. On nuget.org, open *Trusted Publishing* and add a policy: package owner = the account or organization that owns `Acanthus.*`, repository owner `Acanthus-Dev`, repository `Puthukkon`, workflow file `release.yml`, environment `release`.
+2. On GitHub, create the environment `nuget` and give it the variable `NUGET_USER`: the nuget.org user name (not the email address) of the person who creates the policy. Without it, a tag only builds the packages.
+3. On nuget.org, open *Trusted Publishing* and add a policy: package owner = the account or organization that owns `Acanthus.*`, repository owner `Acanthus-Dev`, repository `Puthukkon`, workflow file `release.yml`, environment `nuget`.
 
 There is no API key to store or renew: each release gets a short-lived one through GitHub's identity token.
 

@@ -1,6 +1,6 @@
 name: release
 
-# A version tag publishes to nuget.org with trusted publishing: no stored API key. The variable NUGET_USER of the "release"
+# A version tag publishes to nuget.org with trusted publishing: no stored API key. The variable NUGET_USER of the "nuget"
 # environment is the nuget.org user name; without it a tag only builds and stores the packages. nuget.org signs the packages.
 on:
   push:
@@ -19,7 +19,7 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
-    environment: release
+    environment: nuget
     steps:
       - uses: actions/checkout@v5
         with:
@@ -49,4 +49,4 @@ jobs:
         run: dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$KEY" --skip-duplicate
       - name: Not published
         if: vars.NUGET_USER == ''
-        run: echo "::warning::NUGET_USER is not set in the release environment. The packages were built but not published."
+        run: echo "::warning::NUGET_USER is not set in the nuget environment. The packages were built but not published."
