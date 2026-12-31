@@ -4,33 +4,14 @@
 
 | Package ID | Type | Contents |
 |---|---|---|
-| `Acanthus.Puthukkon.Analyzers` | Analyzer NuGet (`DevelopmentDependency`) | `analyzers/dotnet/cs/Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll`; `build/Acanthus.Puthukkon.Analyzers.props`; `buildTransitive/` same; README; icon |
+| `Acanthus.Puthukkon.Analyzers` | Analyzer NuGet (`DevelopmentDependency`) | `analyzers/dotnet/cs/Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll`; `build/Acanthus.Puthukkon.Analyzers.targets` and `build/config/*.globalconfig`; `buildTransitive/` same; README; icon |
 | `Acanthus.Puthukkon.Cli` | .NET tool (`PackAsTool`, `ToolCommandName=puthukkon`) | CLI + its own copy of analyzer assemblies |
 
-Later (v2+): `Acanthus.Puthukkon.Rules.<Pack>` for optional/team rule packs (see ADR-0004 when written).
+Later (v2+): `Acanthus.Puthukkon.Rules.<Pack>` for optional/team rule packs.
 
-## `Puthukkon.Package.csproj` essentials
+## How the analyzer package is built
 
-```xml
-<PropertyGroup>
-  <TargetFramework>netstandard2.0</TargetFramework>
-  <IncludeBuildOutput>false</IncludeBuildOutput>
-  <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
-  <DevelopmentDependency>true</DevelopmentDependency>
-  <NoPackageAnalysis>true</NoPackageAnalysis>
-  <PackageId>Acanthus.Puthukkon.Analyzers</PackageId>
-  <PackageTags>roslyn;analyzer;codefix;modernization;refactoring;dotnet</PackageTags>
-  <PackageReadmeFile>README.md</PackageReadmeFile>
-  <PackageLicenseExpression>MIT</PackageLicenseExpression>
-</PropertyGroup>
-<ItemGroup>
-  <None Include="$(OutputPath)\Puthukkon.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" />
-  <None Include="$(OutputPath)\Puthukkon.CodeFixes.dll" Pack="true" PackagePath="analyzers/dotnet/cs" />
-  <None Include="$(OutputPath)\Puthukkon.Core.dll"      Pack="true" PackagePath="analyzers/dotnet/cs" />
-</ItemGroup>
-```
-
-(Exact item paths finalized in backlog task T-004.)
+[`Puthukkon.Package.csproj`](../src/Puthukkon.Package/Puthukkon.Package.csproj) has no code. It is a development dependency without build output or package dependencies, and the target `AddAnalyzersToPackage` puts the three assemblies in `analyzers/dotnet/cs`. `eng/validate-package.sh` checks the layout in CI.
 
 ## Versioning
 
@@ -42,10 +23,13 @@ Later (v2+): `Acanthus.Puthukkon.Rules.<Pack>` for optional/team rule packs (see
 
 ## Release flow
 
+Before a tag, give `CHANGELOG.md` a heading with the version and the date, such as `## 0.1.0-preview.1 (2026-12-31)`. The website build stops without it.
+
 1. Merge to `main` → CI builds `-alpha.N` packages and keeps them as build artifacts.
 2. Tag `vX.Y.Z-preview.N` → publish preview.
 3. Tag `vX.Y.Z` → publish stable, create GitHub release with CHANGELOG section.
-4. Move `AnalyzerReleases.Unshipped.md` entries to `Shipped.md` in the release PR.
+4. Publish the website again, so that it shows the new version. It takes the docs from the latest release tag, not from `main`.
+5. Move `AnalyzerReleases.Unshipped.md` entries to `Shipped.md` in the release PR.
 
 ## Publishing target
 

@@ -104,8 +104,8 @@ Every rule exists in four places, all keyed by its permanent ID:
 | `RuleMetadata` (category, severity, fix kind, requirement, tier, where the code is) | [rules.json](../src/Puthukkon.Core/rules.json), read by [RuleCatalog.cs](../src/Puthukkon.Core/RuleCatalog.cs) | CLI: `--rules http`, `puthukkon rules`, scoring, severity mapping in reports; the table analyzer ([11-rule-table.md](11-rule-table.md)) |
 | Release tracking | [AnalyzerReleases.Unshipped.md](../src/Puthukkon.Analyzers/AnalyzerReleases.Unshipped.md) | RS2008 analyzer release check at build time |
 
-The help link points at [docs/rules/PTK001.md](rules/PTK001.md), which is what the IDE opens when a developer clicks
-the rule ID.
+The help link points at the rule's page on the website, which is built from [docs/rules/PTK001.md](rules/PTK001.md). The
+IDE opens it when a developer clicks the rule ID.
 
 ---
 
@@ -509,7 +509,7 @@ Details: [06-packaging-and-release.md](06-packaging-and-release.md).
 |---|---|
 | Runs in .NET Framework 4.7.2 and .NET 10 projects, VS and CLI | netstandard2.0 + pinned Roslyn (ADR-0002) |
 | Never suggests an API the project does not have | `CompilationCapabilities` checks in each rule's `Start` (ADR-0003) |
-| Never changes behaviour silently | Analyzer sets `Fix` only when safe; behaviour-note fixes only in `aggressive` mode (ADR-0004) |
+| Never changes behaviour silently | Analyzer sets `Fix` only when safe; fixes with a difference to decide on only in `aggressive` mode, small ones listed on the rule page (ADR-0004) |
 | Single fix, fix-all and CLI produce the same code | One `FixDocumentAsync` path (ADR-0005) |
 | A fix run never leaves a broken build | `BuildVerifier` rollback; clean git tree check |
 | A broken or partial load never passes CI | Strict checks in `Workspaces.CheckAsync`, exit code 3 |

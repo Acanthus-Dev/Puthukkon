@@ -28,17 +28,10 @@ Teams lose hours writing and maintaining boilerplate that modern .NET already so
 
 ## Quick start
 
-The packages are not published yet (see *Status*). Build them from source:
-
-```bash
-dotnet pack src/Puthukkon.Package -c Release -o artifacts
-dotnet pack src/Puthukkon.Cli -c Release -o artifacts
-```
-
 In the IDE and at build time:
 
 ```bash
-dotnet add package Acanthus.Puthukkon.Analyzers --prerelease --source ./artifacts
+dotnet add package Acanthus.Puthukkon.Analyzers --prerelease
 ```
 
 ```xml
@@ -52,12 +45,12 @@ Turn rules on or off with one `puthukkon.json` next to your solution. It works i
 { "excludeRules": ["PTK030", "config"] }
 ```
 
-Rule IDs or category names; `"rules": [...]` runs only those. See [docs/11-rule-table.md](docs/11-rule-table.md).
+Rule IDs or category names; `"rules": [...]` runs only those. See [Turn rules on and off](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/turn-rules-on-and-off.md).
 
 On the command line:
 
 ```bash
-dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease --add-source ./artifacts
+dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease
 
 puthukkon scan MySolution.sln --report console,html     # findings and modernization score
 puthukkon fix MySolution.sln --rules guards --dry-run   # show the diff
@@ -71,34 +64,50 @@ puthukkon baseline MySolution.sln
 puthukkon scan MySolution.sln --baseline .puthukkon-baseline.json --fail-on new
 ```
 
-Ready-made pipelines: [GitHub Actions](docs/ci/github-actions.yml), [Azure Pipelines](docs/ci/azure-pipelines.yml).
+Ready-made pipelines: [GitHub Actions](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/ci/github-actions.yml), [Azure Pipelines](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/ci/azure-pipelines.yml).
 
 ## Documentation
 
+User guide:
+
 | Doc | Purpose |
 |---|---|
-| [RULES.md](RULES.md) | All rules at a glance with before/after examples |
-| [CLAUDE.md](CLAUDE.md) | Working instructions for Claude Code in this repo |
-| [docs/00-vision.md](docs/00-vision.md) | Problem, goals, non-goals, positioning |
-| [docs/01-architecture.md](docs/01-architecture.md) | Solution layout, components, data flow |
-| [docs/02-rules-catalog.md](docs/02-rules-catalog.md) | Every rule: ID, detection, fix, framework requirements |
-| [docs/03-rule-authoring-guide.md](docs/03-rule-authoring-guide.md) | How to add a rule end to end |
-| [docs/04-cli-spec.md](docs/04-cli-spec.md) | CLI commands, options, exit codes, report formats |
-| [docs/05-testing-strategy.md](docs/05-testing-strategy.md) | Test layers, fixtures, coverage gates |
-| [docs/06-packaging-and-release.md](docs/06-packaging-and-release.md) | NuGet layout, versioning, CI/CD |
-| [docs/07-roadmap.md](docs/07-roadmap.md) | Milestones with acceptance criteria |
-| [docs/08-backlog.md](docs/08-backlog.md) | Ordered implementation tasks for Claude Code |
-| [docs/09-local-setup.md](docs/09-local-setup.md) | Set up, build, test and run Puthukkon locally |
-| [docs/10-how-it-works.md](docs/10-how-it-works.md) | End-to-end walkthrough: from legacy code to finding, fix, report and CI gate |
-| [docs/11-rule-table.md](docs/11-rule-table.md) | `rules.json`, rule tiers, and turning rules on and off with `puthukkon.json` |
-| [docs/rules/](docs/rules/) | One page per rule: why, what is flagged, limits of the fix |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Building, testing and adding rules |
-| [docs/adr/](docs/adr/) | Architecture decision records |
+| [Set up](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/set-up.md) | Install the packages and see the first findings |
+| [Fix code](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/fix-code.md) | Apply fixes in the editor or across a solution |
+| [Turn rules on and off](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/turn-rules-on-and-off.md) | `puthukkon.json`, severities and suppressions |
+| [Modes](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/modes.md) | How careful the fixes are |
+| [Command line](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/command-line.md) | Scan, report and score |
+| [CI gate](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/ci-gate.md) | Stop new legacy code |
+| [.NET Framework projects](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/net-framework-projects.md) | What works with which project format |
+| [Limits](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/limits.md) | Where Puthukkon does not help |
+| [Troubleshooting](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/guide/troubleshooting.md) | Symptoms and fixes |
+| [CLI reference](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/04-cli-spec.md) | CLI commands, options, exit codes, report formats |
+| [Rule pages](https://github.com/Acanthus-Dev/Puthukkon/tree/main/docs/rules) | One page per rule: why, what is flagged, limits of the fix |
+| [RULES.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/RULES.md) | All rules at a glance with before/after examples |
+
+For contributors:
+
+| Doc | Purpose |
+|---|---|
+| [CLAUDE.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/CLAUDE.md) | Working instructions for Claude Code in this repo |
+| [docs/00-vision.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/00-vision.md) | Problem, goals, non-goals, positioning |
+| [docs/01-architecture.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/01-architecture.md) | Solution layout, components, data flow |
+| [docs/02-rules-catalog.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/02-rules-catalog.md) | Every rule: ID, detection, fix, framework requirements |
+| [docs/03-rule-authoring-guide.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/03-rule-authoring-guide.md) | How to add a rule end to end |
+| [docs/05-testing-strategy.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/05-testing-strategy.md) | Test layers, fixtures, coverage gates |
+| [docs/06-packaging-and-release.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/06-packaging-and-release.md) | NuGet layout, versioning, CI/CD |
+| [docs/07-roadmap.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/07-roadmap.md) | Milestones with acceptance criteria |
+| [docs/08-backlog.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/08-backlog.md) | Ordered implementation tasks for Claude Code |
+| [docs/09-local-setup.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/09-local-setup.md) | Set up, build, test and run Puthukkon locally |
+| [docs/10-how-it-works.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/10-how-it-works.md) | End-to-end walkthrough: from legacy code to finding, fix, report and CI gate |
+| [docs/11-rule-table.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/11-rule-table.md) | `rules.json`, rule tiers, and turning rules on and off with `puthukkon.json` |
+| [CONTRIBUTING.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/CONTRIBUTING.md) | Building, testing and adding rules |
+| [docs/adr/](https://github.com/Acanthus-Dev/Puthukkon/tree/main/docs/adr) | Architecture decision records |
 
 ## Status
 
-All 147 rules in [RULES.md](RULES.md) and the CLI are implemented and tested; 47 rules have a code fix, the others are hints. Nothing is published yet; the first release on nuget.org is being prepared, and the pilot on real solutions is still to do. Progress: [backlog](docs/08-backlog.md).
+All 147 rules in [RULES.md](https://github.com/Acanthus-Dev/Puthukkon/blob/main/RULES.md) and the CLI are implemented and tested; 47 rules have a code fix, the others are hints. The packages are in preview: they are tested with sample solutions, and the pilot on real solutions is still to do. Progress: [backlog](https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/08-backlog.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/Acanthus-Dev/Puthukkon/blob/main/LICENSE)

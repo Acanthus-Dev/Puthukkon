@@ -55,7 +55,7 @@ Note: loading non-SDK-style .NET Framework projects in the CLI (MSBuildWorkspace
 - All `DiagnosticDescriptor`s live in `Descriptors.cs`; message strings in `Resources.resx`.
 - Analyzers: `context.EnableConcurrentExecution()` and `ConfigureGeneratedCodeAnalysis(None)` always. Prefer `RegisterOperationAction` (IOperation) over raw syntax when semantics matter.
 - Fixes: build new nodes with `SyntaxFactory`/`SyntaxGenerator`, keep trivia (comments, whitespace), add `using` directives via `ImportAdder`/`Simplifier` annotations, and support `WellKnownFixAllProviders.BatchFixer` unless the rule doc says otherwise.
-- Every public type gets XML docs. Every rule gets a help link: `https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/rules/PTKnnn.md`.
+- Every public type gets XML docs. Every rule gets a help link: `https://acanthuslabs.org/puthukkon/rules/ptknnn/`, built from `docs/rules/PTKnnn.md`.
 
 ## Definition of done (per backlog task)
 

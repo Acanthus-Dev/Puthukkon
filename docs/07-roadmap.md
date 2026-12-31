@@ -51,7 +51,7 @@ PTK004, PTK005, PTK012, PTK013, PTK022, PTK031, PTK042, PTK070, PTK071, PTK080.
 ## M4 — Advanced rules & 1.0 hardening (v1.0.0)
 
 - PTK050 (Newtonsoft → STJ, opt-in fix), PTK060, PTK061, PTK090, PTK091.
-- Pilot on 2 real internal solutions (e.g. port-location API, a WPF app); fix false positives.
+- Pilot on 2 real solutions (e.g. a Web API and a WPF app); fix false positives.
 - Docs site (rule pages rendered), CONTRIBUTING, SECURITY.
 
 **Acceptance:** pilot fix-acceptance ≥ 90%; 0 known false positives at warning severity; v1.0.0 published.

@@ -284,8 +284,8 @@ git diff
 Copy-Item -Recurse tests/samples/Modern10 ../Modern10-try; Set-Location ../Modern10-try
 ```
 
-`--rules` is required for `fix` — fixes are opt-in per rule or category. Fixes with a behaviour note only run with
-`--mode aggressive`.
+`--rules` is required for `fix` — fixes are opt-in per rule or category. Some fixes only run with
+`--mode aggressive`, see [Modes](guide/modes.md).
 
 ### 8.4 Other commands
 
@@ -343,7 +343,7 @@ On Windows, run these from **Git Bash** (needs `unzip`, which Git for Windows in
 ```bash
 cd path/to/YourProject
 dotnet add package Acanthus.Puthukkon.Analyzers --prerelease --source path/to/Puthukkon/artifacts
-dotnet build      # PTKnnn warnings/suggestions appear in the build output and the IDE
+dotnet build      # PTKnnn warnings appear in the build output; suggestions only in the IDE
 ```
 
 Optional, in the project file or `Directory.Build.props`:

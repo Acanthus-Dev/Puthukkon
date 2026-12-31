@@ -14,7 +14,7 @@
               "shortDescription": {
                 "text": "Manual JSON read and deserialize → GetFromJsonAsync / ReadFromJsonAsync"
               },
-              "helpUri": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/rules/PTK001.md",
+              "helpUri": "https://acanthuslabs.org/puthukkon/rules/ptk001/",
               "defaultConfiguration": {
                 "level": "warning"
               },
@@ -27,7 +27,7 @@
               "shortDescription": {
                 "text": "Task.Factory.StartNew → Task.Run"
               },
-              "helpUri": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/rules/PTK013.md",
+              "helpUri": "https://acanthuslabs.org/puthukkon/rules/ptk013/",
               "defaultConfiguration": {
                 "level": "note"
               },
@@ -40,7 +40,7 @@
               "shortDescription": {
                 "text": "Manual null guard → ArgumentNullException.ThrowIfNull"
               },
-              "helpUri": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/rules/PTK020.md",
+              "helpUri": "https://acanthuslabs.org/puthukkon/rules/ptk020/",
               "defaultConfiguration": {
                 "level": "note"
               },
