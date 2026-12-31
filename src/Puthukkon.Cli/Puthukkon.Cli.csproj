@@ -7,7 +7,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>puthukkon</ToolCommandName>
-    <PackageId>Puthukkon.Cli</PackageId>
+    <PackageId>Acanthus.Puthukkon.Cli</PackageId>
     <Description>Command line front end of Puthukkon: scan, fix and report legacy C# patterns across a solution.</Description>
     <PackageTags>dotnet-tool;roslyn;modernization;refactoring;cli</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

@@ -23,8 +23,8 @@ Teams lose hours writing and maintaining boilerplate that modern .NET already so
 
 | Package | What it does |
 |---|---|
-| `Puthukkon.Analyzers` (NuGet) | Roslyn analyzers + code fixes. Squiggles, light-bulb fixes, build warnings. Works in **.NET Framework 4.7.2 → .NET 10** projects. |
-| `Puthukkon.Cli` (`dotnet tool`) | `puthukkon scan` / `fix` / `report` across a solution. HTML + SARIF output, CI gate. |
+| `Acanthus.Puthukkon.Analyzers` (NuGet) | Roslyn analyzers + code fixes. Squiggles, light-bulb fixes, build warnings. Works in **.NET Framework 4.7.2 → .NET 10** projects. |
+| `Acanthus.Puthukkon.Cli` (`dotnet tool`) | `puthukkon scan` / `fix` / `report` across a solution. HTML + SARIF output, CI gate. |
 
 ## Quick start
 
@@ -38,7 +38,7 @@ dotnet pack src/Puthukkon.Cli -c Release -o artifacts
 In the IDE and at build time:
 
 ```bash
-dotnet add package Puthukkon.Analyzers --prerelease --source ./artifacts
+dotnet add package Acanthus.Puthukkon.Analyzers --prerelease --source ./artifacts
 ```
 
 ```xml
@@ -57,7 +57,7 @@ Rule IDs or category names; `"rules": [...]` runs only those. See [docs/11-rule-
 On the command line:
 
 ```bash
-dotnet tool install -g Puthukkon.Cli --prerelease --add-source ./artifacts
+dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease --add-source ./artifacts
 
 puthukkon scan MySolution.sln --report console,html     # findings and modernization score
 puthukkon fix MySolution.sln --rules guards --dry-run   # show the diff

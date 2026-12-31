@@ -25,7 +25,7 @@ cat > "$work/app/app.csproj" <<XML
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Puthukkon.Analyzers" Version="$(version_of Puthukkon.Analyzers)" PrivateAssets="all" />
+    <PackageReference Include="Acanthus.Puthukkon.Analyzers" Version="$(version_of Acanthus.Puthukkon.Analyzers)" PrivateAssets="all" />
   </ItemGroup>
 </Project>
 XML
@@ -62,7 +62,7 @@ for mode in standard aggressive; do
 done
 echo "ok: PuthukkonMode"
 
-dotnet tool install Puthukkon.Cli --version "$(version_of Puthukkon.Cli)" --tool-path "$work/tool" --configfile "$work/nuget.config" > /dev/null
+dotnet tool install Acanthus.Puthukkon.Cli --version "$(version_of Acanthus.Puthukkon.Cli)" --tool-path "$work/tool" --configfile "$work/nuget.config" > /dev/null
 output="$("$work/tool/puthukkon" scan .)"
 grep -q "PTK012" <<<"$output" || { echo "$output"; echo "error: the tool reported nothing" >&2; exit 1; }
 "$work/tool/puthukkon" fix . --rules PTK012 --allow-dirty > /dev/null

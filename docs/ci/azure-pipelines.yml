@@ -11,7 +11,7 @@ steps:
     inputs:
       packageType: sdk
       version: 10.0.x
-  - script: dotnet tool install -g Puthukkon.Cli --prerelease
+  - script: dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease
     displayName: Install Puthukkon
   - script: dotnet restore
     displayName: Restore

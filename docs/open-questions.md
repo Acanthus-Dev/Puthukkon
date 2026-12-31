@@ -4,7 +4,7 @@ Decisions deferred by the project lead. Claude Code: do not decide these yoursel
 
 | # | Question | Options | Needed by | Status |
 |---|---|---|---|---|
-| Q1 | Publishing target | Internal Azure Artifacts feed / nuget.org / both | T-111 (first preview release) | **Decided** (2026-12-31): nuget.org |
+| Q1 | Publishing target | Internal Azure Artifacts feed / nuget.org / both | T-111 (first preview release) | **Decided** (2026-12-31): nuget.org, as `Acanthus.Puthukkon.*` with trusted publishing |
 | Q2 | Licence | MIT / Apache-2.0 / proprietary internal | T-004 (package metadata) | **Decided** (2026-12-31): MIT |
 | Q3 | CI platform | GitHub Actions / Azure Pipelines / both | T-007 | Open — default GitHub Actions (repo is on GitHub) |
 | Q4 | Minimum Visual Studio version | VS 2022 17.8+ (Roslyn 4.8) / VS 2022 17.14+ / VS 2026 only | T-002 (Roslyn pin) | Open — default 17.8 |

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/schemas/report.v1.json",
+  "$id": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/schemas/report.v1.json",
   "title": "Puthukkon report",
   "description": "Written by 'puthukkon scan --report json'. New optional properties can appear without a new schema version.",
   "type": "object",

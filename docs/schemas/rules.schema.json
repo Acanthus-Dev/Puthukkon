@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/schemas/rules.schema.json",
+  "$id": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/schemas/rules.schema.json",
   "title": "Puthukkon rules.json",
   "description": "The list of all Puthukkon rules (src/Puthukkon.Core/rules.json). Maintainers edit it; users turn rules on and off in puthukkon.json. See docs/11-rule-table.md.",
   "type": "object",

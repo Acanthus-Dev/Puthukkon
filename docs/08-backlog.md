@@ -26,7 +26,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-108** PTK030 ConfigurationManager.AppSettings (hint, key grouping in properties for CLI)
 - [x] **T-109** PTK040 [ObservableProperty] (field style + partial-property style via option)
 - [x] **T-110** PTK041 [RelayCommand] (sync, async, CanExecute)
-- [ ] **T-111** E2E run on all samples; fix false positives; release `v0.1.0-preview.1`. *(Done except the release, which waits for the nuget.org API key.)*
+- [ ] **T-111** E2E run on all samples; fix false positives; release `v0.1.0-preview.1`. *(Done except the release, which waits for the trusted publishing policy on nuget.org.)*
 
 ## M2 — CLI
 
@@ -39,7 +39,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-207** `fix` with `--dry-run` diff, `--verify-build` rollback, dirty-tree guard.
 - [x] **T-208** `baseline` + `--fail-on new|any` + exit codes.
 - [x] **T-209** `rules`, `report`, `init` commands.
-- [ ] **T-210** CI templates (`docs/ci/azure-pipelines.yml`, `docs/ci/github-actions.yml`); release `v0.2.0-preview.1`. *(Done except the release, which waits for the nuget.org API key.)*
+- [ ] **T-210** CI templates (`docs/ci/azure-pipelines.yml`, `docs/ci/github-actions.yml`); release `v0.2.0-preview.1`. *(Done except the release, which waits for the trusted publishing policy on nuget.org.)*
 
 ## M3 — Rule expansion
 
@@ -53,7 +53,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-308** PTK070 Console/Debug logging
 - [x] **T-309** PTK071 structured log templates
 - [x] **T-310** PTK080 hand-rolled caches
-- [ ] **T-311** Benchmarks project + budget check; release `v0.3.0-preview.1`. *(Done except the release, which waits for the nuget.org API key.)*
+- [ ] **T-311** Benchmarks project + budget check; release `v0.3.0-preview.1`. *(Done except the release, which waits for the trusted publishing policy on nuget.org.)*
 
 ## M4 — 1.0
 
@@ -63,7 +63,7 @@ For each: analyzer + fix (where applicable) + 9-test matrix + `docs/rules/PTKnnn
 - [x] **T-404** PTK090 DTO → record
 - [x] **T-405** PTK091 TimeProvider
 - [ ] **T-406** Pilot on real solutions; triage feedback into fixes *(Later, by the project lead.)*
-- [ ] **T-407** Docs polish, CONTRIBUTING, SECURITY, signing; release `v1.0.0`. *(Done except the release, which waits for the nuget.org API key. No own signing certificate: Q10.)*
+- [ ] **T-407** Docs polish, CONTRIBUTING, SECURITY, signing; release `v1.0.0`. *(Done except the release, which waits for the trusted publishing policy on nuget.org. No own signing certificate: Q10.)*
 
 ## Rule batches 4–7
 

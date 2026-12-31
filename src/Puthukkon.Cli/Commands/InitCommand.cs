@@ -9,7 +9,7 @@ internal static class InitCommand
     private const string Marker = "# Puthukkon";
 
     private const string Section = $"""
-        {Marker}: https://github.com/SamuraiKenshin/Puthukkon
+        {Marker}: https://github.com/Acanthus-Dev/Puthukkon
         [*.cs]
         # conservative | standard | aggressive
         puthukkon.mode = standard
@@ -25,7 +25,7 @@ internal static class InitCommand
     public static Command Create(CliHost host)
     {
         var path = new Argument<string>("path") { Description = "Repository or solution folder, or a solution file.", DefaultValueFactory = _ => "." };
-        var addPackage = new Option<bool>("--add-package") { Description = "Also add the Puthukkon.Analyzers package to all projects." };
+        var addPackage = new Option<bool>("--add-package") { Description = "Also add the Acanthus.Puthukkon.Analyzers package to all projects." };
         var command = new Command("init", "Add Puthukkon defaults to .editorconfig.") { path, addPackage };
         command.SetAction(async (parse, ct) =>
         {
@@ -58,10 +58,10 @@ internal static class InitCommand
         var failed = 0;
         foreach (var project in Workspaces.ExpectedProjects(target))
         {
-            var (exitCode, output) = await Processes.RunAsync("dotnet", ["add", project, "package", "Puthukkon.Analyzers", "--prerelease"], target.Root, cancellationToken);
+            var (exitCode, output) = await Processes.RunAsync("dotnet", ["add", project, "package", "Acanthus.Puthukkon.Analyzers", "--prerelease"], target.Root, cancellationToken);
             if (exitCode == 0)
             {
-                host.Out.WriteLine($"Added Puthukkon.Analyzers to {project}");
+                host.Out.WriteLine($"Added Acanthus.Puthukkon.Analyzers to {project}");
                 continue;
             }
 

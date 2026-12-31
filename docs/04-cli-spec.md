@@ -1,6 +1,6 @@
 # 04 — CLI Specification
 
-Package: `Puthukkon.Cli` · Command: `puthukkon` · Target: `net10.0` · Install: `dotnet tool install -g Puthukkon.Cli`
+Package: `Acanthus.Puthukkon.Cli` · Command: `puthukkon` · Target: `net10.0` · Install: `dotnet tool install -g Acanthus.Puthukkon.Cli`
 
 ## Commands
 
@@ -106,13 +106,13 @@ Unknown keys are an error, so typos do not go unnoticed.
 
 ```yaml
 # Azure DevOps
-- script: dotnet tool install -g Puthukkon.Cli
+- script: dotnet tool install -g Acanthus.Puthukkon.Cli
 - script: puthukkon scan MySolution.sln --report sarif --baseline .puthukkon-baseline.json --fail-on new
 ```
 
 ```yaml
 # GitHub Actions
-- run: dotnet tool install -g Puthukkon.Cli
+- run: dotnet tool install -g Acanthus.Puthukkon.Cli
 - run: puthukkon scan . --report sarif --output out --fail-on new --baseline .puthukkon-baseline.json
 - uses: github/codeql-action/upload-sarif@v3
   with: { sarif_file: out/puthukkon.sarif }

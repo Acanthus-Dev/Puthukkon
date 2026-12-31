@@ -5,11 +5,13 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <Authors>SamuraiKenshin</Authors>
+    <Authors>Acanthus</Authors>
+    <Company>Acanthus</Company>
+    <Copyright>Copyright (c) 2026 Acanthus</Copyright>
     <Product>Puthukkon</Product>
-    <RepositoryUrl>https://github.com/SamuraiKenshin/Puthukkon</RepositoryUrl>
+    <RepositoryUrl>https://github.com/Acanthus-Dev/Puthukkon</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/SamuraiKenshin/Puthukkon</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/Acanthus-Dev/Puthukkon</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

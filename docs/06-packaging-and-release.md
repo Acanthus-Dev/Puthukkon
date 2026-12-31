@@ -4,10 +4,10 @@
 
 | Package ID | Type | Contents |
 |---|---|---|
-| `Puthukkon.Analyzers` | Analyzer NuGet (`DevelopmentDependency`) | `analyzers/dotnet/cs/Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll`; `build/Puthukkon.Analyzers.props`; `buildTransitive/` same; README; icon |
-| `Puthukkon.Cli` | .NET tool (`PackAsTool`, `ToolCommandName=puthukkon`) | CLI + its own copy of analyzer assemblies |
+| `Acanthus.Puthukkon.Analyzers` | Analyzer NuGet (`DevelopmentDependency`) | `analyzers/dotnet/cs/Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll`; `build/Acanthus.Puthukkon.Analyzers.props`; `buildTransitive/` same; README; icon |
+| `Acanthus.Puthukkon.Cli` | .NET tool (`PackAsTool`, `ToolCommandName=puthukkon`) | CLI + its own copy of analyzer assemblies |
 
-Later (v2+): `Puthukkon.Rules.<Pack>` for optional/team rule packs (see ADR-0004 when written).
+Later (v2+): `Acanthus.Puthukkon.Rules.<Pack>` for optional/team rule packs (see ADR-0004 when written).
 
 ## `Puthukkon.Package.csproj` essentials
 
@@ -18,7 +18,7 @@ Later (v2+): `Puthukkon.Rules.<Pack>` for optional/team rule packs (see ADR-0004
   <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
   <DevelopmentDependency>true</DevelopmentDependency>
   <NoPackageAnalysis>true</NoPackageAnalysis>
-  <PackageId>Puthukkon.Analyzers</PackageId>
+  <PackageId>Acanthus.Puthukkon.Analyzers</PackageId>
   <PackageTags>roslyn;analyzer;codefix;modernization;refactoring;dotnet</PackageTags>
   <PackageReadmeFile>README.md</PackageReadmeFile>
   <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -51,9 +51,13 @@ Later (v2+): `Puthukkon.Rules.<Pack>` for optional/team rule packs (see ADR-0004
 
 nuget.org. `release.yml` publishes when a `v*` tag is pushed. One-time setup:
 
-1. Create an API key on nuget.org with the scope *Push new packages and package versions* and the glob pattern `Puthukkon.*`.
-2. Add it on GitHub as the secret `NUGET_API_KEY` of the environment `release`. Without it, a tag only builds the packages.
-3. Make the repository public. Rule help links and the project page point to it.
+1. Make the repository public. Rule help links and the project page point to it.
+2. On GitHub, create the environment `release` and give it the variable `NUGET_USER`: the nuget.org user name (not the email address) of the person who creates the policy. Without it, a tag only builds the packages.
+3. On nuget.org, open *Trusted Publishing* and add a policy: package owner = the account or organization that owns `Acanthus.*`, repository owner `Acanthus-Dev`, repository `Puthukkon`, workflow file `release.yml`, environment `release`.
+
+There is no API key to store or renew: each release gets a short-lived one through GitHub's identity token.
+
+The packages have the prefix `Acanthus.`. The assemblies and namespaces keep their name `Puthukkon.*`.
 
 ## Signing & trust
 

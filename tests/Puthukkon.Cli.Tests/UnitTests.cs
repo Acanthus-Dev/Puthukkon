@@ -223,7 +223,7 @@ public class ConfigSchemaTests
     [Fact]
     public void A_full_puthukkon_json_matches_its_schema() => ReportTests.AssertValid("puthukkon.schema.json", """
         {
-          "$schema": "https://raw.githubusercontent.com/SamuraiKenshin/Puthukkon/main/docs/schemas/puthukkon.schema.json",
+          "$schema": "https://raw.githubusercontent.com/Acanthus-Dev/Puthukkon/main/docs/schemas/puthukkon.schema.json",
           "mode": "standard", "severity": "suggestion", "rules": ["http", "PTK010"], "excludeRules": ["PTK030"], "project": "src/*",
           "exclude": ["**/Migrations/**"], "baseline": ".puthukkon-baseline.json", "failOn": "new", "options": { "json.target": "system_text_json" }
         }

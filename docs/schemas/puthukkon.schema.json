@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/schemas/puthukkon.schema.json",
+  "$id": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/schemas/puthukkon.schema.json",
   "title": "puthukkon.json",
   "description": "Optional settings for Puthukkon, next to your solution or in a parent folder. \"rules\" and \"excludeRules\" work in the CLI, Visual Studio and dotnet build; the other keys are read by the CLI.",
   "type": "object",

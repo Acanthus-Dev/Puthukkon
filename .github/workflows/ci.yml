@@ -54,7 +54,7 @@ jobs:
           global-json-file: global.json
       - run: dotnet pack src/Puthukkon.Package -c Release -o artifacts
       - run: dotnet pack src/Puthukkon.Cli -c Release -o artifacts
-      - run: eng/validate-package.sh artifacts/Puthukkon.Analyzers.*.nupkg
+      - run: eng/validate-package.sh artifacts/Acanthus.Puthukkon.Analyzers.*.nupkg
       - run: eng/smoke-test.sh artifacts
       - uses: actions/upload-artifact@v5
         with:

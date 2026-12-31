@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: dotnet tool install -g Puthukkon.Cli --prerelease
+      - run: dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease
       - run: dotnet restore
       - run: puthukkon scan . --report console,sarif,html --output out --baseline .puthukkon-baseline.json --fail-on new
       - uses: github/codeql-action/upload-sarif@v3

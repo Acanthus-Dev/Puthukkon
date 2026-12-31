@@ -13,7 +13,7 @@ first time; afterwards use [Quick reference](#13-quick-reference) at the end.
 | `src/Puthukkon.Core` | `netstandard2.0` | Shared helpers used by analyzers and fixes |
 | `src/Puthukkon.Analyzers` | `netstandard2.0` | Roslyn `DiagnosticAnalyzer`s (the rules) |
 | `src/Puthukkon.CodeFixes` | `netstandard2.0` | Roslyn `CodeFixProvider`s |
-| `src/Puthukkon.Package` | — | No code; packs the three assemblies above into the `Puthukkon.Analyzers` NuGet |
+| `src/Puthukkon.Package` | — | No code; packs the three assemblies above into the `Acanthus.Puthukkon.Analyzers` NuGet |
 | `src/Puthukkon.Cli` | `net10.0` | The `puthukkon` dotnet tool: `scan`, `fix`, `report`, `score`, `rules`, `baseline`, `init` |
 | `tests/Puthukkon.Analyzers.Tests` | `net10.0` | xUnit v3 rule tests (reference assemblies, any OS) |
 | `tests/Puthukkon.Cli.Tests` | `net10.0` | CLI unit, snapshot and end-to-end tests on copies of `tests/samples` |
@@ -67,7 +67,7 @@ sudo apt-get update && sudo apt-get install -y dotnet-sdk-10.0
 ## 3. Get the code
 
 ```bash
-git clone https://github.com/SamuraiKenshin/Puthukkon.git
+git clone https://github.com/Acanthus-Dev/Puthukkon.git
 cd Puthukkon
 ```
 
@@ -316,8 +316,8 @@ Delete any baseline file you created inside `tests/samples` afterwards. All opti
 ## 9. Pack the NuGet packages
 
 ```bash
-dotnet pack src/Puthukkon.Package -c Release -o artifacts    # -> artifacts/Puthukkon.Analyzers.<version>.nupkg
-dotnet pack src/Puthukkon.Cli     -c Release -o artifacts    # -> artifacts/Puthukkon.Cli.<version>.nupkg
+dotnet pack src/Puthukkon.Package -c Release -o artifacts    # -> artifacts/Acanthus.Puthukkon.Analyzers.<version>.nupkg
+dotnet pack src/Puthukkon.Cli     -c Release -o artifacts    # -> artifacts/Acanthus.Puthukkon.Cli.<version>.nupkg
 ```
 
 The version comes from MinVer (git tag `vX.Y.Z`, minimum `0.1`), so untagged builds are pre-releases such as
@@ -328,7 +328,7 @@ The version comes from MinVer (git tag `vX.Y.Z`, minimum `0.1`), so untagged bui
 ### Validate and smoke-test the packages (bash)
 
 ```bash
-eng/validate-package.sh artifacts/Puthukkon.Analyzers.*.nupkg   # checks the package layout
+eng/validate-package.sh artifacts/Acanthus.Puthukkon.Analyzers.*.nupkg   # checks the package layout
 eng/smoke-test.sh artifacts                                     # installs both packages in a temp project and checks they work
 ```
 
@@ -342,7 +342,7 @@ On Windows, run these from **Git Bash** (needs `unzip`, which Git for Windows in
 
 ```bash
 cd path/to/YourProject
-dotnet add package Puthukkon.Analyzers --prerelease --source path/to/Puthukkon/artifacts
+dotnet add package Acanthus.Puthukkon.Analyzers --prerelease --source path/to/Puthukkon/artifacts
 dotnet build      # PTKnnn warnings/suggestions appear in the build output and the IDE
 ```
 
@@ -365,12 +365,12 @@ dotnet_diagnostic.PTK001.severity = warning
 > **NuGet cache gotcha.** NuGet caches a package by ID and version. If you rebuild the package without a new commit,
 > the version stays the same and projects keep using the old copy. Either make a commit (new MinVer height), or clear
 > it: `dotnet nuget locals global-packages --clear` (clears everything), or delete only
-> `~/.nuget/packages/puthukkon.analyzers`.
+> `~/.nuget/packages/acanthus.puthukkon.analyzers`.
 
 ### 10.2 The CLI as an installed tool
 
 ```bash
-dotnet tool install -g Puthukkon.Cli --prerelease --add-source path/to/Puthukkon/artifacts
+dotnet tool install -g Acanthus.Puthukkon.Cli --prerelease --add-source path/to/Puthukkon/artifacts
 puthukkon --help
 puthukkon scan MySolution.sln --report console,html
 ```
@@ -378,8 +378,8 @@ puthukkon scan MySolution.sln --report console,html
 Update or remove it:
 
 ```bash
-dotnet tool update    -g Puthukkon.Cli --prerelease --add-source path/to/Puthukkon/artifacts
-dotnet tool uninstall -g Puthukkon.Cli
+dotnet tool update    -g Acanthus.Puthukkon.Cli --prerelease --add-source path/to/Puthukkon/artifacts
+dotnet tool uninstall -g Acanthus.Puthukkon.Cli
 ```
 
 If `puthukkon` is not found, add the global tools folder to `PATH`: `%USERPROFILE%\.dotnet\tools` on Windows,
@@ -447,7 +447,7 @@ dotnet test --project tests/Puthukkon.Analyzers.Tests -c Release --no-build
 dotnet test --project tests/Puthukkon.Cli.Tests -c Release --no-build
 dotnet pack src/Puthukkon.Package -c Release -o artifacts
 dotnet pack src/Puthukkon.Cli -c Release -o artifacts
-eng/validate-package.sh artifacts/Puthukkon.Analyzers.*.nupkg   # bash
+eng/validate-package.sh artifacts/Acanthus.Puthukkon.Analyzers.*.nupkg   # bash
 eng/smoke-test.sh artifacts                                     # bash
 ```
 

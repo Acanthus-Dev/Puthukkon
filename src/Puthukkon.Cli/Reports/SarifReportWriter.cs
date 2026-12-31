@@ -26,7 +26,7 @@ internal sealed class SarifReportWriter : IReportWriter
                     {
                         ["name"] = "Puthukkon",
                         ["semanticVersion"] = report.ToolVersion,
-                        ["informationUri"] = "https://github.com/SamuraiKenshin/Puthukkon",
+                        ["informationUri"] = "https://github.com/Acanthus-Dev/Puthukkon",
                         ["rules"] = new JsonArray([.. rules.Select(Rule)]),
                     },
                 },

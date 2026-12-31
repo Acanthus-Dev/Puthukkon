@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <PackageId>Puthukkon.Analyzers</PackageId>
+    <PackageId>Acanthus.Puthukkon.Analyzers</PackageId>
     <Description>Roslyn analyzers and code fixes that find legacy C# patterns and rewrite them with modern .NET APIs. Works in .NET Framework 4.7.2 to .NET 10 projects.</Description>
     <PackageTags>roslyn;analyzer;codefix;modernization;refactoring;dotnet</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

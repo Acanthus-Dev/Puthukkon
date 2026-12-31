@@ -7,14 +7,14 @@
         "driver": {
           "name": "Puthukkon",
           "semanticVersion": "1.2.3",
-          "informationUri": "https://github.com/SamuraiKenshin/Puthukkon",
+          "informationUri": "https://github.com/Acanthus-Dev/Puthukkon",
           "rules": [
             {
               "id": "PTK001",
               "shortDescription": {
                 "text": "Manual JSON read and deserialize → GetFromJsonAsync / ReadFromJsonAsync"
               },
-              "helpUri": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/rules/PTK001.md",
+              "helpUri": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/rules/PTK001.md",
               "defaultConfiguration": {
                 "level": "warning"
               },
@@ -27,7 +27,7 @@
               "shortDescription": {
                 "text": "Task.Factory.StartNew → Task.Run"
               },
-              "helpUri": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/rules/PTK013.md",
+              "helpUri": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/rules/PTK013.md",
               "defaultConfiguration": {
                 "level": "note"
               },
@@ -40,7 +40,7 @@
               "shortDescription": {
                 "text": "Manual null guard → ArgumentNullException.ThrowIfNull"
               },
-              "helpUri": "https://github.com/SamuraiKenshin/Puthukkon/blob/main/docs/rules/PTK020.md",
+              "helpUri": "https://github.com/Acanthus-Dev/Puthukkon/blob/main/docs/rules/PTK020.md",
               "defaultConfiguration": {
                 "level": "note"
               },

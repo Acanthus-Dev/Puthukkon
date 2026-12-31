@@ -67,7 +67,7 @@ Shared, dependency-light helpers. Packed inside the analyzer NuGet (not a separa
 
 - `IncludeBuildOutput=false`, `DevelopmentDependency=true`, `SuppressDependenciesWhenPacking=true`.
 - Places `Puthukkon.Analyzers.dll`, `Puthukkon.CodeFixes.dll`, `Puthukkon.Core.dll` under `analyzers/dotnet/cs/`.
-- Includes `build/Puthukkon.Analyzers.targets`, which passes the `.globalconfig` for the MSBuild property `PuthukkonMode` (default `standard`) to the compiler. `.editorconfig` wins over it.
+- Includes `build/Acanthus.Puthukkon.Analyzers.targets`, which passes the `.globalconfig` for the MSBuild property `PuthukkonMode` (default `standard`) to the compiler. `.editorconfig` wins over it.
 - The same targets file adds the nearest `puthukkon.json` above the project as an `AdditionalFiles` item (MSBuild property `PuthukkonConfigFile`, `none` to turn off), so its `rules` / `excludeRules` work in the IDE and the build.
 - Includes `tools/install.ps1`-free design (modern PackageReference only).
 

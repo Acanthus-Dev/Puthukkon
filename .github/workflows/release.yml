@@ -1,13 +1,14 @@
 name: release
 
-# A version tag publishes to nuget.org. The API key is the secret NUGET_API_KEY of the "release" environment; without it a
-# tag only builds and stores the packages. nuget.org signs the packages, there is no certificate of our own.
+# A version tag publishes to nuget.org with trusted publishing: no stored API key. The variable NUGET_USER of the "release"
+# environment is the nuget.org user name; without it a tag only builds and stores the packages. nuget.org signs the packages.
 on:
   push:
     tags: ["v*"]
 
 permissions:
   contents: read
+  id-token: write # identity token for trusted publishing
 
 env:
   DOTNET_NOLOGO: true
@@ -29,18 +30,23 @@ jobs:
       - run: dotnet test -c Release
       - run: dotnet pack src/Puthukkon.Package -c Release -o artifacts
       - run: dotnet pack src/Puthukkon.Cli -c Release -o artifacts
-      - run: eng/validate-package.sh artifacts/Puthukkon.Analyzers.*.nupkg
+      - run: eng/validate-package.sh artifacts/Acanthus.Puthukkon.Analyzers.*.nupkg
       - run: eng/smoke-test.sh artifacts
       - uses: actions/upload-artifact@v5
         with:
           name: packages
           path: artifacts/
+      - name: Log in to nuget.org
+        id: login
+        if: vars.NUGET_USER != ''
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
       - name: Publish
+        if: vars.NUGET_USER != ''
         env:
-          KEY: ${{ secrets.NUGET_API_KEY }}
-        run: |
-          if [ -z "$KEY" ]; then
-            echo "::warning::NUGET_API_KEY is not set in the release environment. The packages were built but not published."
-            exit 0
-          fi
-          dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$KEY" --skip-duplicate
+          KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$KEY" --skip-duplicate
+      - name: Not published
+        if: vars.NUGET_USER == ''
+        run: echo "::warning::NUGET_USER is not set in the release environment. The packages were built but not published."

@@ -26,7 +26,7 @@ flowchart LR
     end
 
     subgraph NuGet["Front end 1: NuGet package"]
-        Package["Puthukkon.Analyzers.nupkg<br/>analyzers/dotnet/cs/*.dll<br/>build/*.targets + globalconfig"]
+        Package["Acanthus.Puthukkon.Analyzers.nupkg<br/>analyzers/dotnet/cs/*.dll<br/>build/*.targets + globalconfig"]
         IDE["Visual Studio / Rider / VS Code<br/>squiggles + light bulb"]
         Build["dotnet build / MSBuild<br/>warnings in the build log"]
         Package --> IDE
@@ -55,7 +55,7 @@ project references; the CLI uses the copy it was built with
 | [Puthukkon.Core](../src/Puthukkon.Core/) | netstandard2.0 | Answers "what can this project use?", reads options, matches multi-statement patterns, lists all rules |
 | [Puthukkon.Analyzers](../src/Puthukkon.Analyzers/) | netstandard2.0 | Finds legacy code and decides, per occurrence, whether a fix is safe |
 | [Puthukkon.CodeFixes](../src/Puthukkon.CodeFixes/) | netstandard2.0 | Rewrites the code for findings the analyzer marked as fixable |
-| [Puthukkon.Package](../src/Puthukkon.Package/) | – | Packs the three DLLs plus MSBuild glue into `Puthukkon.Analyzers.nupkg` |
+| [Puthukkon.Package](../src/Puthukkon.Package/) | – | Packs the three DLLs plus MSBuild glue into `Acanthus.Puthukkon.Analyzers.nupkg` |
 | [Puthukkon.Cli](../src/Puthukkon.Cli/) | net10.0 | Loads whole solutions, runs rules, applies fixes, verifies the build, writes reports |
 
 Everything that runs inside the compiler targets `netstandard2.0` and references a pinned, old Roslyn version
@@ -113,7 +113,7 @@ the rule ID.
 
 When the project references the NuGet package, NuGet puts the three DLLs from `analyzers/dotnet/cs/` on the
 compiler's analyzer list and imports
-[build/Puthukkon.Analyzers.targets](../src/Puthukkon.Package/build/Puthukkon.Analyzers.targets). That targets file reads
+[build/Acanthus.Puthukkon.Analyzers.targets](../src/Puthukkon.Package/build/Acanthus.Puthukkon.Analyzers.targets). That targets file reads
 the MSBuild property `PuthukkonMode` (default `standard`) and adds the matching
 `puthukkon.<mode>.globalconfig`, which contains a single key, `puthukkon.mode = <mode>`, at `global_level = -1` so that
 any `.editorconfig` value wins.
@@ -480,9 +480,9 @@ flowchart LR
     Rel --> Test["dotnet test -c Release"]
     Test --> Pack["dotnet pack Package + Cli<br/>version from git tag (MinVer)"]
     Pack --> Val["validate-package.sh<br/>+ smoke-test.sh"]
-    Val --> Pub["dotnet nuget push<br/>(only when a feed is configured — Q1)"]
-    Pub --> N1["Puthukkon.Analyzers.nupkg<br/>→ PackageReference in projects"]
-    Pub --> N2["Puthukkon.Cli.nupkg<br/>→ dotnet tool install -g Puthukkon.Cli"]
+    Val --> Pub["dotnet nuget push<br/>to nuget.org<br/>(trusted publishing)"]
+    Pub --> N1["Acanthus.Puthukkon.Analyzers.nupkg<br/>→ PackageReference in projects"]
+    Pub --> N2["Acanthus.Puthukkon.Cli.nupkg<br/>→ dotnet tool install -g Acanthus.Puthukkon.Cli"]
 ```
 
 The analyzer package is a development dependency (`DevelopmentDependency=true`), contains no lib assets

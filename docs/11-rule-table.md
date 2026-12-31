@@ -17,7 +17,7 @@ Put a `puthukkon.json` next to your solution (or in any folder above your projec
 
 ```jsonc
 {
-  "$schema": "https://raw.githubusercontent.com/SamuraiKenshin/Puthukkon/main/docs/schemas/puthukkon.schema.json",
+  "$schema": "https://raw.githubusercontent.com/Acanthus-Dev/Puthukkon/main/docs/schemas/puthukkon.schema.json",
   "excludeRules": ["PTK030", "config"]   // turn off one rule and a whole category
 }
 ```
@@ -225,7 +225,7 @@ The usual steps from the [authoring guide](03-rule-authoring-guide.md) stay: cat
 
 - **`RuleCatalog`** ([`RuleCatalog.cs`](../src/Puthukkon.Core/RuleCatalog.cs)) reads the embedded `rules.json` with a small built-in JSON reader (analyzers cannot depend on System.Text.Json inside Visual Studio). The CLI, scoring and reports use it as before.
 - **`TableRulesAnalyzer`** ([`Table/TableRulesAnalyzer.cs`](../src/Puthukkon.Analyzers/Table/TableRulesAnalyzer.cs)) is one Roslyn analyzer that reports all table rules. Roslyn allows one analyzer to report many rule IDs. At compilation start it registers only the rules that are on, so rules turned off cost nothing.
-- **`RuleSwitches`** ([`RuleSwitches.cs`](../src/Puthukkon.Core/RuleSwitches.cs)) reads `rules` / `excludeRules` from `puthukkon.json`. Every analyzer, class or table, asks it before registering anything. The file arrives as an `AdditionalFiles` item, added by [`build/Puthukkon.Analyzers.targets`](../src/Puthukkon.Package/build/Puthukkon.Analyzers.targets). That is the only file access analyzers are allowed (golden rule 2).
+- **`RuleSwitches`** ([`RuleSwitches.cs`](../src/Puthukkon.Core/RuleSwitches.cs)) reads `rules` / `excludeRules` from `puthukkon.json`. Every analyzer, class or table, asks it before registering anything. The file arrives as an `AdditionalFiles` item, added by [`build/Acanthus.Puthukkon.Analyzers.targets`](../src/Puthukkon.Package/build/Acanthus.Puthukkon.Analyzers.targets). That is the only file access analyzers are allowed (golden rule 2).
 - The **CLI** ignores that `AdditionalFiles` copy: it has already merged `puthukkon.json` with the command line, and `--rules` must win.
 
 Why some things are **not** in `rules.json`:
